@@ -1001,7 +1001,7 @@ button.trash-btn:hover { background: transparent; color: #b71c1c; border-color: 
 
 /* "Use very compact UI": hide breadcrumbs and page title block; the Back button moves to the top bar */
 .ui-compact .crumbs { display: none; }
-.ui-compact .main .page div:has(> h1) { display: none; }
+.ui-compact .main .page div:has(> h1), .ui-compact .main .page > h1 { display: none; }
 .ui-compact .main .page > .row.between:has(> div:only-child > h1) { margin: 0; }
 .topbar-back { white-space: nowrap; flex: none; }
 
@@ -1023,3 +1023,32 @@ button.trash-btn:hover { background: transparent; color: #b71c1c; border-color: 
   .vtab { border-left: 0; border-bottom: 3px solid var(--line); border-radius: 6px 6px 0 0; }
   .vtab.active { border-bottom-color: var(--line-strong); }
 }
+
+/* Multi-row model tabs: rows stretch to the full width, the row of the selected tab is the last one */
+.mt-multi { margin: 0 0 14px; }
+.mt-multi .mt-row { margin: 0; overflow: visible; flex-wrap: nowrap; }
+.mt-multi .mt-row button { flex: 1 1 auto; text-align: center; }
+.mt-multi .mt-row.mt-measure { flex-wrap: wrap; }
+.mt-multi .mt-row.mt-measure button { flex: 0 0 auto; }
+.mt-multi .mt-row:not(:last-child) { border-bottom: 1px solid var(--line); }
+
+/* multi-row tabs: every tab has its own border (adjacent borders collapse); the selected tab opens into the content */
+.mt-multi .mt-row { border-bottom: 0; padding-left: 1px; }
+.mt-multi .mt-row:last-child { border-bottom: 1px solid var(--line); }
+.mt-multi .mt-row button { border: 1px solid var(--line); margin: 0 0 -1px -1px; background: var(--bg-alt); }
+.mt-multi .mt-row:last-child button { margin-bottom: -1px; }
+.mt-multi .mt-row button:hover { background: var(--bg-hover); }
+.mt-multi .mt-row button.active { background: var(--bg); color: var(--fg); border-color: var(--line-strong); position: relative; z-index: 1; }
+.mt-multi .mt-row:last-child button.active { border-bottom-color: var(--bg); }
+.mt-multi .mt-row:not(:last-child) { border-bottom: 0; }
+.mt-multi .mt-row button { display: flex; justify-content: center; align-items: center; text-align: center; }
+
+/* tooltip above the element: shifted up by its own height, arrow at the bottom */
+.tooltip.tip-top { transform: translate(-50%, -100%); }
+.tooltip.tip-top::before { top: auto; bottom: -5px; }
+
+/* model tabs wrapper; sticky = stays under the top bar while the page scrolls */
+.mt-wrap { margin: 0 0 14px; }
+.mt-wrap > .model-tabs, .mt-wrap > .mt-multi { margin-bottom: 0; }
+.mt-sticky { position: sticky; z-index: 15; background: var(--bg); padding: 6px 0 0; margin-top: -6px; }
+.mt-sticky { padding-bottom: 14px; margin-bottom: 0; }

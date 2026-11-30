@@ -56,7 +56,7 @@ function validate(key: string, v: any) {
     }
     case 'ui_settings': {
       if (typeof v !== 'object' || v === null || Array.isArray(v)) throw badRequest('ui_settings must be an object');
-      return { show_verification_filter: v.show_verification_filter === true, show_evidence_filter: v.show_evidence_filter === true, show_export_csv: v.show_export_csv === true, show_export_json: v.show_export_json === true, show_searchable_text: v.show_searchable_text === true, importance_filter_style: v.importance_filter_style === 'stars' ? 'stars' : 'dropdown', access_filter_style: v.access_filter_style === 'buttons' ? 'buttons' : 'dropdown', selection_menu_autohide: v.selection_menu_autohide !== false, show_verification_column: v.show_verification_column !== false, compact_ui: v.compact_ui === true };
+      return { show_verification_filter: v.show_verification_filter === true, show_evidence_filter: v.show_evidence_filter === true, show_export_csv: v.show_export_csv === true, show_export_json: v.show_export_json === true, show_searchable_text: v.show_searchable_text === true, importance_filter_style: v.importance_filter_style === 'stars' ? 'stars' : 'dropdown', access_filter_style: v.access_filter_style === 'buttons' ? 'buttons' : 'dropdown', selection_menu_autohide: v.selection_menu_autohide !== false, show_verification_column: v.show_verification_column !== false, compact_ui: v.compact_ui === true, multi_tab_view: v.multi_tab_view !== false, tab_tooltip_pos: v.tab_tooltip_pos === 'bottom' ? 'bottom' : 'top', sticky_model_tabs: v.sticky_model_tabs !== false };
     }
     case 'model_order':
       if (!Array.isArray(v)) throw badRequest('model_order must be an array');
@@ -92,6 +92,17 @@ meRouter.patch(
       if (!(k in USER_SETTING_DEFAULTS)) throw badRequest(`Unknown setting: ${k}`);
       setUserSetting(req.user!.id, k, validate(k, v));
     }
+    res.json(getUserSettings(req.user!.id));
+  }),
+);
+
+/** "Back to default" for the UI settings tab: removes the user's own values of these keys, so the defaults apply again. */
+const UI_KEYS = ['ui_settings', 'theme', 'accent', 'page_transition', 'page_transition_ms'];
+meRouter.post(
+  '/settings/reset-ui',
+  ah(async (req, res) => {
+    const ph = UI_KEYS.map(() => '?').join(',');
+    getDb().prepare(`DELETE FROM user_settings WHERE user_id = ? AND key IN (${ph})`).run(req.user!.id, ...UI_KEYS);
     res.json(getUserSettings(req.user!.id));
   }),
 );

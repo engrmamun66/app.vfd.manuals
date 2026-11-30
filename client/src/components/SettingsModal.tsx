@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useAuth } from '../lib/auth';
 import { MonitorIcon, MoonIcon, SunIcon } from './icons';
 import { shortName, useModels } from '../lib/models';
-import { patch as patchApi } from '../lib/api';
+import { patch as patchApi, post as postApi } from '../lib/api';
 import { AdminSettings, MySettings } from '../pages/Admin';
 import { MyCategoriesManager } from './MyCategories';
 import { ChangePassword } from '../pages/AuthPages';
@@ -121,12 +121,12 @@ export function ModelAliases({ defaultMode = false }: { defaultMode?: boolean } 
 
 function UiSettings() {
   const { settings, updateSettings, user } = useAuth();
-  const u = (settings?.ui_settings ?? {}) as { show_verification_filter?: boolean; show_evidence_filter?: boolean; show_export_csv?: boolean; show_export_json?: boolean; show_searchable_text?: boolean; show_verification_column?: boolean; importance_filter_style?: 'dropdown' | 'stars'; access_filter_style?: 'dropdown' | 'buttons'; selection_menu_autohide?: boolean; compact_ui?: boolean };
+  const u = (settings?.ui_settings ?? {}) as { show_verification_filter?: boolean; show_evidence_filter?: boolean; show_export_csv?: boolean; show_export_json?: boolean; show_searchable_text?: boolean; show_verification_column?: boolean; importance_filter_style?: 'dropdown' | 'stars'; access_filter_style?: 'dropdown' | 'buttons'; selection_menu_autohide?: boolean; compact_ui?: boolean; multi_tab_view?: boolean; tab_tooltip_pos?: 'top' | 'bottom'; sticky_model_tabs?: boolean };
   const [err, setErr] = useState<string | null>(null);
   const set = async (k: keyof typeof u, v: boolean | string) => {
     try { setErr(null); await updateSettings({ ui_settings: { ...u, [k]: v } } as any); } catch (e: any) { setErr(e.message); }
   };
-  type RowKey = Exclude<keyof typeof u, 'importance_filter_style' | 'access_filter_style' | 'selection_menu_autohide' | 'show_verification_column' | 'compact_ui'>;
+  type RowKey = Exclude<keyof typeof u, 'importance_filter_style' | 'access_filter_style' | 'selection_menu_autohide' | 'show_verification_column' | 'compact_ui' | 'multi_tab_view' | 'tab_tooltip_pos' | 'sticky_model_tabs'>;
   const rows: [RowKey, string, string][] = [
     ['show_verification_filter', 'Show verification dropdown', 'Adds the "Any verification" filter to the Parameters and Modbus Register lists.'],
     ['show_evidence_filter', 'Show evidence dropdown', 'Adds the "Any evidence" filter to the Parameters list.'],
@@ -166,6 +166,23 @@ function UiSettings() {
             <td><button role="switch" aria-checked={u.show_verification_column !== false} aria-label="Show Verification column" className={`switch ${u.show_verification_column !== false ? 'on' : ''}`} onClick={() => set('show_verification_column', u.show_verification_column === false)}><span /></button></td>
           </tr>
           <tr>
+            <td><b>Model tab tooltip position</b><div className="small-text muted">Where the tooltip appears when you hover a model tab: above or below it.</div></td>
+            <td><span className="badge strong">{u.tab_tooltip_pos === 'bottom' ? 'Bottom' : 'Top'}</span></td>
+            <td><div className="seg" role="radiogroup" aria-label="Model tab tooltip position">
+              {([['top', 'Top'], ['bottom', 'Bottom']] as const).map(([k, l]) => <button key={k} role="radio" aria-checked={(u.tab_tooltip_pos ?? 'top') === k} className={(u.tab_tooltip_pos ?? 'top') === k ? 'active' : ''} onClick={() => set('tab_tooltip_pos', k)}>{l}</button>)}
+            </div></td>
+          </tr>
+          <tr>
+            <td><b>Sticky model tabs</b><div className="small-text muted">The model tabs stay at the top of the page while you scroll down.</div></td>
+            <td><span className={`badge ${u.sticky_model_tabs !== false ? 'strong' : 'dashed'}`}>{u.sticky_model_tabs !== false ? 'On' : 'Off'}</span></td>
+            <td><button role="switch" aria-checked={u.sticky_model_tabs !== false} aria-label="Sticky model tabs" className={`switch ${u.sticky_model_tabs !== false ? 'on' : ''}`} onClick={() => set('sticky_model_tabs', u.sticky_model_tabs === false)}><span /></button></td>
+          </tr>
+          <tr>
+            <td><b>Use multitab view</b><div className="small-text muted">With many models, the tabs wrap into several rows (like a Windows tab control) and the row of the selected tab sits next to the content. Off: one scrolling row.</div></td>
+            <td><span className={`badge ${u.multi_tab_view !== false ? 'strong' : 'dashed'}`}>{u.multi_tab_view !== false ? 'On' : 'Off'}</span></td>
+            <td><button role="switch" aria-checked={u.multi_tab_view !== false} aria-label="Use multitab view" className={`switch ${u.multi_tab_view !== false ? 'on' : ''}`} onClick={() => set('multi_tab_view', u.multi_tab_view === false)}><span /></button></td>
+          </tr>
+          <tr>
             <td><b>Use very compact UI</b><div className="small-text muted">Hides the breadcrumb trail and page title at the top of each page; only the Back button stays.</div></td>
             <td><span className={`badge ${u.compact_ui === true ? 'strong' : 'dashed'}`}>{u.compact_ui === true ? 'On' : 'Off'}</span></td>
             <td><button role="switch" aria-checked={u.compact_ui === true} aria-label="Use very compact UI" className={`switch ${u.compact_ui === true ? 'on' : ''}`} onClick={() => set('compact_ui', u.compact_ui !== true)}><span /></button></td>
@@ -186,6 +203,23 @@ function UiSettings() {
 }
 
 const ACCENTS: [string, string, string][] = [['mono', 'Black & white', 'linear-gradient(90deg,#0a0a0a 50%,#fff 50%)'], ['blue', 'Blue', '#1d4ed8'], ['green', 'Green', '#15803d'], ['red', 'Red', '#b91c1c'], ['orange', 'Orange', '#c2410c'], ['purple', 'Purple', '#6d28d9'], ['teal', 'Teal', '#0f766e']];
+
+/** Puts every setting of the UI settings tab (theme, accent, optional elements, page transition) back to its default. */
+function ResetUi() {
+  const { refresh } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const reset = async () => {
+    if (!window.confirm('Reset all UI settings (theme, colors, optional elements, page transition) to the default?')) return;
+    try { setBusy(true); setErr(null); await postApi('/me/settings/reset-ui'); await refresh(); } catch (e: any) { setErr(e.message); } finally { setBusy(false); }
+  };
+  return (
+    <div style={{ maxWidth: 720, marginTop: 16 }}>
+      {err && <div className="err" role="alert">{err}</div>}
+      <button onClick={reset} disabled={busy}>Back to default</button>
+    </div>
+  );
+}
 
 function ThemeSetting() {
   const { settings, updateSettings } = useAuth();
@@ -280,7 +314,7 @@ export function SettingsModal({ onClose: onClosed, initialTab }: { onClose: () =
           {tab === 'profile' && <MySettings embedded />}
           {tab === 'models' && <ModelAliases />}
           {tab === 'categories' && <MyCategoriesManager />}
-          {tab === 'ui' && <><ThemeSetting /><UiSettings /><PageTransition /></>}
+          {tab === 'ui' && <><ThemeSetting /><UiSettings /><PageTransition /><ResetUi /></>}
           {tab === 'security' && <ChangePassword embedded />}
           {tab === 'message' && <FeedbackModal onClose={() => setTab('models')} />}
           {tab === 'payment' && !isAdmin && <SubmitPayment />}
