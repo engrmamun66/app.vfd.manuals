@@ -94,12 +94,23 @@ npm run topics:pages -- --apply                # links every manual topic (fault
 
 `verify:records` marks a record `Verified` only when its code/address, evidence quote and stored numbers are found on the cited page; everything else stays `Requires Manual Verification` with the reason stored.
 
+### Update the manual-links list (automatic)
+
+After the import succeeded, refresh the "Added?" column of `docs/vfd-manula-list-and-downlaodable-links.md` (Yes = the brand has a manual in the database):
+
+```bash
+node scripts/update-manual-links-added.cjs
+```
+
+It reads the brands that have documents in `database/vfd-knowledge.db` and rewrites only that column; running it again changes nothing. If the new manual's brand is not a row in that list, tell the user in the report (do not add rows by yourself). Do not commit unless the user says so.
+
 ## Step 6 — Report to the user (short)
 
 - Brand / model / pages (latest-revision count, as on the Dashboard) / scanned or text PDF, and the new total pages of all manuals from the query above.
 - Counts: parameters (Important / Medium / Optional), Modbus registers, knowledge items per kind.
 - How many records are `Verified` vs `Requires Manual Verification` (and why, e.g. scanned pages or glyph-image codes).
 - Anything not extractable or uncertain, with page numbers.
+- Whether the "Added?" column of the manual-links list changed (script output).
 - Where to look in the app: All Parameters (model tab + Importance filter), Register Explorer, the manual-topic menus (Faults, Alarms, Warnings, Troubleshooting, Wiring & Terminals, Installation, Safety, Specifications, Communication, Maintenance, Notes), Manuals (Library). Page images get the selectable text layer by themselves (no extra step). A new model is unlocked for free users unless the Super Admin locks it in Premium Settings.
 
 Do not restart the server; the running app shows the new data after a page refresh.

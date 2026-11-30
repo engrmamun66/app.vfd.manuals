@@ -16,7 +16,7 @@ Status: OK = HTTP 200 + application/pdf. OFFICIAL = manufacturer host. MIRROR = 
 | 8 | Yes | Yaskawa | GA500 | Technical Manual SIEPC71061753B | https://eltron.pl/_upload/file/2FF/C24/BOM/2FFC24BOM.pdf | OK, MIRROR (yaskawa.com blocks curl) |
 | 9 | Yes | Fuji Electric | FRENIC-Ace | User's Manual E3 24A7-E-0174a | https://www.fujielectric.fr/wp-content/uploads/2025/04/instruction-manual-product-motion-drives-user-manual-FRENIC-ACE-E3-24A7-E-0174a-en.pdf | OK, OFFICIAL |
 | 9b | Yes | Fuji Electric | FRENIC (function codes) | Instruction Manual INR-SI47-1712c | https://americas.fujielectric.com/files/INR-SI47-1712c.pdf | OK, OFFICIAL |
-| 10 | Yes | Omron | MX2 | I570-E2 | not found | no direct PDF found |
+| 10 | Yes | Omron | MX2 | MX2 User's Manual I570-E2 | https://files.omron.eu/downloads/latest/manual/en/i570_mx2_users_manual_en.pdf?v=1677332341 | OK, OFFICIAL |
 | 11 | Yes | LS Electric | H100 | Operation / User Manual | https://www.wolfautomation.com/content/lsis-honehund-usermanual.pdf | OK, MIRROR |
 | 12 | No | Hitachi | WJ200 | Instruction Manual NT325DX | https://www.hitachi-iesa.com/sites/default/files/inverter-pdf/WJ200%20Manual%20NT325DX.pdf | OK, OFFICIAL |
 | 13 | No | Toshiba | VF-S15 | Instruction Manual E6581611 | https://www.toshiba.com/tic/datafiles/manuals/S15_Instruction_Manual.pdf | OK, OFFICIAL |
@@ -40,6 +40,6 @@ Status: OK = HTTP 200 + application/pdf. OFFICIAL = manufacturer host. MIRROR = 
 | 29b | No | Control Techniques (Nidec) | Unidrive M200/M201 | Control Quick Start Guide 0478-0282-04 | https://acim.nidec.com/drives/control-techniques/-/media/controltechniques/files/step-by-step-guides/unidrive-m200-m201-control-quick-start-guide.ashx | OK, OFFICIAL |
 | 30 | No | Fatek | - | Fatek appears to have no VFD product line (FvD on its site is HMI software) | not found | - |
 
-Not found (6): Omron, Panasonic, Shihlin Electric, Hyundai, L&T, Fatek.
+Not found (5): Panasonic, Shihlin Electric, Hyundai, L&T, Fatek.
 Unchecked (1): Schneider Electric (official URL, blocked for curl).
 Only a partial manual (quick start / connection guide, no full parameter list): Mitsubishi Electric, Bonfiglioli.
