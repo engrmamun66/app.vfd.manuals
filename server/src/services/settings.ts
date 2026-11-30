@@ -41,7 +41,7 @@ export function setAppSetting(key: string, value: unknown, userId: number) {
 export const USER_SETTING_DEFAULTS: Record<string, unknown> = {
   annotation_display: { showOthersPublic: true, showOwn: true, showHighlightBackgrounds: true },
   highlight_mode: true,
-  default_highlight_color: 'yellow',
+  default_highlight_color: 'green',
   split_view: { enabled: false, ratio: 0.55, collapsed: null },
   language: 'en',
   theme: 'light',

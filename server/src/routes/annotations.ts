@@ -2,7 +2,7 @@ import { Router } from 'express';
 import multer from 'multer';
 import fs from 'node:fs';
 import { getDb, type DB } from '../db/index.js';
-import { ah, badRequest, bool, HttpError, intParam, notFound, oneOf, str } from '../lib/http.js';
+import { ah, badRequest, bool, conflict, HttpError, intParam, notFound, oneOf, str } from '../lib/http.js';
 import { logActivity } from '../lib/audit.js';
 import { json, parseJson } from '../lib/util.js';
 import { purgeUpload, safeResolve, saveUserImage, userRoot } from '../services/storage.js';
@@ -68,6 +68,7 @@ function shape(db: DB, rows: any[], uid: number) {
     visibility: a.user_id === uid ? a.visibility : 'public',
     status: a.anchor_status === 'requires_reattachment' ? 'Requires Reattachment' : a.anchor_status === 'source_unavailable' ? 'Source Unavailable' : a.annotation_status,
     favorite: a.user_id === uid ? !!a.favorite : false,
+    folderId: a.user_id === uid ? a.folder_id ?? null : null,
     deletionStatus: a.user_id === uid ? a.deletion_status : 'active',
     deletedAt: a.user_id === uid ? a.deleted_at : null,
     researchUrl: a.research_url ?? a.anchor_url,
@@ -97,6 +98,104 @@ const SELECT = `SELECT a.*, COALESCE(u.display_name, 'User #' || u.id) author_na
   x.content_hash, x.entity_type, x.entity_id, x.anchor_status, x.research_url anchor_url, x.document_id, x.revision_id, br.name brand_name, m.name model_name
   FROM research_annotations a JOIN research_text_anchors x ON x.id = a.anchor_id JOIN users u ON u.id = a.user_id
   LEFT JOIN brands br ON br.id = x.brand_id LEFT JOIN models m ON m.id = x.model_id`;
+
+// ---------------- folders for the notes of each user ----------------
+function ownFolder(db: DB, uid: number, id: number | null) {
+  if (id === null) return null;
+  const f = db.prepare('SELECT * FROM annotation_folders WHERE id = ? AND user_id = ?').get(id, uid) as any;
+  if (!f) throw notFound('Folder not found');
+  return f;
+}
+/** true when `folderId` is `ancestor` itself or lies below it */
+function folderInside(db: DB, uid: number, folderId: number, ancestor: number): boolean {
+  return !!db
+    .prepare(
+      `WITH RECURSIVE up(id, parent_id) AS (SELECT id, parent_id FROM annotation_folders WHERE id = ? AND user_id = ?
+         UNION ALL SELECT f.id, f.parent_id FROM annotation_folders f JOIN up ON f.id = up.parent_id WHERE f.user_id = ?)
+       SELECT 1 FROM up WHERE id = ?`,
+    )
+    .get(folderId, uid, uid, ancestor);
+}
+
+annotationsRouter.get(
+  '/folders',
+  ah(async (req, res) => {
+    const db = getDb();
+    const uid = req.user!.id;
+    res.json(
+      db
+        .prepare(
+          `SELECT f.id, f.parent_id, f.name, f.display_order,
+             (SELECT COUNT(*) FROM research_annotations a WHERE a.folder_id = f.id AND a.user_id = f.user_id AND a.deletion_status = 'active') item_count
+           FROM annotation_folders f WHERE f.user_id = ? ORDER BY f.parent_id, f.display_order, f.name`,
+        )
+        .all(uid),
+    );
+  }),
+);
+
+annotationsRouter.post(
+  '/folders',
+  ah(async (req, res) => {
+    const db = getDb();
+    const uid = req.user!.id;
+    const name = str(req.body.name, 'name', { required: true, max: 150 })!;
+    const parent = intParam(req.body.parent_id, 'parent_id');
+    ownFolder(db, uid, parent);
+    const max = db.prepare('SELECT COALESCE(MAX(display_order),0) m FROM annotation_folders WHERE user_id = ? AND parent_id IS ?').get(uid, parent) as any;
+    const id = Number(db.prepare('INSERT INTO annotation_folders(user_id, parent_id, name, display_order) VALUES (?,?,?,?)').run(uid, parent, name, max.m + 10).lastInsertRowid);
+    logActivity({ userId: uid, event: 'annotation_folder_create', entityType: 'annotation_folder', entityId: id });
+    res.status(201).json({ id });
+  }),
+);
+
+annotationsRouter.patch(
+  '/folders/:id',
+  ah(async (req, res) => {
+    const db = getDb();
+    const uid = req.user!.id;
+    const id = intParam(req.params.id, 'id', { required: true })!;
+    const f = ownFolder(db, uid, id);
+    let parent = f.parent_id;
+    if ('parent_id' in req.body) {
+      parent = intParam(req.body.parent_id, 'parent_id');
+      ownFolder(db, uid, parent);
+      if (parent !== null && (parent === id || folderInside(db, uid, parent, id))) throw badRequest('A folder cannot be moved into itself or one of its subfolders');
+    }
+    const name = req.body.name !== undefined ? str(req.body.name, 'name', { required: true, max: 150 }) : f.name;
+    db.prepare('UPDATE annotation_folders SET name = ?, parent_id = ?, updated_at = ? WHERE id = ? AND user_id = ?').run(name, parent, new Date().toISOString(), id, uid);
+    logActivity({ userId: uid, event: parent !== f.parent_id ? 'annotation_folder_move' : 'annotation_folder_update', entityType: 'annotation_folder', entityId: id });
+    res.json({ ok: true });
+  }),
+);
+
+/** Deleting a non-empty folder needs an explicit destination for its contents; the notes themselves are never deleted. */
+annotationsRouter.delete(
+  '/folders/:id',
+  ah(async (req, res) => {
+    const db = getDb();
+    const uid = req.user!.id;
+    const id = intParam(req.params.id, 'id', { required: true })!;
+    const f = ownFolder(db, uid, id);
+    const children = (db.prepare('SELECT COUNT(*) c FROM annotation_folders WHERE parent_id = ? AND user_id = ?').get(id, uid) as any).c;
+    const items = (db.prepare('SELECT COUNT(*) c FROM research_annotations WHERE folder_id = ? AND user_id = ?').get(id, uid) as any).c;
+    const moveTo = req.query.moveTo === 'parent' ? f.parent_id : req.query.moveTo === 'root' ? null : req.query.moveTo !== undefined ? intParam(req.query.moveTo, 'moveTo') : undefined;
+    if ((children || items) && moveTo === undefined) throw conflict('Folder is not empty. Choose where to move its contents (moveTo=parent | root | <folderId>).', { subfolders: children, notes: items });
+    if (moveTo !== undefined && moveTo !== null) {
+      ownFolder(db, uid, moveTo);
+      if (moveTo === id || folderInside(db, uid, moveTo, id)) throw badRequest('Destination cannot be the folder being deleted or one of its subfolders');
+    }
+    db.transaction(() => {
+      if (moveTo !== undefined) {
+        db.prepare('UPDATE annotation_folders SET parent_id = ? WHERE parent_id = ? AND user_id = ?').run(moveTo, id, uid);
+        db.prepare('UPDATE research_annotations SET folder_id = ? WHERE folder_id = ? AND user_id = ?').run(moveTo, id, uid);
+      }
+      db.prepare('DELETE FROM annotation_folders WHERE id = ? AND user_id = ?').run(id, uid);
+    })();
+    logActivity({ userId: uid, event: 'annotation_folder_delete', entityType: 'annotation_folder', entityId: id, meta: { movedContentsTo: moveTo ?? null } });
+    res.json({ ok: true });
+  }),
+);
 
 /** Annotations for rendered content blocks on the current page. */
 annotationsRouter.get(
@@ -226,6 +325,11 @@ annotationsRouter.patch(
     if ('visibility' in b) sets.visibility = oneOf(b.visibility, 'visibility', ['private', 'public'] as const);
     if ('links' in b) sets.links_json = json(validateLinks(b.links));
     if ('favorite' in b) sets.favorite = bool(b.favorite) ? 1 : 0;
+    if ('folderId' in b) {
+      const fid = b.folderId === null || b.folderId === '' ? null : intParam(b.folderId, 'folderId');
+      ownFolder(db, uid, fid);
+      sets.folder_id = fid;
+    }
     if (!Object.keys(sets).length) throw badRequest('Nothing to update');
     const nextComment = 'comment_text' in sets ? sets.comment_text : a.comment_text;
     const nextColor = 'highlight_color' in sets ? sets.highlight_color : a.highlight_color;
@@ -327,6 +431,16 @@ annotationsRouter.get(
     if (q.comment) (where.push('a.comment_text LIKE @comment'), (p.comment = `%${String(q.comment).slice(0, 100)}%`));
     if (q.from) (where.push('a.created_at >= @from'), (p.from = String(q.from)));
     if (q.to) (where.push('a.created_at <= @to'), (p.to = String(q.to)));
+    if (q.folder === 'root') where.push('a.folder_id IS NULL');
+    else if (q.folder) (where.push('a.folder_id = @folder'), (p.folder = Number(q.folder)));
+    if (q.paged === '1') {
+      // pages of 50 (or ?limit): { total, page, limit, rows }
+      const limit = Math.min(Math.max(Number(q.limit) || 50, 1), 200);
+      const page = Math.max(Number(q.page) || 1, 1);
+      const total = (db.prepare(`SELECT COUNT(*) c FROM research_annotations a JOIN research_text_anchors x ON x.id = a.anchor_id WHERE ${where.join(' AND ')}`).get(p) as { c: number }).c;
+      const rows = db.prepare(`${SELECT} WHERE ${where.join(' AND ')} ORDER BY a.created_at DESC LIMIT @lim OFFSET @off`).all({ ...p, lim: limit, off: (page - 1) * limit }) as any[];
+      return res.json({ total, page, limit, rows: shape(db, rows, uid) });
+    }
     const rows = db.prepare(`${SELECT} WHERE ${where.join(' AND ')} ORDER BY a.created_at DESC LIMIT 1000`).all(p) as any[];
     res.json(shape(db, rows, uid));
   }),
@@ -338,7 +452,15 @@ annotationsRouter.get(
   ah(async (req, res) => {
     const db = getDb();
     const uid = req.user!.id;
-    const rows = db.prepare(`${SELECT} WHERE a.user_id != @uid AND a.visibility = 'public' AND a.deletion_status = 'active' ORDER BY a.created_at DESC LIMIT 300`).all({ uid }) as any[];
+    const cond = `a.user_id != @uid AND a.visibility = 'public' AND a.deletion_status = 'active'`;
+    if (req.query.paged === '1') {
+      const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 200);
+      const page = Math.max(Number(req.query.page) || 1, 1);
+      const total = (db.prepare(`SELECT COUNT(*) c FROM research_annotations a WHERE ${cond}`).get({ uid }) as { c: number }).c;
+      const prow = db.prepare(`${SELECT} WHERE ${cond} ORDER BY a.created_at DESC LIMIT @lim OFFSET @off`).all({ uid, lim: limit, off: (page - 1) * limit }) as any[];
+      return res.json({ total, page, limit, rows: shape(db, prow, uid) });
+    }
+    const rows = db.prepare(`${SELECT} WHERE ${cond} ORDER BY a.created_at DESC LIMIT 300`).all({ uid }) as any[];
     res.json(shape(db, rows, uid));
   }),
 );

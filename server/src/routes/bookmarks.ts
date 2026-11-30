@@ -180,6 +180,19 @@ bookmarksRouter.get(
       args.push(like, like, like);
     }
     const sort = q.sort === 'name' ? 'b.name COLLATE NOCASE' : q.sort === 'date' ? 'b.created_at DESC' : q.sort === 'opened' ? 'b.last_opened_at DESC' : 'b.display_order, b.created_at DESC';
+    if (q.paged === '1') {
+      // pages of 50 (or ?limit): { total, page, limit, rows }
+      const lim = Math.min(Math.max(Number(q.limit) || 50, 1), 200);
+      const pg = Math.max(Number(q.page) || 1, 1);
+      const total = (db.prepare(`SELECT COUNT(*) c FROM research_bookmarks b WHERE ${where.join(' AND ')}`).get(...args) as { c: number }).c;
+      const prow = db
+        .prepare(
+          `SELECT b.*, br.name brand_name, m.name model_name FROM research_bookmarks b LEFT JOIN brands br ON br.id=b.brand_id LEFT JOIN models m ON m.id=b.model_id
+           WHERE ${where.join(' AND ')} ORDER BY ${sort} LIMIT ? OFFSET ?`,
+        )
+        .all(...args, lim, (pg - 1) * lim) as any[];
+      return res.json({ total, page: pg, limit: lim, rows: withTags(db, prow).map((b) => ({ ...b, target_status: targetStatus(db, b) })) });
+    }
     const limit = Math.min(Number(q.limit) || 500, 2000);
     const rows = db
       .prepare(

@@ -286,8 +286,10 @@ kbRouter.get(
     const ids = String(req.query.model ?? '').split(',').map(Number).filter((n) => Number.isInteger(n) && n > 0);
     if (ids.length) (where.push(`k.model_id IN (${ids.map(() => '?').join(',')})`), args.push(...ids));
     if (req.query.kind) {
-      oneOf(String(req.query.kind), 'kind', KNOWLEDGE_KINDS);
-      (where.push('k.kind = ?'), args.push(String(req.query.kind)));
+      // one kind, or several separated by commas (the "Faults / Alarms" page asks for fault,alarm)
+      const kindList = String(req.query.kind).split(',').map((x) => x.trim()).filter(Boolean).slice(0, KNOWLEDGE_KINDS.length);
+      for (const k of kindList) oneOf(k, 'kind', KNOWLEDGE_KINDS);
+      if (kindList.length) (where.push(`k.kind IN (${kindList.map(() => '?').join(',')})`), args.push(...kindList));
     }
     if (req.query.verification) (where.push('k.verification_status = ?'), args.push(String(req.query.verification)));
     if (req.query.importance) (where.push('k.importance = ?'), args.push(String(req.query.importance)));

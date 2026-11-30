@@ -127,3 +127,35 @@ Notes(En): Rockwell Automation and Allen■Bradley are listed separately as requ
 could not be confidently verified in this pass.
 
 Note(Bn): দ্রষ্টব্য: অনুরোধ অনুযায়ী Rockwell Automation এবং Allen-Bradley-কে আলাদাভাবে তালিকাভুক্ত করা হয়েছে, তবে সংশ্লিষ্ট PowerFlex নথিপত্রগুলো Rockwell Automation-এর প্ল্যাটফর্মে রয়েছে। Vacon এখন Danfoss-এর অংশ; তাই প্রদত্ত লিঙ্কটি Danfoss-এর নথিপত্রের দিকে নির্দেশ করে। Fatek, L&T, Shihlin এবং আরও কিছু ব্র্যান্ডের ক্ষেত্রে লিঙ্কটি সংশ্লিষ্ট কোম্পানির অফিসিয়াল ওয়েবসাইটের দিকে নিয়ে যায়, কারণ এই পর্যায়ে সেগুলোর কোনো নির্ভরযোগ্য ও উন্মুক্ত VFD পিডিএফ (PDF) নিশ্চিতভাবে খুঁজে পাওয়া যায়নি।
+
+
+1.Siemens Germany
+2 Delta Taiwan
+3 ABB Switzerland / Sweden
+4 Mitsubishi Electric Japan
+5 Schneider Electric France
+6 Danfoss Denmark
+7 INVT China
+8 Yaskawa Japan
+9 Fuji Electric Japan
+10০ Omron Japan
+11 LS Electric South Korea
+12 Hitachi Japan
+13 Toshiba Japan
+14 Panasonic Japan
+15 WEG Brazil
+16 Lenze German
+17 Nidec Japan
+18 Rockwell Automation USA
+19 Allen-Bradley USA
+20 Emerson USA
+21 Vacon Finland
+22 Eaton Ireland / USA
+23 Bonfiglioli Italy
+24 Shihlin Electric Taiwan
+25 Veichi China
+26 Inovance China
+26 Hyundai South Korea
+28 L&T India
+29 Control Techniques UK
+30 Fatek Taiwan

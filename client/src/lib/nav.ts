@@ -6,7 +6,7 @@ export function mainSections(taxonomy: any[] | null | undefined): NavSection[] {
   return [
     { items: [['/', 'Dashboard']] },
     { title: 'Knowledge Base', items: [['/parameters', 'All Parameters'], ...kbCats.map((c: any): [string, string, boolean] => [`/kb/${c.slug}`, c.name, true]), ['/knowledge', 'My categories']] },
-    { title: 'Diagnostics', items: [['/knowledge/fault', 'Faults'], ['/knowledge/alarm', 'Alarms'], ['/knowledge/warning', 'Warnings'], ['/knowledge/troubleshooting', 'Troubleshooting']] },
+    { title: 'Diagnostics', items: [['/knowledge/fault', 'Faults / Alarms'], ['/knowledge/warning', 'Warnings'], ['/knowledge/troubleshooting', 'Troubleshooting']] },
     { title: 'Installation & Wiring', items: [['/knowledge/wiring', 'Wiring & Terminals'], ['/knowledge/installation', 'Installation'], ['/knowledge/safety', 'Safety']] },
     { title: 'Technical Reference', items: [['/knowledge/specification', 'Specifications'], ['/knowledge/communication', 'Communication'], ['/knowledge/maintenance', 'Maintenance'], ['/knowledge/note', 'Notes']] },
     { title: 'Modbus & RS485', items: [['/modbus/registers', 'Register Explorer'], ['/modbus/communication', 'Communication Settings'], ['/modbus/converter', 'Address Converter']] },

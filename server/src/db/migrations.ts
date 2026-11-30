@@ -895,4 +895,51 @@ CREATE TABLE registration_otps (
 );
 `,
   },
+  {
+    version: 20,
+    name: 'merge_motor_electrical_into_basic',
+    sql: /* sql */ `
+-- the category "Motor & Electrical Configuration" is merged into "Basic Parameters": its functions and parameters move over, then it is removed
+UPDATE common_functions SET category_id = (SELECT id FROM categories WHERE slug = 'basic-parameters')
+  WHERE category_id = (SELECT id FROM categories WHERE slug = 'motor-electrical') AND EXISTS (SELECT 1 FROM categories WHERE slug = 'basic-parameters');
+UPDATE parameters SET category_id = (SELECT id FROM categories WHERE slug = 'basic-parameters')
+  WHERE category_id = (SELECT id FROM categories WHERE slug = 'motor-electrical') AND EXISTS (SELECT 1 FROM categories WHERE slug = 'basic-parameters');
+DELETE FROM category_parameters WHERE category_id = (SELECT id FROM categories WHERE slug = 'motor-electrical')
+  AND NOT EXISTS (SELECT 1 FROM common_functions WHERE category_id = (SELECT id FROM categories WHERE slug = 'motor-electrical'))
+  AND NOT EXISTS (SELECT 1 FROM parameters WHERE category_id = (SELECT id FROM categories WHERE slug = 'motor-electrical'));
+DELETE FROM content_display WHERE entity_type = 'category' AND entity_id = (SELECT id FROM categories WHERE slug = 'motor-electrical')
+  AND NOT EXISTS (SELECT 1 FROM common_functions WHERE category_id = (SELECT id FROM categories WHERE slug = 'motor-electrical'));
+DELETE FROM categories WHERE slug = 'motor-electrical'
+  AND NOT EXISTS (SELECT 1 FROM common_functions WHERE category_id = categories.id)
+  AND NOT EXISTS (SELECT 1 FROM parameters WHERE category_id = categories.id)
+  AND NOT EXISTS (SELECT 1 FROM categories c2 WHERE c2.parent_id = categories.id);
+`,
+  },
+  {
+    version: 21,
+    name: 'default_highlight_green',
+    sql: /* sql */ `
+-- the default highlight color is now green: a stored "yellow" is the old default, so it is dropped and the new default applies (any other saved color stays)
+DELETE FROM user_settings WHERE key = 'default_highlight_color' AND value_json = '"yellow"';
+`,
+  },
+  {
+    version: 22,
+    name: 'annotation_folders',
+    sql: /* sql */ `
+-- folders for the notes (comments / highlights) of each user; same shape as the bookmark folders
+CREATE TABLE annotation_folders (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  parent_id INTEGER REFERENCES annotation_folders(id),
+  name TEXT NOT NULL,
+  display_order INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX idx_annf_user ON annotation_folders(user_id, parent_id);
+ALTER TABLE research_annotations ADD COLUMN folder_id INTEGER REFERENCES annotation_folders(id);
+CREATE INDEX idx_ann_folder ON research_annotations(user_id, folder_id);
+`,
+  },
 ];

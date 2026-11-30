@@ -21,7 +21,7 @@ Produce a professional product-overview video (screen recording with voice-over,
 
 **Demo account for recording (live site):**
 - E-mail: `demoemail@gmail.com`
-- Password: `123456`
+- Password: (ask the project owner; do not store it in this file)
 - Do not show the password on screen: the password field stays masked (never click the eye icon). Cut or blur the moment of typing it.
 
 **Recording rules (important):**

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
 import { get, post } from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { SelectionMenu, pointerOnSelection, touchOnly } from './SelectionMenu';
 import { AnnotationEditor, AnnotationPanel, AnnotationScope, hashText, locate, type Ann } from './Annotatable';
 
 /**
@@ -58,7 +58,9 @@ interface Hit { range: Range; anns: Ann[] }
 
 /** Page-wide notes and highlights; not on Superadmin Panel pages. */
 export function PageAnnotations() {
-  return useLocation().pathname.startsWith('/superadmin') ? null : <PageAnnotationsOn />;
+  const path = useLocation().pathname;
+  // no comments / highlights on the Dashboard (/) and in the Super Admin panel
+  return path === '/' || path.startsWith('/superadmin') ? null : <PageAnnotationsOn />;
 }
 
 function PageAnnotationsOn() {
@@ -82,13 +84,44 @@ function PageAnnotationsOn() {
     return () => { live = false; };
   }, [pathHash, version]);
 
+  // text that carries a comment gets a dashed frame with a small filled triangle in its top-right corner (the highlight itself is drawn by CSS.highlights, which cannot do borders)
+  const drawMarks = useCallback(() => {
+    let layer = document.getElementById('ann-marks');
+    if (!layer) { layer = document.createElement('div'); layer.id = 'ann-marks'; layer.setAttribute('aria-hidden', 'true'); document.body.appendChild(layer); }
+    layer.textContent = '';
+    for (const h of hits.current) {
+      const a = h.anns[0];
+      if (!a?.comment) continue;
+      const rects = Array.from(h.range.getClientRects()).filter((r) => r.width > 1 && r.height > 1);
+      if (!rects.length) continue;
+      const node = h.range.commonAncestorContainer;
+      const host = node.nodeType === 1 ? (node as Element) : node.parentElement;
+      const probe = rects[0];
+      const at = document.elementFromPoint(probe.left + probe.width / 2, probe.top + probe.height / 2);
+      if (!host || !at || !host.contains(at)) continue; // scrolled out of view, or covered by a header / dialog
+      rects.forEach((r, i) => {
+        const box = document.createElement('div');
+        box.className = i === rects.length - 1 ? 'am tri' : 'am';
+        box.style.cssText = `left:${r.left - 1}px;top:${r.top - 1}px;width:${r.width + 2}px;height:${r.height + 2}px;--am:${a.color ? `color-mix(in srgb, var(--hl-${a.color}) 40%, #000)` : 'var(--fg-muted)'}`;
+        layer!.appendChild(box);
+      });
+    }
+  }, []);
+  useEffect(() => {
+    let raf = 0;
+    const again = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(drawMarks); };
+    window.addEventListener('scroll', again, true);
+    window.addEventListener('resize', again);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', again, true); window.removeEventListener('resize', again); document.getElementById('ann-marks')?.remove(); };
+  }, [drawMarks]);
+
   const paint = useCallback(() => {
     hits.current = [];
     if (!supported) return;
     const reg = (CSS as any).highlights as Map<string, unknown>;
     for (const k of Array.from(reg.keys())) if (k.startsWith('ann-')) reg.delete(k);
     const visible = anns.filter((a) => (a.isOwn ? d.showOwn : d.showOthersPublic));
-    if (!visible.length) return;
+    if (!visible.length) { drawMarks(); return; }
     const byKey = new Map<string, Ann[]>();
     for (const a of visible) byKey.set(a.anchor.contentKey, [...(byKey.get(a.anchor.contentKey) ?? []), a]);
     const root = document.querySelector('.main .page');
@@ -111,6 +144,7 @@ function PageAnnotationsOn() {
       }
     });
     for (const [name, ranges] of groups) reg.set(name, new (window as any).Highlight(...ranges));
+    drawMarks();
     // opened from the notes list (?ann=<id>): scroll to that exact highlight, once (after the row / modal has finished opening)
     const target = Number(new URLSearchParams(window.location.search).get('ann')) || 0;
     if (target && scrolled.current !== `${loc.pathname}${loc.search}`) {
@@ -125,7 +159,7 @@ function PageAnnotationsOn() {
         }, 450);
       }
     }
-  }, [anns, pathHash, loc.search, d.showOwn, d.showOthersPublic, d.showHighlightBackgrounds]);
+  }, [anns, pathHash, loc.search, d.showOwn, d.showOthersPublic, d.showHighlightBackgrounds, drawMarks]);
 
   // repaint when the page content changes (rows, pagination, filters, data loading)
   useEffect(() => {
@@ -143,53 +177,68 @@ function PageAnnotationsOn() {
   // selection → floating menu
   useEffect(() => {
     const hide = () => { if (autoHide.current) setMenu(null); };
+    // what is selected right now (inside one text block or on a manual page image), or null
+    const read = () => {
+      const s = window.getSelection();
+      if (!s || s.isCollapsed || !s.rangeCount) return null;
+      const r = s.getRangeAt(0);
+      const root = document.querySelector('.main .page');
+      const anc = r.commonAncestorContainer.nodeType === 1 ? (r.commonAncestorContainer as Element) : r.commonAncestorContainer.parentElement;
+      if (!anc) return null;
+      const layer = anc.closest(PTL);
+      let el: Element | null;
+      let start: number;
+      let end: number;
+      let text: string;
+      let selected: string;
+      if (layer) {
+        // selection on a manual page image: offsets are counted in the text layer's own text
+        el = layer;
+        text = layer.textContent ?? '';
+        start = offsetIn(layer, r.startContainer, r.startOffset);
+        end = offsetIn(layer, r.endContainer, r.endOffset);
+        selected = text.slice(start, end);
+        if (!selected.trim() || selected.length > 5000) return null;
+      } else {
+        if (!root || !root.contains(anc)) return null;
+        if (anc.closest(SKIP)) return null;
+        el = anc.closest(BLOCK);
+        if (!el || !root.contains(el) || el.closest('.annot-host')) return null;
+        selected = r.toString();
+        if (!selected.trim() || selected.length > 5000) return null;
+        const pre = document.createRange();
+        pre.selectNodeContents(el);
+        pre.setEnd(r.startContainer, r.startOffset);
+        start = pre.toString().length;
+        text = el.textContent ?? '';
+        end = start + selected.length;
+        if (text.slice(start, end) !== selected) return null;
+      }
+      return { r, el, sel: { text: selected, start, end, prefix: text.slice(Math.max(0, start - 32), start), suffix: text.slice(end, end + 32) } };
+    };
+    // desktop: the menu opens on a right-click that lands on the selected text
+    const onContext = (e: MouseEvent) => {
+      if ((e.target as Element | null)?.closest('.sel-menu')) return;
+      const m = read();
+      if (!m || !pointerOnSelection(e, m.r)) return hide();
+      e.preventDefault();
+      setMenu({ x: e.clientX, y: e.clientY, el: m.el, sel: m.sel });
+    };
+    // touch screens: no right-click, so the menu opens when the selection is made
     const onUp = (e: MouseEvent) => {
-      const target = e.target as Element | null;
-      if (target?.closest('.sel-menu')) return;
+      if (!touchOnly() || (e.target as Element | null)?.closest('.sel-menu')) return;
       setTimeout(() => {
-        const s = window.getSelection();
-        if (!s || s.isCollapsed || !s.rangeCount) return hide();
-        const r = s.getRangeAt(0);
-        const root = document.querySelector('.main .page');
-        const anc = r.commonAncestorContainer.nodeType === 1 ? (r.commonAncestorContainer as Element) : r.commonAncestorContainer.parentElement;
-        if (!anc) return hide();
-        const layer = anc.closest(PTL);
-        let el: Element | null;
-        let start: number;
-        let end: number;
-        let text: string;
-        let selected: string;
-        if (layer) {
-          // selection on a manual page image: offsets are counted in the text layer's own text
-          el = layer;
-          text = layer.textContent ?? '';
-          start = offsetIn(layer, r.startContainer, r.startOffset);
-          end = offsetIn(layer, r.endContainer, r.endOffset);
-          selected = text.slice(start, end);
-          if (!selected.trim() || selected.length > 5000) return hide();
-        } else {
-          if (!root || !root.contains(anc)) return hide();
-          if (anc.closest(SKIP)) return hide();
-          el = anc.closest(BLOCK);
-          if (!el || !root.contains(el) || el.closest('.annot-host')) return hide();
-          selected = r.toString();
-          if (!selected.trim() || selected.length > 5000) return hide();
-          const pre = document.createRange();
-          pre.selectNodeContents(el);
-          pre.setEnd(r.startContainer, r.startOffset);
-          start = pre.toString().length;
-          text = el.textContent ?? '';
-          end = start + selected.length;
-          if (text.slice(start, end) !== selected) return hide();
-        }
-        const rect = r.getBoundingClientRect();
-        setMenu({ x: Math.max(8, Math.min(rect.left, window.innerWidth - 300)), y: Math.max(8, rect.top - 40), el, sel: { text: selected, start, end, prefix: text.slice(Math.max(0, start - 32), start), suffix: text.slice(end, end + 32) } });
+        const m = read();
+        if (!m) return hide();
+        const rect = m.r.getBoundingClientRect();
+        setMenu({ x: rect.left, y: rect.bottom + 6, el: m.el, sel: m.sel });
       }, 0);
     };
     const onDown = (e: MouseEvent) => { if (autoHide.current && !(e.target as Element | null)?.closest('.sel-menu')) setMenu(null); };
     document.addEventListener('mouseup', onUp);
+    document.addEventListener('contextmenu', onContext);
     document.addEventListener('mousedown', onDown);
-    return () => { document.removeEventListener('mouseup', onUp); document.removeEventListener('mousedown', onDown); };
+    return () => { document.removeEventListener('mouseup', onUp); document.removeEventListener('contextmenu', onContext); document.removeEventListener('mousedown', onDown); };
   }, []);
 
   // click on a highlighted text → annotation panel
@@ -222,7 +271,7 @@ function PageAnnotationsOn() {
       end: menu.sel.end,
       prefix: menu.sel.prefix,
       suffix: menu.sel.suffix,
-      color: settings?.default_highlight_color || 'yellow',
+      color: settings?.default_highlight_color || 'green',
       visibility: 'private',
       researchUrl: url,
       context: {},
@@ -234,14 +283,17 @@ function PageAnnotationsOn() {
 
   return (
     <AnnotationScope researchUrl={url} context={{}}>
-      {menu && createPortal(
-        <span className="sel-menu" style={{ position: 'fixed', left: menu.x, top: menu.y, zIndex: 140 }} onMouseDown={(e) => e.preventDefault()}>
-          <button onClick={() => { setEditor({ key: keyFor(menu.el, pathHash), hash: hashText(menu.el.textContent ?? ''), sel: menu.sel }); setMenu(null); }}>Add Comment</button>
-          <button onClick={quickHighlight}>Highlight</button>
-          <button onClick={() => { navigator.clipboard?.writeText(menu.sel.text); setMenu(null); }}>Copy</button>
-          <button onClick={() => { setMenu(null); window.getSelection()?.removeAllRanges(); }}>Cancel</button>
-        </span>,
-        document.body,
+      {menu && (
+        <SelectionMenu
+          x={menu.x}
+          y={menu.y}
+          text={menu.sel.text}
+          color={settings?.default_highlight_color || 'green'}
+          onComment={() => { setEditor({ key: keyFor(menu.el, pathHash), hash: hashText(menu.el.textContent ?? ''), sel: menu.sel }); setMenu(null); }}
+          onHighlight={quickHighlight}
+          onCopy={() => { navigator.clipboard?.writeText(menu.sel.text); setMenu(null); }}
+          onCancel={() => { setMenu(null); window.getSelection()?.removeAllRanges(); }}
+        />
       )}
       {editor && (
         <AnnotationEditor

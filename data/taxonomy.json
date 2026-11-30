@@ -5,12 +5,7 @@
       "slug": "basic-parameters",
       "name": "Basic Parameters",
       "display_order": 5,
-      "includes_functions": ["rated-motor-voltage", "rated-motor-current", "rated-motor-frequency", "rated-motor-power", "rated-motor-speed", "control-mode", "base-frequency", "command-source", "frequency-source", "acceleration-time-1", "deceleration-time-1", "maximum-frequency"],
-      "functions": []
-    },
-    {
-      "slug": "motor-electrical",
-      "name": "Motor & Electrical Configuration",
+      "includes_functions": ["control-mode", "base-frequency", "command-source", "frequency-source", "acceleration-time-1", "deceleration-time-1", "maximum-frequency"],
       "functions": [
         ["rated-motor-voltage", "Rated Motor Voltage", null, "Nameplate voltage of the connected motor, entered so the drive can model the motor."],
         ["rated-motor-current", "Rated Motor Current", null, "Nameplate full-load current of the connected motor; commonly used for motor overload protection."],

@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { get } from '../lib/api';
 import { Crumbs, ErrorBox, Loading, Pager, SearchBox, VerifBadge, useAsync, ModelName } from '../components/ui';
 import { ModelTabs } from '../components/ModelTabs';
@@ -10,7 +10,7 @@ import { StarIcon } from '../components/icons';
 
 /** One-line description shown under each topic page title. */
 const KIND_HELP: Record<string, string> = {
-  fault: 'Fault codes: meaning, cause and remedy, as printed in the manual.',
+  fault: 'Fault and alarm codes: meaning, cause and remedy, as printed in the manual.',
   alarm: 'Alarm and warning-display codes of the drive.',
   warning: 'Warnings and cautions printed in the manual.',
   troubleshooting: 'Symptoms and how the manual says to diagnose and fix them.',
@@ -24,7 +24,7 @@ const KIND_HELP: Record<string, string> = {
 };
 
 export const KIND_LABELS: Record<string, string> = {
-  fault: 'Faults',
+  fault: 'Faults / Alarms',
   alarm: 'Alarms',
   warning: 'Warnings',
   troubleshooting: 'Troubleshooting',
@@ -49,6 +49,7 @@ export function ImportanceBadge({ v }: { v?: string | null }) {
 export function KnowledgePage() {
   const { showVerificationCol } = useUiSettings();
   const { kind = '' } = useParams();
+  const loc = useLocation();
   const [sp, setSp] = useSearchParams();
   const { selected } = useModels();
   const q = sp.get('q') ?? '';
@@ -64,7 +65,7 @@ export function KnowledgePage() {
     if (open === id) n.delete('row'); else n.set('row', String(id));
     setSp(n, { replace: true });
   };
-  const { data, error, loading } = useAsync(() => get('/knowledge', { model: selected, kind, q, page, limit: 50 }), [selected, kind, q, page]);
+  const { data, error, loading } = useAsync(() => get('/knowledge', { model: selected, kind: kind === 'fault' ? 'fault,alarm' : kind, q, page, limit: 50 }), [selected, kind, q, page]);
   const set = (k: string, v: string) => {
     const n = new URLSearchParams(sp);
     if (v) n.set(k, v); else n.delete(k);
@@ -73,6 +74,7 @@ export function KnowledgePage() {
     setSp(n, { replace: true });
   };
   useEffect(() => { if (open && data) document.querySelector('tr.kn-open')?.scrollIntoView({ block: 'center' }); }, [data]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (kind === 'alarm') return <Navigate to={`/knowledge/fault${loc.search}`} replace />; // faults and alarms share one page
   if (!KIND_LABELS[kind]) return <Navigate to="/knowledge/fault" replace />;
   const label = KIND_LABELS[kind];
   return (
@@ -91,7 +93,7 @@ export function KnowledgePage() {
                 <Fragment key={r.id}>
                   <tr onClick={() => toggle(r.id)} className={`kn-row ${open === r.id ? 'kn-open' : ''}`} aria-expanded={open === r.id}>
                     <td>{r.brand}<div className="small-text muted"><ModelName name={r.model} brand={r.brand} /></div></td>
-                    <td className="code">{r.code ?? <span className="faint">—</span>}</td>
+                    <td className="code">{r.code ?? <span className="faint">—</span>}{kind === 'fault' && r.kind === 'alarm' && <div className="small-text muted">Alarm</div>}</td>
                     <td><b>{r.title}</b>{r.description && <div className="small-text muted" style={{ maxWidth: 520 }}>{open === r.id ? r.description : r.description.slice(0, 120) + (r.description.length > 120 ? '…' : '')}</div>}</td>
                     <td><ImportanceBadge v={r.importance} /></td>
                     {showVerificationCol && <td><VerifBadge s={r.verification_status} /></td>}
@@ -106,7 +108,7 @@ export function KnowledgePage() {
                         {r.section && <p className="small-text muted">Section: {r.section}</p>}
                         {r.details && <pre className="mono small-text" style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{JSON.stringify(r.details, null, 2)}</pre>}
                         {!r.cause && !r.remedy && !r.details && !r.description && <span className="muted">No further detail recorded.</span>}
-                        <ManualPages pages={r.pages ?? []} />
+                        <ManualPages pages={r.pages ?? []} quote={r.evidence_quote} quotePage={r.page_index} quoteRevision={r.revision_id} />
                       </Slide>
                     </td></tr>)}
                 </Fragment>))}
@@ -120,7 +122,7 @@ export function KnowledgePage() {
 }
 
 /** The raw manual page images of a topic: one tab per page (primary first), shown with the standard page viewer. */
-function ManualPages({ pages }: { pages: { revision_id: number; page_index: number; printed_page: string | null; role: string }[] }) {
+function ManualPages({ pages, quote, quotePage, quoteRevision }: { pages: { revision_id: number; page_index: number; printed_page: string | null; role: string }[]; quote?: string | null; quotePage?: number | null; quoteRevision?: number | null }) {
   const [sel, setSel] = useState(0);
   if (!pages.length) return <p className="small-text faint">No manual page is linked to this topic.</p>;
   const cur = pages[Math.min(sel, pages.length - 1)];
@@ -134,7 +136,7 @@ function ManualPages({ pages }: { pages: { revision_id: number; page_index: numb
           </button>
         ))}
       </div>
-      <PageViewer overlay revisionId={cur.revision_id} page={cur.page_index} onPage={(p) => setSel((i) => (p > cur.page_index ? Math.min(i + 1, pages.length - 1) : Math.max(i - 1, 0)))} />
+      <PageViewer overlay revisionId={cur.revision_id} page={cur.page_index} highlightQuote={cur.page_index === quotePage && cur.revision_id === quoteRevision ? quote : null} onPage={(p) => setSel((i) => (p > cur.page_index ? Math.min(i + 1, pages.length - 1) : Math.max(i - 1, 0)))} />
     </div>
   );
 }

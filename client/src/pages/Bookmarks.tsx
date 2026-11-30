@@ -2,7 +2,7 @@ import { BookmarkIcon } from '../components/icons';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ApiError, del, get, patch, post } from '../lib/api';
-import { Crumbs, DeleteIconButton, ErrorBox, Modal, useAsync } from '../components/ui';
+import { Crumbs, DeleteIconButton, ErrorBox, Modal, Pager, useAsync } from '../components/ui';
 import { ListIcon, SavedBookmarksModal } from '../components/SavedLists';
 import { chooseDialog, confirmDialog, promptDialog } from '../components/dialogs';
 
@@ -106,11 +106,15 @@ export function BookmarksPage() {
   const [err, setErr] = useState<any>(null);
   const [drop, setDrop] = useState<number | 'root' | null>(null);
   const [edit, setEdit] = useState<any>(null);
+  const [page, setPage] = useState(1);
   const query: any = { q, sort };
   if (sel === 'root') query.folder = 'root';
   else if (sel === 'fav') query.favorite = '1';
   else if (sel !== 'all') query.folder = sel;
-  const { data: marks, reload } = useAsync<any[]>(() => get('/bookmarks', query), [sel, q, sort]);
+  const { data: res, reload } = useAsync<{ total: number; page: number; limit: number; rows: any[] }>(() => get('/bookmarks', { ...query, paged: 1, page, limit: 50 }), [sel, q, sort, page]);
+  const marks = res?.rows;
+  useEffect(() => { setPage(1); }, [sel, q, sort]);
+  useEffect(() => { if (res && res.rows.length === 0 && page > 1) setPage(page - 1); }, [res]); // eslint-disable-line react-hooks/exhaustive-deps
   const { data: recent } = useAsync(() => get('/bookmarks/recent-opened'), []);
   const all = () => { reload(); reloadFolders(); };
   const run = async (fn: () => Promise<unknown>) => { try { setErr(null); await fn(); all(); } catch (e) { setErr(e); } };
@@ -208,10 +212,12 @@ export function BookmarksPage() {
                   <button className="small" onClick={() => setEdit(b)}>Edit</button>
                   <button className="small" onClick={() => navigator.clipboard?.writeText(location.origin + b.research_url)}>Copy URL</button>
                   <button className="small" onClick={() => run(() => post(`/bookmarks/${b.id}/duplicate`))}>Duplicate</button>
-                  {sort === 'order' && <><button className="small ghost" aria-label="Move up" disabled={i === 0} onClick={() => { const ids = marks.map((x) => x.id); [ids[i - 1], ids[i]] = [ids[i], ids[i - 1]]; run(() => post('/bookmarks/reorder', { orderedIds: ids })); }}>↑</button><button className="small ghost" aria-label="Move down" disabled={i === marks.length - 1} onClick={() => { const ids = marks.map((x) => x.id); [ids[i + 1], ids[i]] = [ids[i], ids[i + 1]]; run(() => post('/bookmarks/reorder', { orderedIds: ids })); }}>↓</button></>}
+                  {sort === 'order' && (res?.total ?? 0) <= (res?.limit ?? 50) && <><button className="small ghost" aria-label="Move up" disabled={i === 0} onClick={() => { const ids = marks.map((x) => x.id); [ids[i - 1], ids[i]] = [ids[i], ids[i - 1]]; run(() => post('/bookmarks/reorder', { orderedIds: ids })); }}>↑</button><button className="small ghost" aria-label="Move down" disabled={i === marks.length - 1} onClick={() => { const ids = marks.map((x) => x.id); [ids[i + 1], ids[i]] = [ids[i], ids[i + 1]]; run(() => post('/bookmarks/reorder', { orderedIds: ids })); }}>↓</button></>}
                   <DeleteIconButton label="Delete bookmark" onClick={async () => (await confirmDialog(`Delete bookmark “${b.name}”? The technical record is not affected.`, { danger: true, confirmLabel: 'Delete' })) && run(() => del(`/bookmarks/${b.id}`))} /></div></td>
               </tr>))}
               {marks && !marks.length && <tr><td colSpan={7} className="empty">No bookmarks here. Open a parameter or register in the research explorer and click “Save Research Bookmark”.</td></tr>}</tbody></table></div>
+          {res && res.total > res.limit && <Pager page={res.page} limit={res.limit} total={res.total} onPage={setPage} />}
+          {res && res.total > 0 && <p className="small-text faint" style={{ marginTop: 6 }}>{res.total} in total · {res.limit} per page</p>}
         </section>
       </div>
       {edit && <EditBookmark b={edit} folders={folders ?? []} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); all(); }} />}

@@ -56,7 +56,9 @@ async function selectText(host: Locator, text: string) {
         const s = window.getSelection()!;
         s.removeAllRanges();
         s.addRange(r);
-        el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+        // the menu opens on a right-click on the selected text
+        const b = r.getBoundingClientRect();
+        el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 }));
         return;
       }
     }
@@ -405,7 +407,7 @@ test.describe('annotations: comments, highlights, public/private, display settin
     await alice.getByRole('button', { name: 'Save', exact: true }).last().click();
     const mark = host.locator('.annot').first();
     await expect(mark).toBeVisible();
-    await expect(mark).toHaveClass(/c-yellow/);
+    await expect(mark).toHaveClass(/c-green/);
     await expect(mark).toHaveText(phrase);
     await alice.reload();
     await expect(alice.locator(`[data-content-key="param:${paramId}:desc"] .annot`).first()).toHaveText(phrase);
@@ -1211,7 +1213,8 @@ test.describe('theme & accessibility basics', () => {
     await admin.goto('/parameters');
     const subs = admin.locator('.sidebar a.nav-link.sub:not(.mine)');
     await expect(subs.first()).toHaveText('Basic Parameters');
-    await expect(subs.nth(1)).toHaveText('Motor & Electrical Configuration');
+    await expect(subs.nth(1)).toHaveText('Frequency Configuration');
+    await expect(admin.locator('.sidebar a.nav-link', { hasText: 'Motor & Electrical' })).toHaveCount(0);
     await subs.first().click();
     await expect(admin).toHaveURL(/\/kb\/basic-parameters$/);
     await expect(admin.getByRole('heading', { level: 1, name: 'Basic Parameters' })).toBeVisible();
@@ -1305,7 +1308,7 @@ test.describe('theme & accessibility basics', () => {
     const side = admin.locator('.sidebar');
     if ((await admin.locator('.nav-all').getAttribute('aria-label')) === 'Expand all groups') await admin.keyboard.press('Control+;'); // make sure every group is open
     await expect(side.getByText('Troubleshooting & Manual Topics')).toHaveCount(0);
-    for (const l of ['Faults', 'Alarms', 'Warnings', 'Troubleshooting', 'Wiring & Terminals', 'Installation', 'Safety', 'Specifications', 'Communication', 'Maintenance', 'Notes']) await expect(side.getByRole('link', { name: l, exact: true })).toBeVisible();
+    for (const l of ['Faults / Alarms', 'Warnings', 'Troubleshooting', 'Wiring & Terminals', 'Installation', 'Safety', 'Specifications', 'Communication', 'Maintenance', 'Notes']) await expect(side.getByRole('link', { name: l, exact: true })).toBeVisible();
     await side.getByRole('link', { name: 'Wiring & Terminals', exact: true }).click();
     await expect(admin).toHaveURL(/\/knowledge\/wiring$/);
     await expect(admin.getByRole('heading', { level: 1, name: 'Wiring & Terminals' })).toBeVisible();

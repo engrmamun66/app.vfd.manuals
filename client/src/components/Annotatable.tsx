@@ -5,6 +5,7 @@ import { useAuth } from '../lib/auth';
 import { Modal, ErrorBox } from './ui';
 import { ListIcon, NotesListModal } from './SavedLists';
 import { confirmDialog } from './dialogs';
+import { SelectionMenu, pointerOnSelection, touchOnly } from './SelectionMenu';
 
 export const COLORS = ['yellow', 'green', 'blue', 'pink', 'orange', 'purple'] as const;
 
@@ -25,6 +26,7 @@ export interface Ann {
   visibility: 'private' | 'public';
   status: string;
   favorite: boolean;
+  folderId?: number | null;
   researchUrl: string | null;
   createdAt: string;
   attachments: { id: number; alt_text: string | null; has_thumb: number; width: number | null; height: number | null }[];
@@ -140,26 +142,37 @@ export function Annotatable({ contentKey, text, as = 'div', className, children 
     document.addEventListener('mousedown', d);
     return () => document.removeEventListener('mousedown', d);
   }, [menu, autoHide]);
-  const onMouseUp = () => {
+  // the selection inside this block: what it is and where it sits (null when it is not usable)
+  const readSel = () => {
     const s = window.getSelection();
-    if (!s || s.isCollapsed || !host.current || !s.rangeCount) return hide();
+    if (!s || s.isCollapsed || !host.current || !s.rangeCount) return null;
     const r = s.getRangeAt(0);
-    if (!host.current.contains(r.commonAncestorContainer)) return;
+    if (!host.current.contains(r.commonAncestorContainer)) return null;
     const pre = document.createRange();
     pre.selectNodeContents(host.current);
     pre.setEnd(r.startContainer, r.startOffset);
     const start = pre.toString().length;
     const selected = r.toString();
-    if (!selected.trim() || selected.length > 5000) return hide();
+    if (!selected.trim() || selected.length > 5000) return null;
     const end = start + selected.length;
-    if (text.slice(start, end) !== selected) return hide(); // DOM text differs from source text: do not guess
-    const rect = r.getBoundingClientRect();
-    const hostRect = host.current.getBoundingClientRect();
-    setMenu({
-      x: rect.left - hostRect.left,
-      y: rect.top - hostRect.top - 38,
-      sel: { text: selected, start, end, prefix: text.slice(Math.max(0, start - 32), start), suffix: text.slice(end, end + 32) },
-    });
+    if (text.slice(start, end) !== selected) return null; // DOM text differs from source text: do not guess
+    return { r, sel: { text: selected, start, end, prefix: text.slice(Math.max(0, start - 32), start), suffix: text.slice(end, end + 32) } };
+  };
+  // desktop: right-click on the selected text opens the menu at the pointer
+  const onContextMenu = (e: React.MouseEvent) => {
+    if (touchOnly()) return;
+    const m = readSel();
+    if (!m || !pointerOnSelection(e.nativeEvent, m.r)) return hide();
+    e.preventDefault();
+    setMenu({ x: e.clientX, y: e.clientY, sel: m.sel });
+  };
+  // touch screens have no right-click: the menu opens when the selection is made
+  const onMouseUp = () => {
+    if (!touchOnly()) return;
+    const m = readSel();
+    if (!m) return hide();
+    const rect = m.r.getBoundingClientRect();
+    setMenu({ x: rect.left, y: rect.bottom + 6, sel: m.sel });
   };
 
   const Tag: any = as;
@@ -172,7 +185,7 @@ export function Annotatable({ contentKey, text, as = 'div', className, children 
       end: sel.end,
       prefix: sel.prefix,
       suffix: sel.suffix,
-      color: settings?.default_highlight_color || 'yellow',
+      color: settings?.default_highlight_color || 'green',
       visibility: 'private',
       researchUrl: page.researchUrl,
       context: page.context,
@@ -183,7 +196,7 @@ export function Annotatable({ contentKey, text, as = 'div', className, children 
   };
 
   return (
-    <Tag ref={host} className={`annot-host ${className ?? ''}`} onMouseUp={onMouseUp} data-content-key={contentKey}>
+    <Tag ref={host} className={`annot-host ${className ?? ''}`} onMouseUp={onMouseUp} onContextMenu={onContextMenu} data-content-key={contentKey}>
       {segments.segs.map((g, i) => {
         const t = text.slice(g.s, g.e);
         if (!g.anns.length) return <span key={i}>{t}</span>;
@@ -194,7 +207,7 @@ export function Annotatable({ contentKey, text, as = 'div', className, children 
         return (
           <span
             key={i}
-            className={`annot ${showBg && top ? `c-${top}` : 'nobg'} ${g.anns.length > 1 ? 'multi' : ''} ${own ? 'own' : 'other'}`}
+            className={`annot ${showBg && top ? `c-${top}` : 'nobg'} ${g.anns.length > 1 ? 'multi' : ''} ${own ? 'own' : 'other'} ${g.anns.some((a) => a.comment) ? 'cmt' : ''}`}
             style={showBg && colors.length > 1 ? { backgroundImage: `linear-gradient(90deg, ${colors.map((c, k) => `var(--hl-${c}) ${(k * 100) / colors.length}% ${((k + 1) * 100) / colors.length}%`).join(',')})` } : undefined}
             role="button"
             tabIndex={0}
@@ -216,12 +229,16 @@ export function Annotatable({ contentKey, text, as = 'div', className, children 
       )}
       {menu && <EscClose onEsc={() => { setMenu(null); window.getSelection()?.removeAllRanges(); }} />}
       {menu && (
-        <span className="sel-menu" style={{ left: Math.max(0, menu.x), top: Math.max(0, menu.y) }} onMouseDown={(e) => e.preventDefault()}>
-          <button onClick={() => setEditor({ sel: menu.sel })}>Add Comment</button>
-          <button onClick={() => quickHighlight(menu.sel)}>Highlight</button>
-          <button onClick={() => (navigator.clipboard?.writeText(menu.sel.text), setMenu(null))}>Copy</button>
-          <button onClick={() => (setMenu(null), window.getSelection()?.removeAllRanges())}>Cancel</button>
-        </span>
+        <SelectionMenu
+          x={menu.x}
+          y={menu.y}
+          text={menu.sel.text}
+          color={settings?.default_highlight_color || 'green'}
+          onComment={() => setEditor({ sel: menu.sel })}
+          onHighlight={() => quickHighlight(menu.sel)}
+          onCopy={() => (navigator.clipboard?.writeText(menu.sel.text), setMenu(null))}
+          onCancel={() => (setMenu(null), window.getSelection()?.removeAllRanges())}
+        />
       )}
       {editor && (
         <AnnotationEditor
@@ -263,7 +280,7 @@ export function AnnotationEditor({ contentKey, contentHash, sel, ann, onClose, o
   const page = useContext(Ctx);
   const { settings } = useAuth();
   const [comment, setComment] = useState(ann?.comment ?? '');
-  const [color, setColor] = useState<string | null>(ann ? ann.color : settings?.default_highlight_color ?? 'yellow');
+  const [color, setColor] = useState<string | null>(ann ? ann.color : settings?.default_highlight_color ?? 'green');
   const [vis, setVis] = useState<'private' | 'public'>(ann?.visibility ?? 'private');
   const [links, setLinks] = useState<{ url: string; text: string }[]>(ann?.links?.map((l) => ({ url: l.url, text: l.text ?? '' })) ?? []);
   const [files, setFiles] = useState<File[]>([]);
@@ -433,7 +450,7 @@ export function AnnotationPanel({ anns, onClose, onEdit, onChanged }: { anns: An
               </select>
               {a.color && a.comment && <button className="small" onClick={() => run(() => patch(`/annotations/${a.id}`, { color: null }))}>Remove highlight</button>}
               {a.comment && <button className="small icon-only" title="Delete comment" aria-label="Delete comment" style={{ background: 'var(--inv-bg)', color: 'var(--inv-fg)', borderColor: 'var(--inv-bg)' }} onClick={async () => (await confirmDialog('Delete this comment? (Moves to Trash if there is no highlight.)', { danger: true })) && run(() => post(`/annotations/${a.id}/delete-comment`))}>🗑</button>}
-              <button className="small danger" onClick={async () => (await confirmDialog('Delete the complete annotation (comment, highlight and attachments)? It can be restored from Trash.', { danger: true })) && run(() => post(`/annotations/${a.id}/trash`))}>Delete annotation</button>
+              <button className="small danger trash-btn" title="Delete annotation" aria-label="Delete annotation" onClick={async () => (await confirmDialog('Delete the complete annotation (comment, highlight and attachments)? It can be restored from Trash.', { danger: true })) && run(() => post(`/annotations/${a.id}/trash`))}>🗑</button>
             </div>
           )}
           {annUrl(a) && <div className="small-text faint" style={{ marginTop: 6 }}>Context: <a href={annUrl(a)!}>{annUrl(a)}</a></div>}
