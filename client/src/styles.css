@@ -931,8 +931,9 @@ tr.kn-detail > td { padding: 0; background: var(--bg-alt); box-shadow: inset 3px
 
 /* delete-annotation button: red trash icon, dashed border */
 button.trash-btn { color: #d32f2f; border: 1px dashed #d32f2f; background: transparent; padding: 0 10px; align-self: stretch; min-height: 0; display: inline-flex; align-items: center; justify-content: center; }
-button.trash-btn { font-size: 1rem; line-height: 1; }
-button.trash-btn:hover { background: #d32f2f; color: #fff; border-style: solid; }
+button.trash-btn { line-height: 1; box-shadow: none; }
+button.trash-btn svg { width: 16px; height: 16px; }
+button.trash-btn:hover { background: transparent; color: #b71c1c; border-color: #b71c1c; }
 
 /* Commented text: dashed frame, rounded except the top-right corner, which carries a small filled triangle */
 .annot.cmt { position: relative; border: 1px dashed var(--fg-muted); border-radius: 4px 0 4px 4px; padding: 0 1px; }
@@ -973,3 +974,33 @@ button.trash-btn:hover { background: #d32f2f; color: #fff; border-style: solid; 
 .acc-item[draggable="true"] { cursor: grab; }
 .assign-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .assign-row select { flex: 1; min-width: 0; }
+
+/* long titles must shrink (ellipsis), never push the Open / expand buttons out of view */
+.saved-list { grid-template-columns: minmax(0, 1fr); }
+.saved-list li, .fold-item, .acc-item { min-width: 0; }
+.drawer-body { overflow-x: hidden; }
+.acc-row .btn, .acc-row .acc-chev { flex: none; }
+
+/* annotation panel: action toolbar */
+.ann-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.ann-bar .ann-edit { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; }
+.ann-colors-bar { gap: 4px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 999px; }
+.ann-colors-bar .ghost { padding: 2px; border: 0; background: transparent; border-radius: 50%; }
+.ann-colors-bar .swatch { width: 18px; height: 18px; border-radius: 50%; }
+.ann-colors-bar .swatch.sel { outline: 2px solid var(--fg); outline-offset: 2px; }
+.ann-vis button { padding: 4px 12px; font-size: .82rem; }
+.ann-bar-end { margin-left: auto; display: inline-flex; gap: 8px; }
+.ann-context { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: .82rem; color: var(--fg-muted); min-width: 0; }
+.ann-context span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: underline; }
+.ann-context svg { flex: none; }
+
+/* Private / Public switch */
+.vis-switch { display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--fg-muted); }
+.vis-switch > span.on { color: var(--fg); font-weight: 700; }
+.vis-switch .switch { flex: none; }
+
+/* "Use very compact UI": hide breadcrumbs and page title block; the Back button moves to the top bar */
+.ui-compact .crumbs { display: none; }
+.ui-compact .main .page div:has(> h1) { display: none; }
+.ui-compact .main .page > .row.between:has(> div:only-child > h1) { margin: 0; }
+.topbar-back { white-space: nowrap; flex: none; }

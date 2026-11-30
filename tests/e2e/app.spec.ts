@@ -555,7 +555,7 @@ test.describe('library, import and verification (Super Admin)', () => {
     // owner can switch visibility from the opened panel
     const dlg = admin.getByRole('dialog', { name: /Annotations/ });
     await expect(dlg.locator('.badge.dashed').first()).toHaveText('private');
-    await dlg.getByLabel('Visibility').selectOption('public');
+    await dlg.getByRole('switch', { name: 'Visibility' }).first().click();
     await pre.locator('.annot').first().click();
     await expect(admin.getByRole('dialog', { name: /Annotations/ }).locator('.badge.dashed').first()).toHaveText('public');
     await admin.keyboard.press('Escape');

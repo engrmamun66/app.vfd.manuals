@@ -397,6 +397,7 @@ function ShellInner() {
         <TitleLinePdf scrollRef={mainRef} />
         <div className="topbar">
           <button className="ghost icon-btn" onClick={toggleSidebar} aria-label={(isMobile ? !navOpen : collapsed) ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={isMobile ? navOpen : !collapsed} title={`${collapsed ? 'Expand sidebar' : 'Collapse sidebar'} (${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} + /)`}>☰</button>
+          {settings?.ui_settings?.compact_ui === true && ((window.history.state?.idx as number | undefined) ?? 0) > 0 && <button type="button" className="small topbar-back" onClick={() => nav(-1)} title="Back to the previous page (keeps its filters)" aria-label="Back">← Back</button>}
           <GlobalSearch /><span className="spacer" />
           <PageToolbar />
           {!inAdmin && <button className="small send-request" onClick={() => setFeedbackOpen(true)} title="Send a request or complaint to the administrator">

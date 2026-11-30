@@ -5,7 +5,7 @@ import { Crumbs, ErrorBox, Loading, Pager, useAsync } from '../components/ui';
 import { FolderSelect, type FolderRow } from '../components/FolderTree';
 import { FolderSidebar, type FolderSel } from '../components/FolderSidebar';
 import { toast } from '../components/toast';
-import { COLORS, annUrl, type Ann } from '../components/Annotatable';
+import { COLORS, VisibilitySwitch, annUrl, type Ann } from '../components/Annotatable';
 import { confirmDialog } from '../components/dialogs';
 
 export function AnnotationsPage() {
@@ -83,7 +83,7 @@ export function AnnotationsPage() {
                 {a.isOwn && tab === 'mine' && (<>
                   {folders && <FolderSelect folders={folders} value={a.folderId ?? null} onChange={(fid) => moveNote(a.id, fid).catch((e) => setErr(e))} />}
                   <button className="small" onClick={() => run(() => patch(`/annotations/${a.id}`, { favorite: !a.favorite }))}>{a.favorite ? '★ Favorite' : '☆ Favorite'}</button>
-                  <button className="small" onClick={() => run(() => patch(`/annotations/${a.id}`, { visibility: a.visibility === 'private' ? 'public' : 'private' }))}>Make {a.visibility === 'private' ? 'public' : 'private'}</button>
+                  <VisibilitySwitch value={a.visibility} onChange={(v) => run(() => patch(`/annotations/${a.id}`, { visibility: v }))} />
                   {a.color && a.comment && <button className="small" onClick={() => run(() => patch(`/annotations/${a.id}`, { color: null }))}>Remove highlight</button>}
                   <button className="small danger" onClick={async () => (await confirmDialog('Move this annotation to Trash? You can restore it later.', { danger: true })) && run(() => post(`/annotations/${a.id}/trash`))}>Delete</button></>)}
                 {a.isOwn && tab === 'trash' && (<>

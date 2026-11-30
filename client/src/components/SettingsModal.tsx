@@ -100,12 +100,12 @@ function ModelAliases() {
 
 function UiSettings() {
   const { settings, updateSettings, user } = useAuth();
-  const u = (settings?.ui_settings ?? {}) as { show_verification_filter?: boolean; show_evidence_filter?: boolean; show_export_csv?: boolean; show_export_json?: boolean; show_searchable_text?: boolean; show_verification_column?: boolean; importance_filter_style?: 'dropdown' | 'stars'; access_filter_style?: 'dropdown' | 'buttons'; selection_menu_autohide?: boolean };
+  const u = (settings?.ui_settings ?? {}) as { show_verification_filter?: boolean; show_evidence_filter?: boolean; show_export_csv?: boolean; show_export_json?: boolean; show_searchable_text?: boolean; show_verification_column?: boolean; importance_filter_style?: 'dropdown' | 'stars'; access_filter_style?: 'dropdown' | 'buttons'; selection_menu_autohide?: boolean; compact_ui?: boolean };
   const [err, setErr] = useState<string | null>(null);
   const set = async (k: keyof typeof u, v: boolean | string) => {
     try { setErr(null); await updateSettings({ ui_settings: { ...u, [k]: v } } as any); } catch (e: any) { setErr(e.message); }
   };
-  type RowKey = Exclude<keyof typeof u, 'importance_filter_style' | 'access_filter_style' | 'selection_menu_autohide' | 'show_verification_column'>;
+  type RowKey = Exclude<keyof typeof u, 'importance_filter_style' | 'access_filter_style' | 'selection_menu_autohide' | 'show_verification_column' | 'compact_ui'>;
   const rows: [RowKey, string, string][] = [
     ['show_verification_filter', 'Show verification dropdown', 'Adds the "Any verification" filter to the Parameters and Modbus Register lists.'],
     ['show_evidence_filter', 'Show evidence dropdown', 'Adds the "Any evidence" filter to the Parameters list.'],
@@ -143,6 +143,11 @@ function UiSettings() {
             <td><b>Show Verification column</b><div className="small-text muted">Shows the "Verification" status column in the Parameters, Modbus Register, Knowledge and Communication Settings tables.</div></td>
             <td><span className={`badge ${u.show_verification_column !== false ? 'strong' : 'dashed'}`}>{u.show_verification_column !== false ? 'On' : 'Off'}</span></td>
             <td><button role="switch" aria-checked={u.show_verification_column !== false} aria-label="Show Verification column" className={`switch ${u.show_verification_column !== false ? 'on' : ''}`} onClick={() => set('show_verification_column', u.show_verification_column === false)}><span /></button></td>
+          </tr>
+          <tr>
+            <td><b>Use very compact UI</b><div className="small-text muted">Hides the breadcrumb trail and page title at the top of each page; only the Back button stays.</div></td>
+            <td><span className={`badge ${u.compact_ui === true ? 'strong' : 'dashed'}`}>{u.compact_ui === true ? 'On' : 'Off'}</span></td>
+            <td><button role="switch" aria-checked={u.compact_ui === true} aria-label="Use very compact UI" className={`switch ${u.compact_ui === true ? 'on' : ''}`} onClick={() => set('compact_ui', u.compact_ui !== true)}><span /></button></td>
           </tr>
           {rows.map(([k, label, hint]) => {
             const on = u[k] === true;

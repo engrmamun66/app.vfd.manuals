@@ -33,6 +33,18 @@ export interface Ann {
   anchor: { contentKey: string; selectedText: string; start: number | null; end: number | null; prefix: string | null; suffix: string | null; contentHash: string | null; brand?: string | null; model?: string | null };
 }
 
+/** Private / Public as one switch (off = Private, on = Public). Used for every note's visibility in the project. */
+export function VisibilitySwitch({ value, onChange }: { value: 'private' | 'public'; onChange: (v: 'private' | 'public') => void }) {
+  const pub = value === 'public';
+  return (
+    <span className="vis-switch" title={pub ? 'Public: all signed-in users can read it' : 'Private: only you can see it'}>
+      <span className={pub ? '' : 'on'}>Private</span>
+      <button type="button" role="switch" aria-checked={pub} aria-label="Visibility" className={`switch ${pub ? 'on' : ''}`} onClick={() => onChange(pub ? 'private' : 'public')}><span /></button>
+      <span className={pub ? 'on' : ''}>Public</span>
+    </span>
+  );
+}
+
 /** Address of the place an annotation was made. A note on manual page text reopens on the "Searchable text" tab. */
 export function annUrl(a: Pick<Ann, 'researchUrl' | 'anchor'> & { id?: number }): string | null {
   let u = a.researchUrl;
@@ -347,10 +359,7 @@ export function AnnotationEditor({ contentKey, contentHash, sel, ann, onClose, o
         </div>
         <div className="ann-opt">
           <span className="ann-lbl">Visibility</span>
-          <div className="seg" role="radiogroup" aria-label="Visibility">
-            <button type="button" role="radio" aria-checked={vis === 'private'} className={vis === 'private' ? 'active' : ''} onClick={() => setVis('private')} title="Only you can see it">Private</button>
-            <button type="button" role="radio" aria-checked={vis === 'public'} className={vis === 'public' ? 'active' : ''} onClick={() => setVis('public')} title="All signed-in users, read-only">Public</button>
-          </div>
+          <VisibilitySwitch value={vis} onChange={setVis} />
         </div>
       </div>
       {links.map((l, i) => (
@@ -438,22 +447,31 @@ export function AnnotationPanel({ anns, onClose, onEdit, onChanged }: { anns: An
             </div>
           )}
           {a.isOwn && (
-            <div className="row" style={{ marginTop: 8 }}>
-              <button className="small" onClick={() => onEdit(a)}>Edit</button>
-              <select aria-label="Change highlight color" value={a.color ?? ''} onChange={(e) => run(() => patch(`/annotations/${a.id}`, { color: e.target.value || null }))} style={{ padding: '1px 4px' }}>
-                <option value="">No highlight</option>
-                {COLORS.map((c) => <option key={c} value={c}>{c}</option>)}
-              </select>
-              <select aria-label="Visibility" title="Who can see this annotation" value={a.visibility} onChange={(e) => run(() => patch(`/annotations/${a.id}`, { visibility: e.target.value }))} style={{ padding: '1px 4px' }}>
-                <option value="private">Private (only me)</option>
-                <option value="public">Public (all users)</option>
-              </select>
-              {a.color && a.comment && <button className="small" onClick={() => run(() => patch(`/annotations/${a.id}`, { color: null }))}>Remove highlight</button>}
-              {a.comment && <button className="small icon-only" title="Delete comment" aria-label="Delete comment" style={{ background: 'var(--inv-bg)', color: 'var(--inv-fg)', borderColor: 'var(--inv-bg)' }} onClick={async () => (await confirmDialog('Delete this comment? (Moves to Trash if there is no highlight.)', { danger: true })) && run(() => post(`/annotations/${a.id}/delete-comment`))}>🗑</button>}
-              <button className="small danger trash-btn" title="Delete annotation" aria-label="Delete annotation" onClick={async () => (await confirmDialog('Delete the complete annotation (comment, highlight and attachments)? It can be restored from Trash.', { danger: true })) && run(() => post(`/annotations/${a.id}/trash`))}>🗑</button>
+            <div className="ann-bar">
+              <button className="small ann-edit" onClick={() => onEdit(a)}>
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
+                Edit
+              </button>
+              <span className="ann-colors ann-colors-bar" role="group" aria-label="Highlight color">
+                {COLORS.map((c) => (
+                  <button key={c} type="button" className="ghost" aria-label={`Highlight ${c}`} aria-pressed={a.color === c} title={c} onClick={() => run(() => patch(`/annotations/${a.id}`, { color: a.color === c ? null : c }))}>
+                    <span className={`swatch c-${c} ${a.color === c ? 'sel' : ''}`} />
+                  </button>
+                ))}
+              </span>
+              <VisibilitySwitch value={a.visibility} onChange={(v) => run(() => patch(`/annotations/${a.id}`, { visibility: v }))} />
+              <span className="ann-bar-end">
+                {a.comment && <button className="small icon-only trash-btn" title="Delete comment" aria-label="Delete comment" onClick={async () => (await confirmDialog('Delete this comment? (Moves to Trash if there is no highlight.)', { danger: true })) && run(() => post(`/annotations/${a.id}/delete-comment`))}><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM9.5 8.5l5 5M14.5 8.5l-5 5" /></svg></button>}
+                <button className="small danger trash-btn" title="Delete annotation" aria-label="Delete annotation" onClick={async () => (await confirmDialog('Delete the complete annotation (comment, highlight and attachments)? It can be restored from Trash.', { danger: true })) && run(() => post(`/annotations/${a.id}/trash`))}><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M10 11v6M14 11v6" /></svg></button>
+              </span>
             </div>
           )}
-          {annUrl(a) && <div className="small-text faint" style={{ marginTop: 6 }}>Context: <a href={annUrl(a)!}>{annUrl(a)}</a></div>}
+          {annUrl(a) && (
+            <a className="ann-context" href={annUrl(a)!}>
+              <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></svg>
+              <span>{annUrl(a)}</span>
+            </a>
+          )}
         </div>
       ))}
       {big && <Modal title="Image" onClose={() => setBig(null)} wide><img src={`/api/annotations/attachments/${big}/file`} alt="full size attachment" style={{ maxWidth: '100%' }} /></Modal>}

@@ -120,11 +120,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
     const apply = () => { document.documentElement.dataset.theme = settings?.theme === 'dark' || (settings?.theme === 'system' && mq?.matches) ? 'dark' : 'light'; };
     apply();
+    document.documentElement.classList.toggle('ui-compact', settings?.ui_settings?.compact_ui === true);
     document.documentElement.dataset.accent = settings?.accent && settings.accent !== 'mono' ? settings.accent : '';
     if (settings?.theme !== 'system' || !mq) return;
     mq.addEventListener('change', apply);
     return () => mq.removeEventListener('change', apply);
-  }, [settings?.theme, settings?.accent]);
+  }, [settings?.theme, settings?.accent, settings?.ui_settings?.compact_ui]);
 
   const value: Ctx = {
     user,
