@@ -1,6 +1,6 @@
 /* Updates two columns of docs/vfd-manula-list-and-downlaodable-links.md from the database:
-   Added?     Yes when the brand has a manual (document) in the database.
-   Download?  Yes when that brand's PDF file exists in the vfd-manuals folder (source_rel_path of a revision).
+   Imported?     Yes when the brand has a manual (document) in the database.
+   Download?  Yes when that brand has a PDF in the vfd-manuals folder: a revision's source_rel_path, or any .pdf inside vfd-manuals/<brand name>/.
    Idempotent, only those two columns change. */
 const fs = require('fs');
 const path = require('path');
@@ -14,6 +14,9 @@ const rows = db.prepare('SELECT b.name, r.source_rel_path p FROM document_revisi
 db.close();
 const added = new Set(rows.map((r) => norm(r.name)));
 const downloaded = new Set(rows.filter((r) => r.p && fs.existsSync(path.join(root, r.p))).map((r) => norm(r.name)));
+const manualsDir = path.join(root, 'vfd-manuals');
+const folders = fs.existsSync(manualsDir) ? fs.readdirSync(manualsDir, { withFileTypes: true }).filter((e) => e.isDirectory()) : [];
+for (const f of folders) if (fs.readdirSync(path.join(manualsDir, f.name)).some((n) => n.toLowerCase().endsWith('.pdf'))) downloaded.add(norm(f.name));
 // "LS" in the database is "LS Electric" in the list: a name matches when one is a whole-word prefix of the other
 const match = (set, name) => { const n = norm(name); return [...set].some((b) => n === b || n.startsWith(b + ' ') || b.startsWith(n + ' ')); };
 
@@ -21,10 +24,10 @@ const raw = fs.readFileSync(file, 'utf8');
 const eol = raw.includes('\r\n') ? '\r\n' : '\n';
 let inTable = false, changed = 0, I = {};
 const out = raw.split(/\r?\n/).map((l) => {
-  if (l.startsWith('| # | Added?')) {
+  if (l.startsWith('| # | Imported?')) {
     inTable = true;
     const h = l.split('|').map((x) => x.trim()).filter(Boolean);
-    I = { added: h.indexOf('Added?'), dl: h.indexOf('Download?'), brand: h.indexOf('Brand') };
+    I = { added: h.indexOf('Imported?'), dl: h.indexOf('Download?'), brand: h.indexOf('Brand') };
     return l;
   }
   if (inTable && l.startsWith('|---')) return l;
@@ -39,4 +42,4 @@ const out = raw.split(/\r?\n/).map((l) => {
   return l;
 });
 fs.writeFileSync(file, out.join(eol));
-console.log(`Added?/Download? updated (${changed} cell(s) changed). Brands in database: ${added.size}, with file in vfd-manuals: ${downloaded.size}.`);
+console.log(`Imported?/Download? updated (${changed} cell(s) changed). Brands in database: ${added.size}, with file in vfd-manuals: ${downloaded.size}.`);

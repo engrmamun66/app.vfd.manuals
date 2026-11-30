@@ -96,7 +96,7 @@ npm run topics:pages -- --apply                # links every manual topic (fault
 
 ### Update the manual-links list (automatic)
 
-After the import succeeded, refresh the "Added?" column of `docs/vfd-manula-list-and-downlaodable-links.md` (Yes = the brand has a manual in the database):
+After the import succeeded, refresh the "Imported?" column of `docs/vfd-manula-list-and-downlaodable-links.md` (Yes = the brand has a manual in the database):
 
 ```bash
 node scripts/update-manual-links-added.cjs
@@ -110,7 +110,7 @@ It reads the brands that have documents in `database/vfd-knowledge.db` and rewri
 - Counts: parameters (Important / Medium / Optional), Modbus registers, knowledge items per kind.
 - How many records are `Verified` vs `Requires Manual Verification` (and why, e.g. scanned pages or glyph-image codes).
 - Anything not extractable or uncertain, with page numbers.
-- Whether the "Added?" column of the manual-links list changed (script output).
+- Whether the "Imported?" column of the manual-links list changed (script output).
 - Where to look in the app: All Parameters (model tab + Importance filter), Register Explorer, the manual-topic menus (Faults, Alarms, Warnings, Troubleshooting, Wiring & Terminals, Installation, Safety, Specifications, Communication, Maintenance, Notes), Manuals (Library). Page images get the selectable text layer by themselves (no extra step). A new model is unlocked for free users unless the Super Admin locks it in Premium Settings.
 
 Do not restart the server; the running app shows the new data after a page refresh.
