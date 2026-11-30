@@ -20,7 +20,7 @@ Status: OK = HTTP 200 + application/pdf. OFFICIAL = manufacturer host. MIRROR = 
 | 11 | Yes | LS Electric | H100 | Operation / User Manual | https://www.wolfautomation.com/content/lsis-honehund-usermanual.pdf | OK, MIRROR |
 | 12 | No | Hitachi | WJ200 | Instruction Manual NT325DX | https://www.hitachi-iesa.com/sites/default/files/inverter-pdf/WJ200%20Manual%20NT325DX.pdf | OK, OFFICIAL |
 | 13 | No | Toshiba | VF-S15 | Instruction Manual E6581611 | https://www.toshiba.com/tic/datafiles/manuals/S15_Instruction_Manual.pdf | OK, OFFICIAL |
-| 14 | No | Panasonic | AVF100 / AVF200 | - | not found | no direct PDF found |
+| 14 | No | Panasonic | VF200 (AVF200) | Instruction Manual WME-VF200-A 2013.01 | https://remontservodrive.ru/images/2023/remont-chastotnika-panasonic/vf200.pdf | OK, MIRROR (no official PDF found) |
 | 15 | No | WEG | CFW500 | Programming Manual (V2.0x) | https://cdn.automationdirect.com/static/manuals/wegdrives/cfw500_programming.pdf | OK, MIRROR |
 | 16 | No | Lenze | i550 cabinet | Operating instructions 05/2024 | https://elmark-automation.com/amfile/file/download/file/138730/product/83244 | OK (served as octet-stream, starts with %PDF), MIRROR |
 | 17 | No | Nidec | Unidrive M200/M300 | title not read, may be a brochure | https://acim.nidec.com/-/media/2c937f4dc84e4f5681937b187b2c7529.ashx | OK, OFFICIAL, content unconfirmed |
@@ -30,16 +30,17 @@ Status: OK = HTTP 200 + application/pdf. OFFICIAL = manufacturer host. MIRROR = 
 | 21 | No | Vacon (Danfoss) | Vacon 100 INDUSTRIAL | Application Guide AB275637269262en-000801 | https://assets.danfoss.com/documents/274569/AB275637269262en-000801.pdf | OK, OFFICIAL |
 | 22 | No | Eaton | document MN040059 (DG1 not confirmed) | MN040059_EN | https://es-assets.eaton.com/DOCUMENTATION/AWB_MANUALS/MN040059_EN.pdf | OK, OFFICIAL, model unconfirmed |
 | 23 | No | Bonfiglioli | Active Cube ACU401 | Quick Start Guide VEC515R6 (not full manual) | https://www.bonfiglioli.com/_default_upload_bucket/ACU401_QuickStartGuide_VEC515R6.pdf | OK, OFFICIAL |
-| 24 | No | Shihlin Electric | SE3 / SS2 | - | not found | no direct PDF found |
+| 24 | No | Shihlin Electric | SL3 | SL3 User Manual V1.03-05 (2025-01-24) | https://global.seec.com.tw/Templates/att/Shihlin%20SL3%20User%20Manual%20V1.03-05_20250124.pdf?lng=en | OK, OFFICIAL |
 | 25 | No | Veichi | AC300 | AC300 Manual v1.3.1 | https://d.veichi.com/manual/ac300-manual-v1-3-1.pdf | OK, OFFICIAL |
 | 26 | No | Inovance | MD200 | User Guide EN C02 19012113 | https://inovance.eu/fileadmin/downloads/Manuals/EN/MD200/MD200_User_Guide_EN_C02_19012113.PDF | OK, OFFICIAL |
 | 26b | No | Inovance | MD520 | Function Guide EN A00 19011717 | https://inovance.eu/fileadmin/downloads/Manuals/EN/MD520/MD520_Function_Guide_EN_A00_19011717.pdf | OK, OFFICIAL |
-| 27 | No | Hyundai | N700E | - | not found | no direct PDF found |
-| 28 | No | L&T | SX2000 | - | not found | no direct PDF found |
+| 27 | No | Hyundai | N700E | N700E Instruction Manual | https://www.driveswarehouse.com/documentation/Hyundai/N700EM.pdf | OK, MIRROR (hyundai-elec.com unreachable) |
+| 27b | No | Hyundai | N700E | N700E Instruction Manual v07 | https://senergyelectric.com/wp-content/uploads/2022/02/3-n700e_v07_ang.pdf | OK, MIRROR |
+| 28 | No | L&T | SX2000 | LT-SX2000 Manual (title unconfirmed) | https://click2electro.com/wp-content/uploads/2025/05/LT-SX2000-Manual.pdf | OK, MIRROR, content unconfirmed |
 | 29 | No | Control Techniques (Nidec) | Unidrive M200/M201 | User Guide | https://www.vfds.com/manuals/emerson/m200-series-manual.pdf | OK, MIRROR |
 | 29b | No | Control Techniques (Nidec) | Unidrive M200/M201 | Control Quick Start Guide 0478-0282-04 | https://acim.nidec.com/drives/control-techniques/-/media/controltechniques/files/step-by-step-guides/unidrive-m200-m201-control-quick-start-guide.ashx | OK, OFFICIAL |
 | 30 | No | Fatek | - | Fatek appears to have no VFD product line (FvD on its site is HMI software) | not found | - |
 
-Not found (5): Panasonic, Shihlin Electric, Hyundai, L&T, Fatek.
+Not found (1): Fatek. Fatek has no VFD product line (its site lists only PLC, HMI, SCADA, Servo, Remote I/O, IoT, OPC UA; "FvD" is HMI software).
 Unchecked (1): Schneider Electric (official URL, blocked for curl).
 Only a partial manual (quick start / connection guide, no full parameter list): Mitsubishi Electric, Bonfiglioli.
