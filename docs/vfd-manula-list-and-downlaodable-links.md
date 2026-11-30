@@ -1,75 +1,44 @@
 
-1.Siemens Germany
-2 Delta Taiwan
-3 ABB Switzerland / Sweden
-4 Mitsubishi Electric Japan
-5 Schneider Electric France
-6 Danfoss Denmark
-7 INVT China
-8 Yaskawa Japan
-9 Fuji Electric Japan
-10০ Omron Japan
-11 LS Electric South Korea
-12 Hitachi Japan
-13 Toshiba Japan
-14 Panasonic Japan
-15 WEG Brazil
-16 Lenze German
-17 Nidec Japan
-18 Rockwell Automation USA
-19 Allen-Bradley USA
-20 Emerson USA
-21 Vacon Finland
-22 Eaton Ireland / USA
-23 Bonfiglioli Italy
-24 Shihlin Electric Taiwan
-25 Veichi China
-26 Inovance China
-26 Hyundai South Korea
-28 L&T India
-29 Control Techniques UK
-30 Fatek Taiwan
-
-
 # Direct PDF links (checked with HTTP header only, nothing downloaded)
 
+Added? = the brand already has a manual in this app's manual set (Siemens, Delta, Fuji Electric, Omron, Schneider Electric, Yaskawa, LS Electric; the set also has Clvdrives, which is not in this list). Added? is per brand, the model in the row can differ from the model already added.
 Status: OK = HTTP 200 + application/pdf. OFFICIAL = manufacturer host. MIRROR = third-party host. 403 = server blocks bots, may work in a browser.
 
-| # | Brand | Model | Document | Direct PDF URL | Status |
-|---|---|---|---|---|---|
-| 1 | Siemens | SINAMICS V20 | Operating Instructions 01/2018, A5E34559884-009 | https://cache.industry.siemens.com/dl/files/193/109756193/att_942991/v1/V20_op_instr_0118_en-US.pdf | OK, OFFICIAL |
-| 2 | Delta | MS300 | MS300 User Manual | https://vfds.com/manuals/delta/delta-ms300-manual.pdf | OK, MIRROR (no official PDF found) |
-| 3 | ABB | ACS355 | User's Manual 3AUA0000066143 Rev E | https://library.e.abb.com/public/805f31a82d524d8aa8a750011e2cd001/EN_ACS355_UM_E_A5.pdf | OK, OFFICIAL |
-| 4 | Mitsubishi Electric | FR-E800 | Instruction Manual (Connection) IB(NA)-0600865ENG-C (no full parameter list) | https://eu-assets.contentstack.com/v3/assets/blt5412ff9af9aef77f/blt45e2f3922a086c8e/6172b59eb04cff6af9e6a2aa/6442e518-18ed-11eb-901c-b8ca3a62a094_ib0600865engc.pdf | OK, OFFICIAL |
-| 5 | Schneider Electric | ATV320 | Programming Manual NVE41295 | https://download.schneider-electric.com/doc/NVE41295/ATV320_Programming_Manual_EN_NVE41295_04.pdf | NOT CHECKED (403 to curl), OFFICIAL |
-| 6 | Danfoss | VLT Micro Drive FC 51 | Programming Guide | https://assets.danfoss.com/documents/273489/AU361182403098en-000901.pdf | OK, OFFICIAL |
-| 7 | INVT | Goodrive20 GD20 | GD20 VFD Manual V2.1 | https://www.invt.com/uploads/file1/20250902/GD20%20VFD%20Manual_V2.1.pdf | OK, OFFICIAL |
-| 8 | Yaskawa | GA500 | Technical Manual SIEPC71061753B | https://eltron.pl/_upload/file/2FF/C24/BOM/2FFC24BOM.pdf | OK, MIRROR (yaskawa.com blocks curl) |
-| 9 | Fuji Electric | FRENIC-Ace | User's Manual E3 24A7-E-0174a | https://www.fujielectric.fr/wp-content/uploads/2025/04/instruction-manual-product-motion-drives-user-manual-FRENIC-ACE-E3-24A7-E-0174a-en.pdf | OK, OFFICIAL |
-| 9b | Fuji Electric | FRENIC (function codes) | Instruction Manual INR-SI47-1712c | https://americas.fujielectric.com/files/INR-SI47-1712c.pdf | OK, OFFICIAL |
-| 10 | Omron | MX2 | I570-E2 | not found | no direct PDF found |
-| 11 | LS Electric | H100 | Operation / User Manual | https://www.wolfautomation.com/content/lsis-honehund-usermanual.pdf | OK, MIRROR |
-| 12 | Hitachi | WJ200 | Instruction Manual NT325DX | https://www.hitachi-iesa.com/sites/default/files/inverter-pdf/WJ200%20Manual%20NT325DX.pdf | OK, OFFICIAL |
-| 13 | Toshiba | VF-S15 | Instruction Manual E6581611 | https://www.toshiba.com/tic/datafiles/manuals/S15_Instruction_Manual.pdf | OK, OFFICIAL |
-| 14 | Panasonic | AVF100 / AVF200 | - | not found | no direct PDF found |
-| 15 | WEG | CFW500 | Programming Manual (V2.0x) | https://cdn.automationdirect.com/static/manuals/wegdrives/cfw500_programming.pdf | OK, MIRROR |
-| 16 | Lenze | i550 cabinet | Operating instructions 05/2024 | https://elmark-automation.com/amfile/file/download/file/138730/product/83244 | OK (served as octet-stream, starts with %PDF), MIRROR |
-| 17 | Nidec | Unidrive M200/M300 | title not read, may be a brochure | https://acim.nidec.com/-/media/2c937f4dc84e4f5681937b187b2c7529.ashx | OK, OFFICIAL, content unconfirmed |
-| 18 | Rockwell Automation | PowerFlex 520-series | User Manual 520-UM001 | https://www.skillscompetencescanada.com/wp-content/uploads/2021/08/SCNC22_19PS_520-um001_EN.pdf | OK, MIRROR |
-| 19 | Allen-Bradley | PowerFlex 70 | User Manual 20A-UM001P-EN-P | https://my.goagilix.com/assets/b0/de/b0ded8cb-71a2-46f1-b044-bdc104f48786/20a-um001_-en-p.pdf | OK, MIRROR |
-| 20 | Emerson (Control Techniques) | Unidrive SPM | User Guide | https://www.apator.com/sites/default/files/2025-12/unidrive-spm-user-guide.pdf | OK, MIRROR |
-| 21 | Vacon (Danfoss) | Vacon 100 INDUSTRIAL | Application Guide AB275637269262en-000801 | https://assets.danfoss.com/documents/274569/AB275637269262en-000801.pdf | OK, OFFICIAL |
-| 22 | Eaton | document MN040059 (DG1 not confirmed) | MN040059_EN | https://es-assets.eaton.com/DOCUMENTATION/AWB_MANUALS/MN040059_EN.pdf | OK, OFFICIAL, model unconfirmed |
-| 23 | Bonfiglioli | Active Cube ACU401 | Quick Start Guide VEC515R6 (not full manual) | https://www.bonfiglioli.com/_default_upload_bucket/ACU401_QuickStartGuide_VEC515R6.pdf | OK, OFFICIAL |
-| 24 | Shihlin Electric | SE3 / SS2 | - | not found | no direct PDF found |
-| 25 | Veichi | AC300 | AC300 Manual v1.3.1 | https://d.veichi.com/manual/ac300-manual-v1-3-1.pdf | OK, OFFICIAL |
-| 26 | Inovance | MD200 | User Guide EN C02 19012113 | https://inovance.eu/fileadmin/downloads/Manuals/EN/MD200/MD200_User_Guide_EN_C02_19012113.PDF | OK, OFFICIAL |
-| 26b | Inovance | MD520 | Function Guide EN A00 19011717 | https://inovance.eu/fileadmin/downloads/Manuals/EN/MD520/MD520_Function_Guide_EN_A00_19011717.pdf | OK, OFFICIAL |
-| 27 | Hyundai | N700E | - | not found | no direct PDF found |
-| 28 | L&T | SX2000 | - | not found | no direct PDF found |
-| 29 | Control Techniques (Nidec) | Unidrive M200/M201 | User Guide | https://www.vfds.com/manuals/emerson/m200-series-manual.pdf | OK, MIRROR |
-| 29b | Control Techniques (Nidec) | Unidrive M200/M201 | Control Quick Start Guide 0478-0282-04 | https://acim.nidec.com/drives/control-techniques/-/media/controltechniques/files/step-by-step-guides/unidrive-m200-m201-control-quick-start-guide.ashx | OK, OFFICIAL |
-| 30 | Fatek | - | Fatek appears to have no VFD product line (FvD on its site is HMI software) | not found | - |
+| # | Added? | Brand | Model | Document | Direct PDF URL | Status |
+|---|---|---|---|---|---|---|
+| 1 | Yes | Siemens | SINAMICS V20 | Operating Instructions 01/2018, A5E34559884-009 | https://cache.industry.siemens.com/dl/files/193/109756193/att_942991/v1/V20_op_instr_0118_en-US.pdf | OK, OFFICIAL |
+| 2 | Yes | Delta | MS300 | MS300 User Manual | https://vfds.com/manuals/delta/delta-ms300-manual.pdf | OK, MIRROR (no official PDF found) |
+| 3 | No | ABB | ACS355 | User's Manual 3AUA0000066143 Rev E | https://library.e.abb.com/public/805f31a82d524d8aa8a750011e2cd001/EN_ACS355_UM_E_A5.pdf | OK, OFFICIAL |
+| 4 | No | Mitsubishi Electric | FR-E800 | Instruction Manual (Connection) IB(NA)-0600865ENG-C (no full parameter list) | https://eu-assets.contentstack.com/v3/assets/blt5412ff9af9aef77f/blt45e2f3922a086c8e/6172b59eb04cff6af9e6a2aa/6442e518-18ed-11eb-901c-b8ca3a62a094_ib0600865engc.pdf | OK, OFFICIAL |
+| 5 | Yes | Schneider Electric | ATV320 | Programming Manual NVE41295 | https://download.schneider-electric.com/doc/NVE41295/ATV320_Programming_Manual_EN_NVE41295_04.pdf | NOT CHECKED (403 to curl), OFFICIAL |
+| 6 | No | Danfoss | VLT Micro Drive FC 51 | Programming Guide | https://assets.danfoss.com/documents/273489/AU361182403098en-000901.pdf | OK, OFFICIAL |
+| 7 | No | INVT | Goodrive20 GD20 | GD20 VFD Manual V2.1 | https://www.invt.com/uploads/file1/20250902/GD20%20VFD%20Manual_V2.1.pdf | OK, OFFICIAL |
+| 8 | Yes | Yaskawa | GA500 | Technical Manual SIEPC71061753B | https://eltron.pl/_upload/file/2FF/C24/BOM/2FFC24BOM.pdf | OK, MIRROR (yaskawa.com blocks curl) |
+| 9 | Yes | Fuji Electric | FRENIC-Ace | User's Manual E3 24A7-E-0174a | https://www.fujielectric.fr/wp-content/uploads/2025/04/instruction-manual-product-motion-drives-user-manual-FRENIC-ACE-E3-24A7-E-0174a-en.pdf | OK, OFFICIAL |
+| 9b | Yes | Fuji Electric | FRENIC (function codes) | Instruction Manual INR-SI47-1712c | https://americas.fujielectric.com/files/INR-SI47-1712c.pdf | OK, OFFICIAL |
+| 10 | Yes | Omron | MX2 | I570-E2 | not found | no direct PDF found |
+| 11 | Yes | LS Electric | H100 | Operation / User Manual | https://www.wolfautomation.com/content/lsis-honehund-usermanual.pdf | OK, MIRROR |
+| 12 | No | Hitachi | WJ200 | Instruction Manual NT325DX | https://www.hitachi-iesa.com/sites/default/files/inverter-pdf/WJ200%20Manual%20NT325DX.pdf | OK, OFFICIAL |
+| 13 | No | Toshiba | VF-S15 | Instruction Manual E6581611 | https://www.toshiba.com/tic/datafiles/manuals/S15_Instruction_Manual.pdf | OK, OFFICIAL |
+| 14 | No | Panasonic | AVF100 / AVF200 | - | not found | no direct PDF found |
+| 15 | No | WEG | CFW500 | Programming Manual (V2.0x) | https://cdn.automationdirect.com/static/manuals/wegdrives/cfw500_programming.pdf | OK, MIRROR |
+| 16 | No | Lenze | i550 cabinet | Operating instructions 05/2024 | https://elmark-automation.com/amfile/file/download/file/138730/product/83244 | OK (served as octet-stream, starts with %PDF), MIRROR |
+| 17 | No | Nidec | Unidrive M200/M300 | title not read, may be a brochure | https://acim.nidec.com/-/media/2c937f4dc84e4f5681937b187b2c7529.ashx | OK, OFFICIAL, content unconfirmed |
+| 18 | No | Rockwell Automation | PowerFlex 520-series | User Manual 520-UM001 | https://www.skillscompetencescanada.com/wp-content/uploads/2021/08/SCNC22_19PS_520-um001_EN.pdf | OK, MIRROR |
+| 19 | No | Allen-Bradley | PowerFlex 70 | User Manual 20A-UM001P-EN-P | https://my.goagilix.com/assets/b0/de/b0ded8cb-71a2-46f1-b044-bdc104f48786/20a-um001_-en-p.pdf | OK, MIRROR |
+| 20 | No | Emerson (Control Techniques) | Unidrive SPM | User Guide | https://www.apator.com/sites/default/files/2025-12/unidrive-spm-user-guide.pdf | OK, MIRROR |
+| 21 | No | Vacon (Danfoss) | Vacon 100 INDUSTRIAL | Application Guide AB275637269262en-000801 | https://assets.danfoss.com/documents/274569/AB275637269262en-000801.pdf | OK, OFFICIAL |
+| 22 | No | Eaton | document MN040059 (DG1 not confirmed) | MN040059_EN | https://es-assets.eaton.com/DOCUMENTATION/AWB_MANUALS/MN040059_EN.pdf | OK, OFFICIAL, model unconfirmed |
+| 23 | No | Bonfiglioli | Active Cube ACU401 | Quick Start Guide VEC515R6 (not full manual) | https://www.bonfiglioli.com/_default_upload_bucket/ACU401_QuickStartGuide_VEC515R6.pdf | OK, OFFICIAL |
+| 24 | No | Shihlin Electric | SE3 / SS2 | - | not found | no direct PDF found |
+| 25 | No | Veichi | AC300 | AC300 Manual v1.3.1 | https://d.veichi.com/manual/ac300-manual-v1-3-1.pdf | OK, OFFICIAL |
+| 26 | No | Inovance | MD200 | User Guide EN C02 19012113 | https://inovance.eu/fileadmin/downloads/Manuals/EN/MD200/MD200_User_Guide_EN_C02_19012113.PDF | OK, OFFICIAL |
+| 26b | No | Inovance | MD520 | Function Guide EN A00 19011717 | https://inovance.eu/fileadmin/downloads/Manuals/EN/MD520/MD520_Function_Guide_EN_A00_19011717.pdf | OK, OFFICIAL |
+| 27 | No | Hyundai | N700E | - | not found | no direct PDF found |
+| 28 | No | L&T | SX2000 | - | not found | no direct PDF found |
+| 29 | No | Control Techniques (Nidec) | Unidrive M200/M201 | User Guide | https://www.vfds.com/manuals/emerson/m200-series-manual.pdf | OK, MIRROR |
+| 29b | No | Control Techniques (Nidec) | Unidrive M200/M201 | Control Quick Start Guide 0478-0282-04 | https://acim.nidec.com/drives/control-techniques/-/media/controltechniques/files/step-by-step-guides/unidrive-m200-m201-control-quick-start-guide.ashx | OK, OFFICIAL |
+| 30 | No | Fatek | - | Fatek appears to have no VFD product line (FvD on its site is HMI software) | not found | - |
 
 Not found (6): Omron, Panasonic, Shihlin Electric, Hyundai, L&T, Fatek.
 Unchecked (1): Schneider Electric (official URL, blocked for curl).
