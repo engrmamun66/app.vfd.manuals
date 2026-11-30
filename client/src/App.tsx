@@ -2,6 +2,7 @@ import { Fragment, createContext, useContext, useEffect, useMemo, useRef, useSta
 import { BrowserRouter, Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { get } from './lib/api';
 import { AuthProvider, useAuth } from './lib/auth';
+import { ModelTabsAdmin } from './pages/ModelTabsAdmin';
 import { escSnippet, AddressConverter, CommSettings } from './pages/ModbusTools';
 import { ChangePassword, Login, Register } from './pages/AuthPages';
 import { Compare, Dashboard, FunctionPage, ModelPage, ParameterResearch, Parameters, RegisterResearch, Registers, ResolveEntity } from './pages/KB';
@@ -472,6 +473,7 @@ export default function App() {
         <Route path="/superadmin/users" element={<AdminOnly><AdminUsers /></AdminOnly>} />
         <Route path="/superadmin/requests" element={<AdminOnly><FeedbackAdmin /></AdminOnly>} />
         <Route path="/superadmin/logs" element={<AdminOnly><AdminLogs /></AdminOnly>} />
+        <Route path="/superadmin/model-tabs" element={<AdminOnly><ModelTabsAdmin /></AdminOnly>} />
         <Route path="/superadmin/settings" element={<AdminOnly><AdminSettings /></AdminOnly>} />
         {/* earlier addresses keep working */}
         <Route path="/verification" element={<MovedTo to="/superadmin/verification" />} />

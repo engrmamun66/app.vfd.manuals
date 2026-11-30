@@ -15,6 +15,8 @@ export const APP_SETTING_DEFAULTS: Record<string, unknown> = {
   google_client_id: '',
   app_title: 'VFD Knowledge Base & Technical Research Explorer',
   default_language: 'en',
+  default_model_aliases: {}, // Super Admin default tab labels { [modelId]: label }; users' own aliases win
+  default_model_order: [], // Super Admin default tab order (model ids); users' own order wins
   allowed_image_types: ['image/jpeg', 'image/png', 'image/webp'],
 };
 

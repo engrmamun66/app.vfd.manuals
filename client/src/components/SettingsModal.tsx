@@ -3,19 +3,35 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useAuth } from '../lib/auth';
 import { MonitorIcon, MoonIcon, SunIcon } from './icons';
 import { shortName, useModels } from '../lib/models';
+import { patch as patchApi } from '../lib/api';
 import { AdminSettings, MySettings } from '../pages/Admin';
 import { MyCategoriesManager } from './MyCategories';
 import { ChangePassword } from '../pages/AuthPages';
 import { SubmitPayment } from './SubmitPayment';
 
-function ModelAliases() {
+/** Model tab list editor. `defaultMode` (Super Admin page): edits the default alias/order for all users instead of the user's own. */
+export function ModelAliases({ defaultMode = false }: { defaultMode?: boolean } = {}) {
   const { settings, updateSettings } = useAuth();
-  const { allModels: models, isOn } = useModels(); // already in the user's personal order
-  const aliases = (settings?.model_aliases ?? {}) as Record<string, string>;
+  const { allModels: sorted, isOn: isOnUser, defaults, reloadDefaults } = useModels(); // sorted: the user's order, then the default order
+  const dflt = defaultMode; // Super Admin page: editing the defaults for everybody
+  const models = dflt ? [...sorted].sort((a, b) => { const x = defaults.order.indexOf(a.id), y = defaults.order.indexOf(b.id); return (x < 0 ? 1e9 : x) - (y < 0 ? 1e9 : y); }) : sorted;
+  const isOn = (id: number) => (dflt ? true : isOnUser(id));
+  const aliases = (dflt ? defaults.aliases : (settings?.model_aliases ?? {})) as Record<string, string>;
   const off = (settings?.hidden_models ?? []) as number[];
   const [err, setErr] = useState<string | null>(null);
   const [dragId, setDragId] = useState<number | null>(null);
-  const run = async (p: Record<string, unknown>) => { try { setErr(null); await updateSettings(p); } catch (e: any) { setErr(e.message); } };
+  const run = async (p: Record<string, unknown>) => {
+    try {
+      setErr(null);
+      if (dflt) { // Super Admin defaults live in the application settings
+        const q: Record<string, unknown> = {};
+        if ('model_aliases' in p) q.default_model_aliases = p.model_aliases;
+        if ('model_order' in p) q.default_model_order = p.model_order;
+        await patchApi('/admin/settings', q);
+        reloadDefaults();
+      } else await updateSettings(p);
+    } catch (e: any) { setErr(e.message); }
+  };
   const save = (id: number, value: string) => {
     const v = value.trim();
     if (v === (aliases[String(id)] ?? '')) return;
@@ -63,16 +79,21 @@ function ModelAliases() {
 
   return (
     <div style={{ maxWidth: 860 }}>
+      {dflt ? (
+        <p className="muted small-text">Default tab names and order for <b>every user</b>. Users can still set their own alias and order in Settings → Model aliases; theirs win.</p>
+      ) : (
       <p className="muted small-text">
         Your personal model list: <b>drag a row</b> (or use ▲ ▼) to choose which model comes first — the tabs follow this order. Alias: a short name (1–16 characters); empty shows the short model name.
-        Switch a model Off to hide its tab. Everything here is personal and only affects your view.
+        Switch a model Off to hide its tab. Everything here is personal and only affects your view. Empty alias / order not set: the Super Admin default is used.
+        {(settings?.model_order ?? []).length > 0 && <> <button className="small" onClick={() => run({ model_order: [] })}>Use default order</button></>}
       </p>
+      )}
       {err && <div className="err" role="alert">{err}</div>}
       <div className="table-wrap"><table>
-        <thead><tr><th style={{ width: 90 }}>Order</th><th>Brand</th><th>Model</th><th>Alias</th><th>Status</th><th>
+        <thead><tr><th style={{ width: 90 }}>Order</th><th>Brand</th><th>Model</th><th>Alias</th>{!dflt && <><th>Status</th><th>
           <div className="row" style={{ flexWrap: 'nowrap', gap: 8 }}>
             <button role="switch" aria-checked={allOn} aria-label="Show all model tabs" title={allOn ? 'All models On — click to switch every tab Off' : noneOn ? 'All models Off — click to switch every tab On' : 'Some models Off — click to switch every tab On'} className={`switch ${allOn ? 'on' : ''}`} onClick={toggleAll} disabled={!models.length}><span /></button>
-          </div></th></tr></thead>
+          </div></th></>}</tr></thead>
         <tbody ref={body}>
           {models.map((m, i) => (
             <tr key={m.id} data-id={m.id} draggable
@@ -87,9 +108,9 @@ function ModelAliases() {
                 <button className="ghost small" aria-label={`Move ${m.brand} ${m.name} down`} disabled={i === models.length - 1} onClick={() => reorder(m.id, i + 1)}>▼</button>
               </td>
               <td>{m.brand}</td><td>{m.name}</td>
-              <td><input aria-label={`Alias for ${m.brand} ${m.name}`} maxLength={16} placeholder={shortName(m.name)} defaultValue={aliases[String(m.id)] ?? ''} onBlur={(e) => save(m.id, e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} onDragStart={(e) => e.stopPropagation()} style={{ width: 160 }} /></td>
-              <td><span className={`badge ${isOn(m.id) ? 'strong' : 'dashed'}`}>{isOn(m.id) ? 'On' : 'Off'}</span></td>
-              <td><button role="switch" aria-checked={isOn(m.id)} aria-label={`Show ${m.brand} ${m.name} tab`} className={`switch ${isOn(m.id) ? 'on' : ''}`} onClick={() => toggle(m.id, !isOn(m.id))}><span /></button></td>
+              <td><input aria-label={`Alias for ${m.brand} ${m.name}`} maxLength={16} placeholder={(dflt ? '' : defaults.aliases[String(m.id)]) || shortName(m.name)} key={`${dflt}-${aliases[String(m.id)] ?? ''}`} defaultValue={aliases[String(m.id)] ?? ''} onBlur={(e) => save(m.id, e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} onDragStart={(e) => e.stopPropagation()} style={{ width: 160 }} /></td>
+              {!dflt && <><td><span className={`badge ${isOn(m.id) ? 'strong' : 'dashed'}`}>{isOn(m.id) ? 'On' : 'Off'}</span></td>
+              <td><button role="switch" aria-checked={isOn(m.id)} aria-label={`Show ${m.brand} ${m.name} tab`} className={`switch ${isOn(m.id) ? 'on' : ''}`} onClick={() => toggle(m.id, !isOn(m.id))}><span /></button></td></>}
             </tr>))}
           {!models.length && <tr><td colSpan={6} className="empty">No models yet.</td></tr>}
         </tbody>

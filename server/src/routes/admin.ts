@@ -381,6 +381,22 @@ adminRouter.patch(
       },
       app_title: (v) => str(v, 'app_title', { required: true, max: 150 }),
       default_language: (v) => oneOf(v, 'default_language', ['en', 'bn'] as const),
+      default_model_aliases: (v) => {
+        if (typeof v !== 'object' || v === null || Array.isArray(v)) throw badRequest('default_model_aliases must be an object');
+        const out: Record<string, string> = {};
+        for (const [k, a] of Object.entries(v)) {
+          if (!/^\d+$/.test(k)) throw badRequest('invalid model id');
+          const alias = String(a ?? '').trim();
+          if (!alias) continue;
+          if (alias.length > 16) throw badRequest('alias must be at most 16 characters');
+          out[k] = alias;
+        }
+        return out;
+      },
+      default_model_order: (v) => {
+        if (!Array.isArray(v)) throw badRequest('default_model_order must be an array');
+        return [...new Set(v.map(Number).filter((n) => Number.isInteger(n) && n > 0))].slice(0, 500);
+      },
     };
     for (const [k, v] of Object.entries(req.body ?? {})) {
       if (!allowed[k]) throw badRequest(`Unknown setting ${k}`);

@@ -19,20 +19,23 @@ interface Ctx {
   select(id: number | null): Promise<void>;
   /** Short tab label: the user's alias, else the model name. */
   label(m: ModelRow): string;
+  /** Super Admin defaults (tab label, order); the user's own settings override them. */
+  defaults: { aliases: Record<string, string>; order: number[] };
+  reloadDefaults(): void;
 }
-const ModelsCtx = createContext<Ctx>({ models: [], allModels: [], isOn: () => true, selected: null, select: async () => {}, label: (m) => m.name });
+const ModelsCtx = createContext<Ctx>({ models: [], allModels: [], isOn: () => true, selected: null, select: async () => {}, label: (m) => m.name, defaults: { aliases: {}, order: [] }, reloadDefaults: () => {} });
 export const useModels = () => useContext(ModelsCtx);
 
 export function ModelsProvider({ children }: { children: ReactNode }) {
   const { settings, updateSettings } = useAuth();
   const { data } = useAsync<ModelRow[]>(() => get('/models'), []);
+  const { data: defData, reload: reloadDefaults } = useAsync<{ aliases: Record<string, string>; order: number[] }>(() => get('/models-defaults'), []);
+  const defaults = defData ?? { aliases: {}, order: [] };
   const { modelLocked } = usePremium();
   const order = (settings?.model_order ?? []) as number[];
-  // personal order first (as saved), models not yet ordered keep the default order after them
-  const allModels = [...(data ?? [])].sort((a, b) => {
-    const ia = order.indexOf(a.id), ib = order.indexOf(b.id);
-    return (ia < 0 ? 1e9 : ia) - (ib < 0 ? 1e9 : ib);
-  });
+  // the user's own order first, then the Super Admin default order, then the rest in list order
+  const rank = (id: number) => { const u = order.indexOf(id), d = defaults.order.indexOf(id); return u >= 0 ? u : 1e6 + (d >= 0 ? d : 1e5); };
+  const allModels = [...(data ?? [])].sort((a, b) => rank(a.id) - rank(b.id));
   const off = ((settings?.hidden_models ?? []) as number[]);
   const models = allModels.filter((m) => !off.includes(m.id));
   const aliases = (settings?.model_aliases ?? {}) as Record<string, string>;
@@ -45,10 +48,12 @@ export function ModelsProvider({ children }: { children: ReactNode }) {
       // a stored id that no longer exists / is hidden falls back to "all"
       selected: data && stored !== null && (!models.some((m) => m.id === stored) || modelLocked(stored)) ? null : stored,
       select: (id) => updateSettings({ selected_model: id }),
-      label: (m) => aliases[String(m.id)] || shortName(m.name),
+      label: (m) => aliases[String(m.id)] || defaults.aliases[String(m.id)] || shortName(m.name),
+      defaults,
+      reloadDefaults,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data, stored, settings?.model_aliases, settings?.hidden_models, settings?.model_order],
+    [data, defData, stored, settings?.model_aliases, settings?.hidden_models, settings?.model_order],
   );
   // browser page title follows the selected model, same text as the tab tooltip: "Brand Model · VFD Knowledge Base"
   const selModel = value.selected !== null ? models.find((m) => m.id === value.selected) : undefined;

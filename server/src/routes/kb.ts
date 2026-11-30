@@ -8,6 +8,7 @@ import { requireSuperAdmin } from '../auth/middleware.js';
 import { audit } from '../lib/audit.js';
 import { cdJoin, cdOrder, cdVisible, includeHidden } from '../services/visibility.js';
 import { setVerification } from '../services/review.js';
+import { getAppSetting } from '../services/settings.js';
 
 export const kbRouter = Router();
 
@@ -165,6 +166,9 @@ kbRouter.get(
     );
   }),
 );
+
+/** Super Admin defaults for the model tabs (label and order); every user can override them in Settings. */
+kbRouter.get('/models-defaults', ah(async (_req, res) => res.json({ aliases: getAppSetting('default_model_aliases') ?? {}, order: getAppSetting('default_model_order') ?? [] })));
 
 kbRouter.get(
   '/models/:id',

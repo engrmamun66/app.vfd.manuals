@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { get, patch, post, fmtDate } from '../lib/api';
 import { useAuth } from '../lib/auth';
@@ -195,6 +195,27 @@ function EvidenceList({ evidence, selected, onSelect }: { evidence: any[]; selec
   );
 }
 
+/** Vertical tabs: section names on the left, the chosen section's content on the right. */
+function VTabs({ tabs }: { tabs: { key: string; label: string; count?: number; hint?: string; body: ReactNode }[] }) {
+  const [k, setK] = useState(tabs[0]?.key);
+  const cur = tabs.find((t) => t.key === k) ?? tabs[0];
+  return (
+    <div className="vtabs">
+      <div className="vtabs-list" role="tablist" aria-orientation="vertical">
+        {tabs.map((t) => (
+          <button key={t.key} role="tab" type="button" aria-selected={cur.key === t.key} className={`vtab ${cur.key === t.key ? 'active' : ''}`} onClick={() => setK(t.key)}>
+            <span>{t.label}</span>{t.count != null && <span className="badge dashed">{t.count}</span>}
+          </button>
+        ))}
+      </div>
+      <div className="vtabs-panel" role="tabpanel">
+        <h3>{cur.label}</h3>{cur.hint && <p className="small-text muted vtabs-hint">{cur.hint}</p>}
+        {cur.body}
+      </div>
+    </div>
+  );
+}
+
 function Explanations({ items }: { items: any[] }) {
   if (!items.length) return <p className="muted">No curated explanation has been added. Only text documented in the manual is shown on this page.</p>;
   return <>{items.filter((x) => x.is_current).map((x) => <div key={x.id} className="card" style={{ marginBottom: 8 }}><span className="badge">{x.level}</span> <span className="badge dashed">{x.language}</span> <EvBadge s={x.evidence_status} /><p style={{ whiteSpace: 'pre-wrap' }}>{x.body}</p></div>)}</>;
@@ -213,7 +234,7 @@ function Related({ d, kind }: { d: any; kind: 'parameter' | 'register' }) {
       {kind === 'parameter' && d.sameModelSameFunction?.length > 0 && <div><h3>Other parameters of this model with the same common function</h3>{d.sameModelSameFunction.map((s: any) => <div key={s.id}><Link to={`/parameter/${s.id}`}>{s.code}</Link> {s.name} <EquivBadge s={s.equivalence} /></div>)}</div>}
       {kind === 'parameter' && d.registers?.length > 0 && <div><h3>Modbus registers mapped to the same function (this model)</h3>{d.registers.map((r: any) => <div key={r.id}><Link to={`/register/${r.id}`} className="code">{r.original_address}</Link> {r.name}</div>)}</div>}
       {kind === 'register' && d.communicationParameters?.length > 0 && <div><h3>Communication parameters of this model</h3>{d.communicationParameters.map((p: any) => <div key={p.id}><Link to={`/parameter/${p.id}`} className="code">{p.code}</Link> {p.name} <span className="muted small-text">({p.function_name})</span></div>)}</div>}
-      {d.otherBrandImplementations?.length > 0 && <div><h3>Same function in other brands/models</h3>{d.otherBrandImplementations.map((s: any) => <div key={s.id}>{s.brand} <ModelName name={s.model} /> — <Link to={`/${kind}/${s.id}`} className="code">{s.code ?? s.original_address}</Link> {s.name} {s.equivalence && <EquivBadge s={s.equivalence} />}</div>)}</div>}
+      {d.otherBrandImplementations?.length > 0 && <div><h3>Same function in other brands/models</h3><div className="table-wrap"><table className="exp-table"><thead><tr><th>Brand / model</th><th>{kind === 'register' ? 'Address' : 'Code'}</th><th>Name</th><th>Match</th></tr></thead><tbody>{d.otherBrandImplementations.map((s: any) => <tr key={s.id}><td><b>{s.brand}</b> <span className="muted"><ModelName name={s.model} /></span></td><td><Link to={`/${kind}/${s.id}`} className="code">{s.code ?? s.original_address}</Link></td><td>{s.name}</td><td>{s.equivalence && <EquivBadge s={s.equivalence} />}</td></tr>)}</tbody></table></div></div>}
       {kind === 'register' && d.sameModelRegisters?.length > 0 && <details><summary>Other registers of this model ({d.sameModelRegisters.length})</summary>{d.sameModelRegisters.map((r: any) => <div key={r.id}><Link to={`/register/${r.id}`} className="code">{r.original_address}</Link> {r.name}</div>)}</details>}
     </div>
   );
@@ -348,7 +369,7 @@ export function ParameterResearch() {
         <>
           {level === 'overview' && (
             <div className="stack">
-              <div className="row"><VerifBadge s={d.verification_status} /><EvBadge s={d.evidence_status} /><EquivBadge s={d.equivalence} note={d.equivalence_note} />{d.is_demo ? <span className="badge warn">DEMO DATA – NOT VERIFIED</span> : null}</div>
+              {d.is_demo ? <div className="row"><span className="badge warn">DEMO DATA – NOT VERIFIED</span></div> : null}
               <div className="table-wrap"><table><tbody>
                 <Field k="Manufacturer parameter">{d.code}</Field><Field k="Manufacturer name">{d.name ?? <Val v={null} />}</Field>
                 <Field k="Description (English)">{d.description_en ? <Annotatable as="span" contentKey={`param:${d.id}:desc`} text={d.description_en} /> : <Val v={null} />}</Field>
@@ -365,24 +386,17 @@ export function ParameterResearch() {
           )}
           {level === 'explanation' && (
             <div className="stack">
-              <h3>Documented description</h3>
-              {d.description_en ? <div className="prose"><Annotatable contentKey={`param:${d.id}:desc`} text={d.description_en} /></div> : <p className="muted">Not Documented</p>}
-              <h3>Setting conditions / restrictions</h3>
-              {d.setting_conditions ? <div className="prose"><Annotatable contentKey={`param:${d.id}:cond`} text={d.setting_conditions} /></div> : <p className="muted">Not Documented</p>}
-              {d.options?.length > 0 && <><h3>Documented option values</h3><div className="table-wrap"><table><thead><tr><th>Value</th><th>Meaning</th></tr></thead><tbody>{d.options.map((o: any, i: number) => <tr key={i}><td className="code">{o.value}</td><td>{o.label}</td></tr>)}</tbody></table></div></>}
-              <h3>Curated explanations</h3><Explanations items={d.explanations.filter((x: any) => x.level === 'short' || x.level === 'detailed')} />
-              <h3>Related parameters</h3><Related d={d} kind="parameter" />
-            </div>
-          )}
-          {level === 'explanation' && (
-            <div className="stack" style={{ marginTop: 18 }}>
-              <h3>Advanced technical explanation</h3><Explanations items={d.explanations.filter((x: any) => x.level === 'advanced' || x.level === 'manufacturer')} />
-              <h3>Differences between brands / models</h3>
-              {d.otherBrandImplementations.length ? <div className="table-wrap"><table><thead><tr><th>Brand / Model</th><th>Code</th><th>Equivalence</th><th>Explanation</th></tr></thead><tbody>{d.otherBrandImplementations.map((s: any) => <tr key={s.id}><td>{s.brand} <ModelName name={s.model} /></td><td className="code"><Link to={`/parameter/${s.id}`}>{s.code}</Link></td><td><EquivBadge s={s.equivalence} /></td><td className="small-text">{s.name}</td></tr>)}</tbody></table></div> : <p className="muted">No other implementation of this function is recorded.</p>}
-              <h3>Communication implications</h3>
-              {d.registers.length ? d.registers.map((r: any) => <div key={r.id}><Link to={`/register/${r.id}`} className="code">{r.original_address}</Link> {r.name}</div>) : <p className="muted">Not Documented</p>}
-              <h3>Verification history</h3>
-              {d.verificationHistory.length ? <ul>{d.verificationHistory.map((v: any) => <li key={v.id} className="small-text">{fmtDate(v.created_at)} — {v.action}: {v.from_status ?? '—'} → {v.to_status} {v.note ? `(${v.note})` : ''}</li>)}</ul> : <p className="muted">No manual verification recorded yet.</p>}
+              <VTabs tabs={[
+                { key: 'desc', label: 'Description', hint: 'As documented in the manual', body: d.description_en ? <div className="prose"><Annotatable contentKey={`param:${d.id}:desc`} text={d.description_en} /></div> : <p className="muted">Not documented.</p> },
+                { key: 'cond', label: 'Setting conditions', hint: 'When it can or cannot be changed', body: d.setting_conditions ? <div className="exp-note"><Annotatable contentKey={`param:${d.id}:cond`} text={d.setting_conditions} /></div> : <p className="muted">Not documented.</p> },
+                ...(d.options?.length > 0 ? [{ key: 'opts', label: 'Option values', count: d.options.length, body: <div className="table-wrap"><table className="exp-table"><thead><tr><th style={{ width: 110 }}>Value</th><th>Meaning</th></tr></thead><tbody>{d.options.map((o: any, i: number) => <tr key={i}><td><span className="exp-val code">{o.value}</span></td><td>{o.label}</td></tr>)}</tbody></table></div> }] : []),
+                { key: 'cur', label: 'Curated explanations', body: <Explanations items={d.explanations.filter((x: any) => x.level === 'short' || x.level === 'detailed')} /> },
+                { key: 'rel', label: 'Related', hint: 'Same function in this and other models', body: <Related d={d} kind="parameter" /> },
+                { key: 'adv', label: 'Advanced technical', body: <Explanations items={d.explanations.filter((x: any) => x.level === 'advanced' || x.level === 'manufacturer')} /> },
+                { key: 'diff', label: 'Brand / model differences', count: d.otherBrandImplementations.length || undefined, body: d.otherBrandImplementations.length ? <div className="table-wrap"><table><thead><tr><th>Brand / Model</th><th>Code</th><th>Equivalence</th><th>Explanation</th></tr></thead><tbody>{d.otherBrandImplementations.map((s: any) => <tr key={s.id}><td>{s.brand} <ModelName name={s.model} /></td><td className="code"><Link to={`/parameter/${s.id}`}>{s.code}</Link></td><td><EquivBadge s={s.equivalence} /></td><td className="small-text">{s.name}</td></tr>)}</tbody></table></div> : <p className="muted">No other implementation of this function is recorded.</p> },
+                { key: 'comm', label: 'Communication', hint: 'Modbus registers mapped to this function', body: d.registers.length ? <div>{d.registers.map((r: any) => <div key={r.id}><Link to={`/register/${r.id}`} className="code">{r.original_address}</Link> {r.name}</div>)}</div> : <p className="muted">Not documented.</p> },
+                { key: 'ver', label: 'Verification history', body: d.verificationHistory.length ? <ul>{d.verificationHistory.map((v: any) => <li key={v.id} className="small-text">{fmtDate(v.created_at)} — {v.action}: {v.from_status ?? '—'} → {v.to_status} {v.note ? `(${v.note})` : ''}</li>)}</ul> : <p className="muted">No manual verification recorded yet.</p> },
+              ]} />
             </div>
           )}
           {level === 'original' && (d.evidence.length ? <div className="stack">{d.evidence.length > 1 && <EvidenceList evidence={d.evidence} selected={sel} onSelect={setSel} />}{d.evidence[sel ?? 0] && <PageViewer compact overlay revisionId={d.evidence[sel ?? 0].revision_id} page={d.evidence[sel ?? 0].page_index ?? 1} quoteMatch={d.evidence[sel ?? 0].quote_match} highlightQuote={d.evidence[sel ?? 0].extracted_text} />}</div> : <EvidenceList evidence={[]} selected={null} onSelect={() => {}} />)}

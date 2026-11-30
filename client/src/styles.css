@@ -1004,3 +1004,22 @@ button.trash-btn:hover { background: transparent; color: #b71c1c; border-color: 
 .ui-compact .main .page div:has(> h1) { display: none; }
 .ui-compact .main .page > .row.between:has(> div:only-child > h1) { margin: 0; }
 .topbar-back { white-space: nowrap; flex: none; }
+
+/* Explanation tab: vertical tabs (names left, content right) */
+.vtabs { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 18px; align-items: start; }
+.vtabs-list { display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--line); padding-right: 10px; position: sticky; top: 8px; }
+.vtab { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; border: 0; border-left: 3px solid transparent; border-radius: 0 6px 6px 0; background: transparent; padding: 9px 12px; font-weight: 500; }
+.vtab { border-bottom: 1px solid var(--line); }
+.vtab:hover { background: var(--bg-hover); }
+.vtab.active { border-left-color: var(--line-strong); background: var(--bg-alt); font-weight: 700; }
+.vtabs-panel > h3 { margin-top: 0; }
+.vtabs-hint { margin: -4px 0 12px; }
+.exp-note { border-left: 3px solid var(--line-strong); padding: 2px 0 2px 12px; }
+.exp-val { display: inline-block; min-width: 28px; text-align: center; padding: 1px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--bg); }
+.exp-table td, .exp-table th { vertical-align: middle; }
+@media (max-width: 700px) {
+  .vtabs { grid-template-columns: 1fr; }
+  .vtabs-list { flex-direction: row; flex-wrap: wrap; border-right: 0; padding-right: 0; position: static; }
+  .vtab { border-left: 0; border-bottom: 3px solid var(--line); border-radius: 6px 6px 0 0; }
+  .vtab.active { border-bottom-color: var(--line-strong); }
+}
