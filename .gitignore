@@ -13,3 +13,6 @@ playwright-report/
 scripts/*.log
 scripts/import-run.json
 CLAUDE.local.md
+
+# manual PDFs are uploaded to the server by hand, not stored in git
+vfd-manuals/

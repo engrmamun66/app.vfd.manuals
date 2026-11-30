@@ -11,8 +11,9 @@ npm run backup
 node -e "const D=require('better-sqlite3');const d=new D('database/vfd-knowledge.db');d.pragma('wal_checkpoint(TRUNCATE)');d.close()"
 ```
 
-Upload to the server (same relative paths). `vfd-manuals/` PDFs come with `git clone`, no upload needed:
+Upload to the server by hand (same relative paths). `vfd-manuals/` is not in git, so the PDFs must be uploaded too:
 
+- `vfd-manuals/` (all manual PDFs)
 - `database/vfd-knowledge.db`
 - `storage/` (only if you want existing user uploads/receipts)
 
