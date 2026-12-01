@@ -44,6 +44,8 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
   // Multi-row tabs (like a Windows tab control): tabs wrap into rows, and the row that holds the selected tab moves to the bottom, next to the content.
   const [rows, setRows] = useState<number[][] | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const tipTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(tipTimer.current), []);
   const sig = models.map((m) => label(m)).join('|') + '#' + incoming.map((i) => i.label).join('|') + (multi ? '+' : '-');
   useLayoutEffect(() => { setRows(null); }, [sig]); // layout changed: measure again
   useLayoutEffect(() => {
@@ -105,12 +107,13 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
   }, [ordered, activeIdx]);
   if (!models.length) return null;
   // standard tooltip: shown on hover AND keyboard focus, rendered in a portal so the scrolling tab bar cannot clip it
-  const show = (e: React.SyntheticEvent<HTMLElement>, text: string) => {
-    const r = e.currentTarget.getBoundingClientRect();
+  const show = (el: HTMLElement, text: string) => {
+    const r = el.getBoundingClientRect();
     setTip({ text, x: r.left + r.width / 2, y: top ? r.top - 8 : r.bottom + 8, top });
   };
-  const hide = () => setTip(null);
-  const props = (text: string) => ({ 'aria-label': text, 'aria-describedby': undefined, onMouseEnter: (e: React.MouseEvent<HTMLElement>) => show(e, text), onFocus: (e: React.FocusEvent<HTMLElement>) => show(e, text), onMouseLeave: hide, onBlur: hide });
+  const hide = () => { window.clearTimeout(tipTimer.current); setTip(null); };
+  // hovering a tab shows its tooltip after 0.8 s; keyboard focus shows it at once
+  const props = (text: string) => ({ 'aria-label': text, 'aria-describedby': undefined, onMouseEnter: (e: React.MouseEvent<HTMLElement>) => { const el = e.currentTarget; window.clearTimeout(tipTimer.current); tipTimer.current = window.setTimeout(() => show(el, text), 800); }, onFocus: (e: React.FocusEvent<HTMLElement>) => { window.clearTimeout(tipTimer.current); show(e.currentTarget, text); }, onMouseLeave: hide, onBlur: hide });
   const tabs = [
     <button key="all" data-i={0} role="tab" aria-selected={selected === null && !incomingSel} className={selected === null && !incomingSel ? 'active' : ''} onClick={() => choose(null)} {...props('Show all models')}>All</button>,
     ...models.map((m, n) => {
