@@ -942,4 +942,12 @@ ALTER TABLE research_annotations ADD COLUMN folder_id INTEGER REFERENCES annotat
 CREATE INDEX idx_ann_folder ON research_annotations(user_id, folder_id);
 `,
   },
+  {
+    version: 23,
+    name: 'model_new_until',
+    sql: /* sql */ `
+-- "New" badge on a model tab until this date (YYYY-MM-DD); set when a model is imported, editable by the Super Admin
+ALTER TABLE models ADD COLUMN new_until TEXT;
+`,
+  },
 ];

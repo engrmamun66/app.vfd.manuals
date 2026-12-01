@@ -94,6 +94,11 @@ npm run topics:pages -- --apply                # links every manual topic (fault
 
 `verify:records` marks a record `Verified` only when its code/address, evidence quote and stored numbers are found on the cited page; everything else stays `Requires Manual Verification` with the reason stored.
 
+### Model tab badges (automatic)
+
+- A brand-new model gets the **New** tab badge for `new_model_days` (15) days: the import sets `models.new_until`. The Super Admin can change or clear the date at `/superadmin/model-tabs`.
+- The **Incoming** tabs come from `data/incoming-models.json` (manuals collected but not imported). An entry drops out by itself once an imported model's "brand + model name" contains the entry's `match` text. After the import, check that the entry for this manual is gone from the tab bar (`GET /api/models-defaults`, field `incoming`). If it is still there because the names differ, fix its `match` in `data/incoming-models.json` (or delete the entry). For a manual that is not listed yet but was collected, you may add an entry there. Mention the result in the report.
+
 ### Update the manual-links list (automatic)
 
 After the import succeeded, refresh the "Imported?" column of `docs/vfd-manula-list-and-downlaodable-links.md` (Yes = the brand has a manual in the database):

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
-import { useModels } from '../lib/models';
+import { incomingKey, useModels } from '../lib/models';
 import { usePremium } from '../lib/premium';
 
 interface TipState { text: string; x: number; y: number; top: boolean }
@@ -23,7 +23,8 @@ export interface RecordTabs {
  * (same common function) when one is documented; tabs without an equivalent are dimmed and lead to the list for that model.
  */
 export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
-  const { models, selected, select, label } = useModels();
+  const { models, selected, select, label, incoming, incomingSel, selectIncoming } = useModels();
+  const today = new Date().toISOString().slice(0, 10);
   const { modelLocked, openPlans } = usePremium();
   const nav = useNavigate();
   const counterpart = (modelId: number) => record?.counterparts.find((c) => c.model_id === modelId);
@@ -43,7 +44,7 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
   // Multi-row tabs (like a Windows tab control): tabs wrap into rows, and the row that holds the selected tab moves to the bottom, next to the content.
   const [rows, setRows] = useState<number[][] | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const sig = models.map((m) => label(m)).join('|') + (multi ? '+' : '-');
+  const sig = models.map((m) => label(m)).join('|') + '#' + incoming.map((i) => i.label).join('|') + (multi ? '+' : '-');
   useLayoutEffect(() => { setRows(null); }, [sig]); // layout changed: measure again
   useLayoutEffect(() => {
     if (!multi || rows) return;
@@ -82,19 +83,25 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
   const hide = () => setTip(null);
   const props = (text: string) => ({ 'aria-label': text, 'aria-describedby': undefined, onMouseEnter: (e: React.MouseEvent<HTMLElement>) => show(e, text), onFocus: (e: React.FocusEvent<HTMLElement>) => show(e, text), onMouseLeave: hide, onBlur: hide });
   const tabs = [
-    <button key="all" data-i={0} role="tab" aria-selected={selected === null} className={selected === null ? 'active' : ''} onClick={() => choose(null)} {...props('Show all models')}>All</button>,
+    <button key="all" data-i={0} role="tab" aria-selected={selected === null && !incomingSel} className={selected === null && !incomingSel ? 'active' : ''} onClick={() => choose(null)} {...props('Show all models')}>All</button>,
     ...models.map((m, n) => {
       const isCurrent = record?.modelId === m.id;
       const missing = !!record && !isCurrent && !counterpart(m.id);
       const tip = !record ? `${m.brand} ${m.name}` : isCurrent ? `${m.brand} ${m.name} (this record)` : missing ? `${m.brand} ${m.name} — no equivalent record documented, opens the list` : `${m.brand} ${m.name} — open the equivalent record`;
       return (
-        <button key={m.id} data-i={n + 1} role="tab" aria-selected={selected === m.id} className={`${selected === m.id ? 'active' : ''} ${isCurrent ? 'current' : ''} ${missing ? 'dim' : ''}`} onClick={() => (modelLocked(m.id) ? openPlans(`${m.brand} ${m.name} is a Pro model.`) : choose(m.id))} {...props(modelLocked(m.id) ? `${tip} — Pro` : tip)}>
-          {label(m)}{modelLocked(m.id) && <span className="tab-lock" aria-hidden="true"> 🔒</span>}
+        <button key={m.id} data-i={n + 1} role="tab" aria-selected={selected === m.id && !incomingSel} className={`${selected === m.id && !incomingSel ? 'active' : ''} ${isCurrent ? 'current' : ''} ${missing ? 'dim' : ''}`} onClick={() => (modelLocked(m.id) ? openPlans(`${m.brand} ${m.name} is a Pro model.`) : choose(m.id))} {...props(modelLocked(m.id) ? `${tip} — Pro` : tip)}>
+          {label(m)}{modelLocked(m.id) && <span className="tab-lock" aria-hidden="true"> 🔒</span>}{m.new_until && m.new_until >= today && <span className="tab-badge new">New</span>}
         </button>
       );
     }),
+    ...incoming.map((i, n) => (
+      <button key={`inc-${incomingKey(i)}`} data-i={models.length + 1 + n} role="tab" aria-selected={incomingSel === incomingKey(i)} className={`incoming ${incomingSel === incomingKey(i) ? 'active' : ''}`} onClick={() => { hide(); selectIncoming(incomingKey(i)); }} {...props(`${i.brand} ${i.name} — incoming, coming soon`)}>
+        {i.label}<span className="tab-badge soon">Incoming</span>
+      </button>
+    )),
   ];
-  const activeIdx = selected === null ? 0 : models.findIndex((m) => m.id === selected) + 1;
+  const incomingOpen = incomingSel ? incoming.find((i) => incomingKey(i) === incomingSel) : undefined;
+  const activeIdx = incomingOpen ? models.length + 1 + incoming.indexOf(incomingOpen) : selected === null ? 0 : models.findIndex((m) => m.id === selected) + 1;
   let ordered = rows;
   if (rows) { // the row with the selected tab goes last (touches the content), the others keep their order above it
     const at = rows.findIndex((r) => r.includes(activeIdx));
@@ -102,7 +109,7 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
   }
   return (
     <>
-      <div className={`mt-wrap ${sticky ? 'mt-sticky' : ''}`} style={sticky ? { top: stickyTop } : undefined}>
+      <div className={`mt-wrap ${sticky ? 'mt-sticky' : ''} ${incomingOpen ? 'mt-incoming' : ''}`} style={sticky ? { top: stickyTop } : undefined}>
       {!multi ? (
         <div className="model-tabs" role="tablist" aria-label="Model filter" onScroll={hide}>{tabs}</div>
       ) : (
@@ -111,6 +118,16 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
         </div>
       )}
       </div>
+      {incomingOpen && (
+        <div className="mt-soon" role="status">
+          <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+          <span className="badge dashed">Incoming</span>
+          <h2>{incomingOpen.brand} {incomingOpen.name}</h2>
+          <p className="lead">Coming soon</p>
+          <p className="muted">The manual of this drive is collected and is waiting to be imported. When it is ready it appears here as a normal model tab with its parameters, Modbus registers, faults and manual pages.</p>
+          <button type="button" onClick={() => selectIncoming(null)}>Back to the models</button>
+        </div>
+      )}
       {tip && createPortal(<div className={`tooltip ${tip.top ? 'tip-top' : ''}`} role="tooltip" style={{ left: tip.x, top: tip.y }}>{tip.text}</div>, document.body)}
     </>
   );

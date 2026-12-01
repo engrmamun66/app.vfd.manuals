@@ -190,7 +190,12 @@ export function ensureBrandModel(db: DB, brandName: string, modelName: string | 
   let modelId: number | null = null;
   if (modelName) {
     const mslug = slugify(modelName);
-    db.prepare('INSERT OR IGNORE INTO models(brand_id, slug, name) VALUES (?,?,?)').run(brand.id, mslug, modelName.trim());
+    const created = db.prepare('INSERT OR IGNORE INTO models(brand_id, slug, name) VALUES (?,?,?)').run(brand.id, mslug, modelName.trim()).changes > 0;
+    if (created) { // brand-new model: "New" badge on its tab for a while (Super Admin can change the date)
+      const row = db.prepare("SELECT value_json FROM app_settings WHERE key = 'new_model_days'").get() as { value_json: string } | undefined;
+      const days = Math.min(365, Math.max(0, Number(row ? JSON.parse(row.value_json) : 15) || 15));
+      db.prepare("UPDATE models SET new_until = date('now', ?) WHERE brand_id = ? AND slug = ?").run(`+${days} days`, brand.id, mslug);
+    }
     modelId = (db.prepare('SELECT id FROM models WHERE brand_id = ? AND slug = ?').get(brand.id, mslug) as { id: number }).id;
     db.prepare("INSERT OR IGNORE INTO content_display(entity_type, entity_id) VALUES ('model', ?)").run(modelId);
   }

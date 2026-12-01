@@ -22,7 +22,7 @@ import { PageAnnotations } from './components/PageAnnotations';
 import { FeedbackModal } from './components/FeedbackModal';
 import { AdminContent, AdminLogs, AdminSettings, AdminUsers, MySettings } from './pages/Admin';
 import { Loading, SearchBox, useAsync } from './components/ui';
-import { ModelsProvider, useModels, type ModelRow } from './lib/models';
+import { ModelsProvider, incomingKey, useModels, type IncomingRow, type ModelRow } from './lib/models';
 import { NavIcon } from './components/icons';
 import { PageToolbar, PageToolsProvider, TitleLinePdf } from './components/PageTools';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -84,6 +84,8 @@ function assignHotkeys(items: [string, string][]) {
   return map;
 }
 
+/** One @ suggestion: a model that is imported, or an incoming one (manual collected, not imported yet). */
+type Sug = { model?: ModelRow; inc?: IncomingRow };
 const alnum = (x: string) => x.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /**
@@ -95,7 +97,7 @@ function GlobalSearch() {
   const [picked, setPicked] = useState<ModelRow[]>([]);
   const [open, setOpen] = useState(false);
   const [sugIdx, setSugIdx] = useState(0);
-  const { selected, allModels, label } = useModels();
+  const { selected, allModels, label, incoming, selectIncoming } = useModels();
   const { searchLocked, openPlans, modelLocked } = usePremium();
   const inputRef = useRef<HTMLInputElement>(null);
   const nav = useNavigate();
@@ -105,17 +107,16 @@ function GlobalSearch() {
   const at = q.lastIndexOf('@');
   const mention = at >= 0 && (at === 0 || /\s/.test(q[at - 1])) ? q.slice(at + 1) : null;
   const suggestions = useMemo(() => {
-    if (mention === null) return [] as ModelRow[];
+    if (mention === null) return [] as Sug[];
     const toks = mention.toLowerCase().split(/\s+/).filter(Boolean);
-    return allModels
+    const fits = (hay0: string) => { const hay = hay0.toLowerCase(); const flat = alnum(hay); return toks.every((t) => hay.includes(t) || flat.includes(alnum(t))); };
+    const real: Sug[] = allModels
       .filter((m) => !picked.some((p) => p.id === m.id))
-      .filter((m) => {
-        const hay = `${m.brand} ${m.name} ${label(m)}`.toLowerCase();
-        const flat = alnum(hay);
-        return toks.every((t) => hay.includes(t) || flat.includes(alnum(t)));
-      })
-      .slice(0, 8);
-  }, [mention, allModels, picked, label]);
+      .filter((m) => fits(`${m.brand} ${m.name} ${label(m)}`))
+      .map((m) => ({ model: m }));
+    const soon: Sug[] = incoming.filter((i) => fits(`${i.brand} ${i.name} ${i.label}`)).map((i) => ({ inc: i }));
+    return [...real, ...soon].slice(0, 8);
+  }, [mention, allModels, picked, label, incoming]);
   const mentioning = mention !== null && suggestions.length > 0;
   useEffect(() => { setSugIdx(0); }, [mention]);
 
@@ -132,7 +133,11 @@ function GlobalSearch() {
   }, []);
   const go = (to: string) => { setOpen(false); setQ(''); setPicked([]); nav(to); };
 
-  const pick = (m: ModelRow) => {
+  const pick = (s: Sug) => {
+    if (s.inc) { // not imported yet: nothing to search in, open its "coming soon" tab instead
+      selectIncoming(incomingKey(s.inc)); setQ(q.slice(0, at).replace(/\s+$/, '')); setOpen(false); return;
+    }
+    const m = s.model!;
     if (modelLocked(m.id)) { openPlans(`${m.brand} ${m.name} is a Pro model.`); return; }
     setPicked((p) => [...p, m]);
     setQ(q.slice(0, at).replace(/\s+$/, ''));
@@ -184,10 +189,10 @@ function GlobalSearch() {
       </div>
       {open && mentioning && (
         <div className="popover gs-sug" role="listbox" aria-label="VFD models">
-          {suggestions.map((m, i) => (
-            <div key={m.id} role="option" aria-selected={i === sugIdx} className={`gs-opt ${i === sugIdx ? 'on' : ''}`} onMouseDown={(e) => { e.preventDefault(); pick(m); }} onMouseEnter={() => setSugIdx(i)}>
-              <span className="gs-opt-main">@{label(m)}{modelLocked(m.id) && <span aria-hidden="true"> 🔒</span>}</span>
-              <span className="gs-opt-sub">{m.brand} · {m.name}</span>
+          {suggestions.map((s, i) => (
+            <div key={s.model ? s.model.id : `inc-${incomingKey(s.inc!)}`} role="option" aria-selected={i === sugIdx} className={`gs-opt ${i === sugIdx ? 'on' : ''}`} onMouseDown={(e) => { e.preventDefault(); pick(s); }} onMouseEnter={() => setSugIdx(i)}>
+              <span className="gs-opt-main">@{s.model ? label(s.model) : s.inc!.label}{s.model && modelLocked(s.model.id) && <span aria-hidden="true"> 🔒</span>}{s.inc && <span className="tab-badge soon gs-soon">Incoming</span>}</span>
+              <span className="gs-opt-sub">{s.model ? `${s.model.brand} · ${s.model.name}` : `${s.inc!.brand} · ${s.inc!.name}`}</span>
             </div>
           ))}
           <div className="gs-sug-foot"><kbd>Tab</kbd> select · <kbd>↑</kbd><kbd>↓</kbd> move · <kbd>Esc</kbd> cancel</div>

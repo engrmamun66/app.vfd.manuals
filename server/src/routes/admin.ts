@@ -455,6 +455,20 @@ adminRouter.get(
   }),
 );
 
+/** "New" badge date of a model tab (YYYY-MM-DD, or null to remove the badge). */
+adminRouter.patch(
+  '/models/:id/new-until',
+  ah(async (req, res) => {
+    const id = intParam(req.params.id, 'id', { required: true })!;
+    const v = req.body?.newUntil;
+    if (v !== null && !(typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)))) throw badRequest('newUntil must be a date (YYYY-MM-DD) or null');
+    const r = getDb().prepare('UPDATE models SET new_until = ? WHERE id = ?').run(v, id);
+    if (!r.changes) throw badRequest('Unknown model');
+    logActivity({ userId: req.user!.id, event: 'admin_setting_change', meta: { key: 'model_new_until', model_id: id, value: v } });
+    res.json({ id, new_until: v });
+  }),
+);
+
 adminRouter.patch(
   '/content/:type/:id',
   ah(async (req, res) => {

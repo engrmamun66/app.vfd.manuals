@@ -1,4 +1,6 @@
+import fs from 'node:fs';
 import { Router } from 'express';
+import { config } from '../config.js';
 import { assertFeature } from '../services/premium.js';
 import { buildMatcher, rankRows } from '../services/search.js';
 import { getDb } from '../db/index.js';
@@ -168,7 +170,20 @@ kbRouter.get(
 );
 
 /** Super Admin defaults for the model tabs (label and order); every user can override them in Settings. */
-kbRouter.get('/models-defaults', ah(async (_req, res) => res.json({ aliases: getAppSetting('default_model_aliases') ?? {}, order: getAppSetting('default_model_order') ?? [] })));
+kbRouter.get(
+  '/models-defaults',
+  ah(async (_req, res) => {
+    // collected but not imported yet (data/incoming-models.json); an entry drops out once a matching model exists
+    let incoming: { brand: string; name: string; label: string; match: string }[] = [];
+    try { incoming = JSON.parse(fs.readFileSync(config.incomingFile, 'utf8')).incoming ?? []; } catch { /* no file: nothing incoming */ }
+    const have = (getDb().prepare("SELECT lower(b.name || ' ' || m.name) n FROM models m JOIN brands b ON b.id = m.brand_id").all() as { n: string }[]).map((r) => r.n);
+    res.json({
+      aliases: getAppSetting('default_model_aliases') ?? {},
+      order: getAppSetting('default_model_order') ?? [],
+      incoming: incoming.filter((i) => !have.some((n) => n.includes(i.match.toLowerCase()))).map(({ brand, name, label }) => ({ brand, name, label })),
+    });
+  }),
+);
 
 kbRouter.get(
   '/models/:id',

@@ -1052,3 +1052,25 @@ button.trash-btn:hover { background: transparent; color: #b71c1c; border-color: 
 .mt-wrap > .model-tabs, .mt-wrap > .mt-multi { margin-bottom: 0; }
 .mt-sticky { position: sticky; z-index: 15; background: var(--bg); padding: 6px 0 0; margin-top: -6px; }
 .mt-sticky { padding-bottom: 14px; margin-bottom: 0; }
+
+/* model tab badges: "New" (until its date) and "Incoming" (manual collected, not imported yet) */
+.model-tabs button { position: relative; }
+.tab-badge { position: absolute; top: 1px; right: 2px; font-size: .56rem; line-height: 1; padding: 2px 4px; border-radius: 3px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; pointer-events: none; }
+.tab-badge.new { background: #16a34a; color: #fff; }
+.tab-badge.soon { background: transparent; color: var(--fg-muted); border: 1px dashed var(--line-strong); }
+.model-tabs button:has(.tab-badge.new) { padding-right: 34px; }
+.model-tabs button:has(.tab-badge.soon) { padding-right: 52px; }
+.model-tabs button.incoming:not(.active) { color: var(--fg-muted); font-style: italic; }
+/* an opened Incoming tab: the page content under the tabs is replaced by the message */
+.mt-wrap.mt-incoming ~ *:not(.mt-soon):not(.tooltip) { display: none !important; }
+.mt-soon { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 48px 16px; max-width: 560px; margin: 0 auto; color: var(--fg-muted); }
+.mt-soon h2 { margin: 4px 0 0; color: var(--fg); }
+.mt-soon .lead { margin: 0; font-size: 1.4rem; font-weight: 700; color: var(--fg); }
+.mt-soon p.muted { margin: 0 0 8px; }
+
+.gs-opt .gs-soon { position: static; margin-left: 8px; vertical-align: middle; }
+.model-tabs button:has(.tab-badge.new) { padding-right: 38px; }
+.model-tabs button:has(.tab-badge.soon) { padding-right: 64px; }
+/* Incoming tabs: faded text (full strength on hover or when opened) */
+.model-tabs button.incoming:not(.active) { color: var(--fg-faint); opacity: .6; }
+.model-tabs button.incoming:not(.active):hover, .model-tabs button.incoming:not(.active):focus-visible { opacity: 1; color: var(--fg-muted); }

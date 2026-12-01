@@ -33,6 +33,7 @@ export const config = {
   storageDir: process.env.STORAGE_DIR ? path.resolve(process.env.STORAGE_DIR) : path.join(ROOT, 'storage'),
   curatedDir: path.join(ROOT, 'data', 'curated'),
   taxonomyFile: path.join(ROOT, 'data', 'taxonomy.json'),
+  incomingFile: path.join(ROOT, 'data', 'incoming-models.json'),
   sessionTtlDays: int(process.env.SESSION_TTL_DAYS, 7),
   cookieSecure: process.env.COOKIE_SECURE === 'true',
   regRateMax: int(process.env.REGISTRATION_RATE_LIMIT_MAX, 3),

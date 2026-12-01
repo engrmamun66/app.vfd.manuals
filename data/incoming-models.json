@@ -1,0 +1,28 @@
+{
+  "_note": "VFD manuals that are collected but not imported yet. They show as 'Incoming' model tabs. An entry disappears automatically when a model whose 'brand + model name' contains its 'match' text is imported.",
+  "incoming": [
+    { "brand": "ABB", "name": "ACS355", "label": "ABB ACS355", "match": "acs355" },
+    { "brand": "Allen-Bradley", "name": "PowerFlex 70", "label": "Allen-Bradley PF70", "match": "powerflex 70" },
+    { "brand": "Rockwell Automation", "name": "PowerFlex 520", "label": "Rockwell PF520", "match": "powerflex 52" },
+    { "brand": "Bonfiglioli", "name": "Active Cube ACU401", "label": "Bonfiglioli ACU401", "match": "acu401" },
+    { "brand": "Control Techniques", "name": "Unidrive M200/M201", "label": "CT Unidrive M200", "match": "unidrive m200" },
+    { "brand": "Emerson", "name": "Unidrive SPM", "label": "Emerson Unidrive SPM", "match": "unidrive spm" },
+    { "brand": "Danfoss", "name": "VLT Micro Drive FC 51", "label": "Danfoss FC 51", "match": "fc 51" },
+    { "brand": "Eaton", "name": "Eaton drive (MN040059)", "label": "Eaton", "match": "eaton" },
+    { "brand": "Hitachi", "name": "WJ200", "label": "Hitachi WJ200", "match": "wj200" },
+    { "brand": "Hyundai", "name": "N700E", "label": "Hyundai N700E", "match": "n700e" },
+    { "brand": "INVT", "name": "Goodrive20 GD20", "label": "INVT GD20", "match": "gd20" },
+    { "brand": "Inovance", "name": "MD200", "label": "Inovance MD200", "match": "md200" },
+    { "brand": "Inovance", "name": "MD520", "label": "Inovance MD520", "match": "md520" },
+    { "brand": "L&T", "name": "SX2000", "label": "L&T SX2000", "match": "sx2000" },
+    { "brand": "Lenze", "name": "i550 cabinet", "label": "Lenze i550", "match": "i550" },
+    { "brand": "Mitsubishi Electric", "name": "FR-E800", "label": "Mitsubishi FR-E800", "match": "fr-e800" },
+    { "brand": "Panasonic", "name": "VF200 (AVF200)", "label": "Panasonic VF200", "match": "vf200" },
+    { "brand": "Schneider Electric", "name": "Altivar Machine ATV320", "label": "Schneider ATV320", "match": "atv320" },
+    { "brand": "Shihlin Electric", "name": "SL3", "label": "Shihlin SL3", "match": "sl3" },
+    { "brand": "Toshiba", "name": "VF-S15", "label": "Toshiba VF-S15", "match": "vf-s15" },
+    { "brand": "Vacon", "name": "Vacon 100 INDUSTRIAL", "label": "Vacon 100", "match": "vacon 100" },
+    { "brand": "Veichi", "name": "AC300", "label": "Veichi AC300", "match": "ac300" },
+    { "brand": "WEG", "name": "CFW500", "label": "WEG CFW500", "match": "cfw500" }
+  ]
+}
