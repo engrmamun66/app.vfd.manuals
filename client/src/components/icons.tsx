@@ -57,6 +57,7 @@ const NAV_PATHS: Record<string, string> = {
   '/superadmin/requests': 'M22 2L11 13M22 2l-7 20-4-9-9-4z',
   '/superadmin/logs': 'M22 12h-4l-3 9L9 3l-3 9H2',
 };
+export const hasNavIcon = (to: string) => !!NAV_PATHS[to];
 export const NavIcon = ({ to }: { to: string }) => NAV_PATHS[to] ? <svg {...nb} className="nav-ico"><path d={NAV_PATHS[to]} /></svg> : null;
 
 export const FullscreenIcon = () => (

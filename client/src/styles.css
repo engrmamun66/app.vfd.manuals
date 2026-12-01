@@ -225,8 +225,22 @@ mark.snip, .snippet mark { background: var(--inv-bg); color: var(--inv-fg); padd
 .sidebar { background: var(--sidebar-bg); }
 .nav-link:hover { background: var(--sidebar-hover); }
 .app { transition: grid-template-columns .15s ease; }
-.app.collapsed { grid-template-columns: 0 1fr; }
-.app.collapsed .sidebar { visibility: hidden; overflow: hidden; border-right: none; padding: 0; }
+/* collapsed sidebar = thin icon rail; hover shows the full name (.rail-tip) */
+.app.collapsed { grid-template-columns: 56px 1fr; }
+.app.collapsed .sidebar { overflow-x: hidden; scrollbar-width: none; scrollbar-gutter: auto; }
+.app.collapsed .sidebar::-webkit-scrollbar { display: none; }
+.app.collapsed .brand { padding: 0 0 8px; justify-content: center; }
+.app.collapsed .brand-txt, .app.collapsed .nav-filter, .app.collapsed .nav-add-row, .app.collapsed .nav-toggle, .app.collapsed .nav-lock, .app.collapsed .trial-note { display: none; }
+.app.collapsed .nav-sticky { padding-top: 10px; }
+.app.collapsed .nav-link { justify-content: center; padding: 9px 0; gap: 0; }
+.app.collapsed .nav-link .nav-ico { width: 20px; height: 20px; }
+.rail-sep { height: 1px; background: var(--line); margin: 6px 12px; }
+.rail-letter { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--line-strong, var(--line)); border-radius: 6px; font-size: .72rem; font-weight: 650; text-transform: uppercase; color: var(--fg-muted); }
+.nav-link.active .rail-letter { color: var(--fg); border-color: var(--fg); }
+.app.collapsed .sidebar .userbox { flex-direction: column; padding: 8px 0; gap: 6px; }
+.app.collapsed .userbox .who, .app.collapsed .userbox .role-chip { display: none; }
+.app.collapsed .admin-panel-btn { font-size: 0; justify-content: center; padding: 9px 0; margin: 6px 8px; }
+.rail-tip { position: fixed; z-index: 400; transform: translateY(-50%); background: var(--bg); color: var(--fg); border: 1px solid var(--line-strong, var(--line)); border-radius: 6px; padding: 6px 12px; font-size: .88rem; white-space: nowrap; box-shadow: 0 4px 16px rgba(0,0,0,.25); pointer-events: none; }
 .topbar .icon-btn { padding: 4px 9px; font-size: 1.15rem; line-height: 1; }
 
 /* ---------- full-screen settings ---------- */
@@ -417,7 +431,7 @@ a.brand:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
 
 /* ---------- personal (user-created) categories: marked by an icon, a left border and a tinted background ---------- */
 .mine-icon { flex: none; vertical-align: -2px; opacity: .8; }
-.nav-link.mine { border-left: 3px solid var(--fg); background: color-mix(in srgb, var(--fg) 7%, transparent); display: flex; align-items: center; gap: 6px; }
+.nav-link.mine { background: color-mix(in srgb, var(--fg) 7%, transparent); display: flex; align-items: center; gap: 6px; }
 .nav-link.mine.active { background: color-mix(in srgb, var(--fg) 14%, var(--bg)); }
 .nav-add { display: block; width: 100%; text-align: left; padding: 5px 16px 5px 34px; border: 0; background: none; color: var(--fg-muted); font-size: .8rem; cursor: pointer; }
 .nav-add:hover { color: var(--fg); background: var(--sidebar-hover); }

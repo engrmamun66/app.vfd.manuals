@@ -17,7 +17,7 @@ import { FeedbackModal } from './components/FeedbackModal';
 import { AdminContent, AdminLogs, AdminSettings, AdminUsers, MySettings } from './pages/Admin';
 import { Loading, SearchBox, useAsync } from './components/ui';
 import { ModelsProvider, incomingKey, useModels, type IncomingRow, type ModelRow } from './lib/models';
-import { NavIcon } from './components/icons';
+import { NavIcon, hasNavIcon } from './components/icons';
 import { PageToolbar, PageToolsProvider, TitleLinePdf } from './components/PageTools';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { SettingsModal } from './components/SettingsModal';
@@ -40,11 +40,20 @@ const PrivacyPolicy = lazyPage(() => import('./pages/PrivacyPolicy'), 'PrivacyPo
 
 const HotkeyCtx = createContext<{ keys: Map<string, string>; show: boolean }>({ keys: new Map(), show: false });
 
+/** Collapsed sidebar (icon rail): hovering an item shows its full name to the right. */
+const RailCtx = createContext<{ rail: boolean; show: (e: React.SyntheticEvent<HTMLElement>) => void; hide: () => void }>({ rail: false, show: () => {}, hide: () => {} });
+const textOf = (n: React.ReactNode): string => (typeof n === 'string' || typeof n === 'number' ? String(n) : Array.isArray(n) ? n.map(textOf).join('') : '');
+
 function Nav({ to, children, sub, mine }: { to: string; children: React.ReactNode; sub?: boolean; mine?: boolean }) {
   const { keys, show } = useContext(HotkeyCtx);
   const k = keys.get(to);
   const { menuLocked, openPlans } = usePremium();
   const locked = menuLocked(to);
+  const { rail, show: showTip, hide } = useContext(RailCtx);
+  if (rail) {
+    const label = textOf(children).trim();
+    return <NavLink to={to} end aria-label={label} onMouseEnter={showTip} onFocus={showTip} onMouseLeave={hide} onBlur={hide} onClick={(e) => { hide(); if (locked) { e.preventDefault(); openPlans('This menu is a Pro feature.'); } }} className={({ isActive }) => `nav-link ${sub ? 'sub' : ''} ${mine ? 'mine' : ''} ${locked ? 'locked' : ''} ${isActive ? 'active' : ''}`}>{!sub && !mine && hasNavIcon(to) ? <NavIcon to={to} /> : <span className="rail-letter" aria-hidden="true">{label.charAt(0)}</span>}</NavLink>;
+  }
   return <NavLink to={to} end onClick={(e) => { if (locked) { e.preventDefault(); openPlans('This menu is a Pro feature.'); } }} className={({ isActive }) => `nav-link ${sub ? 'sub' : ''} ${mine ? 'mine' : ''} ${locked ? 'locked' : ''} ${isActive ? 'active' : ''}`}>{!sub && !mine && <NavIcon to={to} />}{children}{locked && <LockIcon />}{show && k && <kbd className="key-badge" aria-hidden="true">{k.toUpperCase()}</kbd>}</NavLink>;
 }
 
@@ -245,6 +254,10 @@ function ShellInner() {
     return () => mq.removeEventListener('change', on);
   }, []);
   useEffect(() => { setNavOpen(false); }, [loc.pathname]);
+  const rail = !isMobile && collapsed;
+  const [railTip, setRailTip] = useState<{ text: string; x: number; y: number } | null>(null);
+  const railCtx = useMemo(() => ({ rail, show: (e: React.SyntheticEvent<HTMLElement>) => { const el = e.currentTarget; const r = el.getBoundingClientRect(); setRailTip({ text: el.getAttribute('aria-label') ?? el.textContent ?? '', x: r.right + 6, y: r.top + r.height / 2 }); }, hide: () => setRailTip(null) }), [rail]);
+  useEffect(() => { if (!rail) setRailTip(null); }, [rail]);
   const toggleSidebar = () => window.matchMedia?.(MOBILE_Q).matches ? setNavOpen((o) => !o) : setCollapsed((c) => { try { localStorage.setItem('sidebar-collapsed', c ? '0' : '1'); } catch { /* ignore */ } return !c; });
   const { data: tax } = useAsync(() => get('/taxonomy'), []);
   const mine = useMyCategories();
@@ -332,7 +345,7 @@ function ShellInner() {
   if (!user) return null;
   if (user.mustChangePassword && !impersonation) return <ChangePassword forced />;
   return (
-    <PageToolsProvider><HotkeyCtx.Provider value={{ keys, show: showKeys }}>
+    <PageToolsProvider><HotkeyCtx.Provider value={{ keys, show: showKeys }}><RailCtx.Provider value={railCtx}>
     <>
     {impersonation && (
       <div className="impersonation-bar" role="status">
@@ -342,7 +355,7 @@ function ShellInner() {
     )}
     <div className={`app ${!isMobile && collapsed ? 'collapsed' : ''} ${isMobile && navOpen ? 'nav-open' : ''}`}>
       {isMobile && navOpen && <div className="nav-backdrop" onClick={() => setNavOpen(false)} aria-hidden="true" />}
-      <aside className="sidebar" aria-label="Main navigation" aria-hidden={isMobile ? !navOpen : collapsed}>
+      <aside className="sidebar" aria-label="Main navigation" aria-hidden={isMobile ? !navOpen : undefined}>
         <div className="nav-sticky">
         <Link to="/" className="brand" title="Go to Dashboard" aria-label="VFD Knowledge Base — go to Dashboard"><span className="brand-flip" aria-hidden="true"><img src="/favicon.svg" alt="" width="34" height="34" className="brand-logo bf-front" /><img src="/neta-logo.jpg" alt="" width="34" height="34" className="brand-logo bf-back" /><i className="bf-side bf-right" /><i className="bf-side bf-left" /></span><div className="brand-txt"><b>VFD Knowledge Base</b><span className="brand-powered" aria-label="Powered by NETA"><span className="bp-text" aria-hidden="true">{Array.from('Powered by NETA').map((c, k) => <em key={k} style={{ animationDelay: `${k * 0.09}s` }}>{c === ' ' ? ' ' : c}</em>)}</span><span className="bp-lines" aria-hidden="true"><i className="bp-line" /><i className="bp-line" /><i className="bp-line" /></span></span></div></Link>
         <div className="nav-filter"><SearchBox icon="filter" placeholder="Filter menu…" value={navQ} onChange={setNavQ} aria-label="Filter menu" onKeyDown={(e) => { if (e.key === 'Escape') setNavQ(''); if (e.key === 'Enter' && firstMatch) { nav(firstMatch); setNavQ(''); } }} />
@@ -352,8 +365,9 @@ function ShellInner() {
         </div>
         {sections.filter((sec) => !q || sec.items.some(([to, label, sub]) => hit(label) || (to === '/knowledge' && mine.categories.some((c) => hit(c.name))))).map((sec, i) => (
           <Fragment key={i}>
-            {sec.title && <button type="button" className="nav-group nav-group-btn" aria-expanded={q ? true : isOpen(sec.title)} onClick={() => toggleSec(sec.title!)}><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: isOpen(sec.title) ? 'rotate(90deg)' : 'none', transition: 'transform .15s' }}><path d="M9 6l6 6-6 6" /></svg>{sec.title}</button>}
-            {(!sec.title || q || isOpen(sec.title)) && sec.items.map(([to, label, sub]) => {
+            {sec.title && rail && i > 0 && <div className="rail-sep" aria-hidden="true" />}
+            {sec.title && !rail && <button type="button" className="nav-group nav-group-btn" aria-expanded={q ? true : isOpen(sec.title)} onClick={() => toggleSec(sec.title!)}><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: isOpen(sec.title) ? 'rotate(90deg)' : 'none', transition: 'transform .15s' }}><path d="M9 6l6 6-6 6" /></svg>{sec.title}</button>}
+            {(!sec.title || rail || q || isOpen(sec.title)) && sec.items.map(([to, label, sub]) => {
               if (sub && !showCats) return null;
               if (q && !hit(label) && !(to === '/parameters' && sec.items.some(([, l, s]) => s && hit(l))) && !(to === '/knowledge' && mine.categories.some((c) => hit(c.name)))) return null;
               if (to === '/knowledge') return (
@@ -432,7 +446,8 @@ function ShellInner() {
       </div>
     </div>
     </>
-    </HotkeyCtx.Provider></PageToolsProvider>
+    {railTip && <div className="rail-tip" role="tooltip" style={{ left: railTip.x, top: railTip.y }}>{railTip.text}</div>}
+    </RailCtx.Provider></HotkeyCtx.Provider></PageToolsProvider>
   );
 }
 
