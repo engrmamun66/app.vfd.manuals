@@ -1076,3 +1076,7 @@ button.trash-btn:hover { background: transparent; color: #b71c1c; border-color: 
 .model-tabs button.incoming:not(.active):hover, .model-tabs button.incoming:not(.active):focus-visible { opacity: 1; color: var(--fg-muted); }
 .tab-badge.soon { border-top: 0; top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
 .tab-badge.soon { right: 1px; border-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+
+/* Support ("Login as") mode: full-screen dialogs start below the 36px banner instead of under it */
+body:has(.impersonation-bar) .fs-modal { top: 36px; }
+body:has(.impersonation-bar) .modal-bg { top: 36px; }
