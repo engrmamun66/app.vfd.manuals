@@ -19,7 +19,7 @@ Status: OK = HTTP 200 + application/pdf. OFFICIAL = manufacturer host. MIRROR = 
 | 9b | Yes | Yes | Fuji Electric | FRENIC (function codes) | Instruction Manual INR-SI47-1712c | https://americas.fujielectric.com/files/INR-SI47-1712c.pdf | OK, OFFICIAL |
 | 10 | Yes | Yes | Omron | MX2 | MX2 User's Manual I570-E2 | https://files.omron.eu/downloads/latest/manual/en/i570_mx2_users_manual_en.pdf?v=1677332341 | OK, OFFICIAL |
 | 11 | Yes | Yes | LS Electric | H100 | Operation / User Manual | https://www.wolfautomation.com/content/lsis-honehund-usermanual.pdf | OK, MIRROR |
-| 12 | No | Yes | Hitachi | WJ200 | Instruction Manual NT325DX | https://www.hitachi-iesa.com/sites/default/files/inverter-pdf/WJ200%20Manual%20NT325DX.pdf | OK, OFFICIAL |
+| 12 | Yes | Yes | Hitachi | WJ200 | Instruction Manual NT325DX | https://www.hitachi-iesa.com/sites/default/files/inverter-pdf/WJ200%20Manual%20NT325DX.pdf | OK, OFFICIAL |
 | 13 | No | Yes | Toshiba | VF-S15 | Instruction Manual E6581611 | https://www.toshiba.com/tic/datafiles/manuals/S15_Instruction_Manual.pdf | OK, OFFICIAL |
 | 14 | No | Yes | Panasonic | VF200 (AVF200) | Instruction Manual WME-VF200-A 2013.01 | https://remontservodrive.ru/images/2023/remont-chastotnika-panasonic/vf200.pdf | OK, MIRROR (no official PDF found) |
 | 15 | No | Yes | WEG | CFW500 | Programming Manual (V2.0x) | https://cdn.automationdirect.com/static/manuals/wegdrives/cfw500_programming.pdf | OK, MIRROR |
