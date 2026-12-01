@@ -24,7 +24,7 @@ export interface RecordTabs {
  * (same common function) when one is documented; tabs without an equivalent are dimmed and lead to the list for that model.
  */
 export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
-  const { models, selected, select, label, icon, incoming, incomingSel, selectIncoming } = useModels();
+  const { counts, models, selected, select, label, icon, incoming, incomingSel, selectIncoming } = useModels();
   const today = new Date().toISOString().slice(0, 10);
   const { modelLocked, openPlans } = usePremium();
   const nav = useNavigate();
@@ -123,7 +123,7 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
   // hovering a tab shows its tooltip after 0.8 s; keyboard focus shows it at once
   const props = (text: string) => ({ 'aria-label': text, 'aria-describedby': undefined, onMouseEnter: (e: React.MouseEvent<HTMLElement>) => { const el = e.currentTarget; window.clearTimeout(tipTimer.current); tipTimer.current = window.setTimeout(() => show(el, text), 800); }, onFocus: (e: React.FocusEvent<HTMLElement>) => { window.clearTimeout(tipTimer.current); show(e.currentTarget, text); }, onMouseLeave: hide, onBlur: hide });
   const tabs = [
-    <button key="all" data-i={0} role="tab" aria-selected={selected === null && !incomingSel} className={selected === null && !incomingSel ? 'active' : ''} onClick={() => choose(null)} {...props('Show all models')}>All</button>,
+    <button key="all" data-i={0} role="tab" aria-selected={selected === null && !incomingSel} className={selected === null && !incomingSel ? 'active' : ''} onClick={() => choose(null)} {...props(`Show all models — Imported ${counts.imported} · Active ${counts.active} · Displaying ${models.length}`)}>All<span className="tab-count" aria-hidden="true">{models.length}</span></button>,
     ...models.map((m, n) => {
       const isCurrent = record?.modelId === m.id;
       const missing = !!record && !isCurrent && !counterpart(m.id);

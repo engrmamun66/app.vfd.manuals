@@ -33,14 +33,16 @@ interface Ctx {
   incomingSel: string | null;
   selectIncoming(key: string | null): void;
   reloadModels(): void;
+  /** Imported / active model totals (Super Admin settings); displayed = models.length. */
+  counts: { imported: number; active: number };
 }
-const ModelsCtx = createContext<Ctx>({ models: [], allModels: [], isOn: () => true, selected: null, select: async () => {}, label: (m) => m.name, icon: () => '', defaults: { aliases: {}, order: [] }, reloadDefaults: () => {}, incoming: [], incomingSel: null, selectIncoming: () => {}, reloadModels: () => {} });
+const ModelsCtx = createContext<Ctx>({ models: [], allModels: [], isOn: () => true, selected: null, select: async () => {}, label: (m) => m.name, icon: () => '', defaults: { aliases: {}, order: [] }, reloadDefaults: () => {}, incoming: [], incomingSel: null, selectIncoming: () => {}, reloadModels: () => {}, counts: { imported: 0, active: 0 } });
 export const useModels = () => useContext(ModelsCtx);
 
 export function ModelsProvider({ children }: { children: ReactNode }) {
   const { settings, updateSettings } = useAuth();
   const { data, reload: reloadModels } = useAsync<ModelRow[]>(() => get('/models'), []);
-  const { data: defData, reload: reloadDefaults } = useAsync<{ aliases: Record<string, string>; order: number[]; incoming?: IncomingRow[] }>(() => get('/models-defaults'), []);
+  const { data: defData, reload: reloadDefaults } = useAsync<{ aliases: Record<string, string>; order: number[]; incoming?: IncomingRow[]; counts?: { imported: number; active: number } }>(() => get('/models-defaults'), []);
   const [incomingSel, setIncomingSel] = useState<string | null>(null);
   const incoming = defData?.incoming ?? [];
   const defaults = defData ?? { aliases: {}, order: [] };
@@ -62,6 +64,7 @@ export function ModelsProvider({ children }: { children: ReactNode }) {
       // a stored id that no longer exists / is hidden falls back to "all"
       selected: data && stored !== null && (!models.some((m) => m.id === stored) || modelLocked(stored)) ? null : stored,
       select: (id) => { setIncomingSel(null); return updateSettings({ selected_model: id }); },
+      counts: { imported: defData?.counts?.imported ?? 0, active: defData?.counts?.active ?? 0 },
       incoming,
       incomingSel: incomingSel && incoming.some((i) => incomingKey(i) === incomingSel) ? incomingSel : null,
       selectIncoming: setIncomingSel,

@@ -182,6 +182,8 @@ kbRouter.get(
     res.json({
       aliases: getAppSetting('default_model_aliases') ?? {},
       order: getAppSetting('default_model_order') ?? [],
+      // totals for the "All" tab badge: every imported model, and those the Super Admin keeps active
+      counts: getDb().prepare("SELECT COUNT(*) imported, SUM(CASE WHEN COALESCE(cd.active,1)=1 AND COALESCE(cd.visible,1)=1 THEN 1 ELSE 0 END) active FROM models m LEFT JOIN content_display cd ON cd.entity_type='model' AND cd.entity_id=m.id").get(),
       // users see only the Incoming models the Super Admin has not hidden
       incoming: pending.filter((i) => !i.hidden).map(({ brand, name, label }) => ({ brand, name, label })),
       // the Super Admin also gets the full list with the hidden flag (Model Tabs page)
