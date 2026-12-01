@@ -336,7 +336,7 @@ function ShellInner() {
       {isMobile && navOpen && <div className="nav-backdrop" onClick={() => setNavOpen(false)} aria-hidden="true" />}
       <aside className="sidebar" aria-label="Main navigation" aria-hidden={isMobile ? !navOpen : collapsed}>
         <div className="nav-sticky">
-        <Link to="/" className="brand" title="Go to Dashboard" aria-label="VFD Knowledge Base — go to Dashboard"><img src="/favicon.svg" alt="" width="34" height="34" className="brand-logo" /><div><b>VFD Knowledge Base</b><span>Technical Research Explorer</span></div></Link>
+        <Link to="/" className="brand" title="Go to Dashboard" aria-label="VFD Knowledge Base — go to Dashboard"><img src="/favicon.svg" alt="" width="34" height="34" className="brand-logo" /><div><b>VFD Knowledge Base</b><span>Powered by NETA</span></div></Link>
         <div className="nav-filter"><SearchBox icon="filter" placeholder="Filter menu…" value={navQ} onChange={setNavQ} aria-label="Filter menu" onKeyDown={(e) => { if (e.key === 'Escape') setNavQ(''); if (e.key === 'Enter' && firstMatch) { nav(firstMatch); setNavQ(''); } }} />
           <button type="button" className="nav-all ghost" onClick={toggleAll} aria-label={allOpen ? 'Collapse all groups' : 'Expand all groups'} title={`${allOpen ? 'Collapse all groups' : 'Expand all groups'} (${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} + ;)`}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{allOpen ? <path d="M7 20l5-5 5 5M7 4l5 5 5-5" /> : <path d="M7 15l5 5 5-5M7 9l5-5 5 5" />}</svg>

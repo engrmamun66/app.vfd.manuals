@@ -30,7 +30,10 @@ const hasNumber = (text: string, v: string) => {
   // Manual tables print values glued to units ("599.00Hz") or with stray spaces ("0. 1 to 160.0"): the number must not continue into more digits.
   const esc = v.trim().replace(/[.+*?^${}()|[\]\\]/g, '\\$&');
   const re = new RegExp(`(?<![\\d.])${esc}(?!\\d|\\.\\d)`);
-  return re.test(text) || re.test(text.replace(/\s+/g, ''));
+  if (re.test(text) || re.test(text.replace(/\s+/g, ''))) return true;
+  // a negative number printed with a space after the sign ("- 9999 - 9999")
+  if (v.trim().startsWith('-')) return new RegExp(`-\\s*${esc.slice(esc.startsWith('-') ? 1 : 0)}(?!\\d|\\.\\d)`).test(text);
+  return false;
 };
 /** "10.27 ~ 10.34 Reserved": a parameter code that lies inside a printed code range counts as on the page. */
 const inCodeRange = (text: string, code: string) => {
@@ -48,11 +51,20 @@ function check(entityType: 'parameter' | 'modbus_register', row: any, pageText: 
   const id = entityType === 'parameter' ? String(row.code) : String(row.original_address);
   let idOk = squash(pageText).includes(squash(id)) || (alnum(id).length >= 3 && alnum(pageText).includes(alnum(id)));
   if (!idOk && entityType === 'parameter') idOk = inCodeRange(pageText, id);
+  if (!idOk && entityType === 'parameter') {
+    // "dr.07" / "CM.01": a table prints the group once in its header ("( dr )") and each row starts with its number
+    const g = /^([A-Za-z][A-Za-z0-9]{0,2})\.(\d{1,3})$/.exec(id.trim());
+    if (g) {
+      const num = String(Number(g[2])).padStart(2, '0');
+      const rowStart = new RegExp(`(?:^|\\n)\\s*0*${Number(g[2])}\\b|(?:^|\\n)\\s*${num}\\b`);
+      if (rowStart.test(pageText) && (new RegExp(`\\(\\s*${g[1]}\\s*\\)|→\\s*${g[1]}\\b`, 'i').test(pageText) || /^(TRP|CNF)$/i.test(g[1]) || /Code\s*\n/.test(pageText))) idOk = true;
+    }
+  }
   if (!idOk && entityType === 'modbus_register') {
     // addresses are printed in many notations (0x1000, 1000H, 1000): every address token of a list/range must appear as a whole token
-    const toks = id.split(/\s*(?:-|–|;|,|\bto\b)\s*/i).map((t) => t.trim().replace(/^0x/i, '').replace(/h$/i, '')).filter(Boolean);
+    const toks = id.split(/\s*(?:-|–|;|,|\bto\b)\s*/i).map((t) => t.trim().replace(/^0[xh]/i, '').replace(/h$/i, '')).filter(Boolean);
     const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    idOk = toks.length > 0 && toks.every((t) => new RegExp(`(?<![0-9A-Za-z])(?:0x)?0*${esc(t.replace(/^0+(?=.)/, ''))}h?(?![0-9A-Za-z])`, 'i').test(pageText)); // leading zeros do not change an address (0x0320 = 0x320)
+    idOk = toks.length > 0 && toks.every((t) => new RegExp(`(?<![0-9A-Za-z])(?:0[xh])?0*${esc(t.replace(/^0+(?=.)/, ''))}h?(?![0-9A-Za-z])`, 'i').test(pageText)); // leading zeros do not change an address (0x0320 = 0x320)
   }
   if (!idOk && entityType === 'parameter' && /^[Il]\d{1,3}$/.test(id)) {
     // the PDF text layer prints the letter I of a code as the digit 1 ("I82" -> "182"): accept that spelling when the parameter's name is on the page too
