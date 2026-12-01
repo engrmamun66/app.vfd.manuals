@@ -2,7 +2,7 @@
   "document_file": "vfd-manuals/Emerson (Control Techniques)/Emerson (Control Techniques) Unidrive SPM User Guide.pdf",
   "document_title": "Unidrive SPM User Guide",
   "document_revision": "Issue 3 (Part Number 0471-0053-03)",
-  "brand": "Control Techniques",
+  "brand": "Emerson",
   "model": "Unidrive SPM",
   "model_evidence": {
     "page_index": 1,
@@ -47396,7 +47396,7 @@
     }
   ],
   "notes": [
-    "Brand: Control Techniques (the cover says \"www.controltechniques.com\"; the PDF is filed under \"Emerson (Control Techniques)\"). Model: Unidrive SPM (SPMA and SPMD inverters with SPMC or SPMU rectifier); Part Number 0471-0053-03, Issue 3. Printed page numbers equal the PDF page index.",
+    "Brand: Emerson (the guide cover shows \"www.controltechniques.com\" and the PDF is filed under \"Emerson (Control Techniques)\"; stored under the brand name Emerson on request). Model: Unidrive SPM (SPMA and SPMD inverters with SPMC or SPMU rectifier); Part Number 0471-0053-03, Issue 3. Printed page numbers equal the PDF page index.",
     "Parameters come from the parameter list tables: Menu 0 (section 8.1, PDF pages 109-110), Menus 1-14 and 18-22 (section 13, PDF pages 168-214 and 251-253) and the Solutions Module menus 15, 16 and 17 (PDF pages 215-250). Each row has number, name, range (open loop / closed loop), defaults (OL, VT, SV) and type coding. Full parameter descriptions are not part of these tables (the tables are \"single line descriptions\"), so parameter descriptions are null.",
     "Solutions Module parameters are printed as x.NN under a module heading. They are stored as \"<module> x.NN\" (for example \"SM-I/O Plus x.01\") so the same number of different modules stays distinct; the three common parameters on PDF page 215 are stored as \"Solutions Module x.NN\". The Fieldbus module rows that cover a code range (x.10 to x.19, x.20 to x.29, x.36 to x.37, x.41 to x.43, x.44 to x.48) and the Application menu rows (18.02 to 18.10 etc.) are single records, as printed.",
     "Menu 0 parameters (0.xx) appear again as menu parameters in the guide (the { x.xx } cross reference is stored in setting_conditions). Where one Menu 0 number shows an open-loop and a closed-loop variant, both variants are kept in one record joined with \" | \" (name, range, default, type).",

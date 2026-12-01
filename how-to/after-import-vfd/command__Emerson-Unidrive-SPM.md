@@ -1,4 +1,4 @@
-# Control Techniques Unidrive SPM: server commands
+# Emerson Unidrive SPM: server commands
 
 Run in the project folder on the server. The PDF must already be at `vfd-manuals/Emerson (Control Techniques)/Emerson (Control Techniques) Unidrive SPM User Guide.pdf`.
 
@@ -6,7 +6,7 @@ Run in the project folder on the server. The PDF must already be at `vfd-manuals
 git pull
 npm run backup
 
-npm run manual:new -- "vfd-manuals/Emerson (Control Techniques)/Emerson (Control Techniques) Unidrive SPM User Guide.pdf" --brand "Control Techniques" --model "Unidrive SPM" --revision "Issue 3 (Part Number 0471-0053-03)" --title "Unidrive SPM User Guide"
+npm run manual:new -- "vfd-manuals/Emerson (Control Techniques)/Emerson (Control Techniques) Unidrive SPM User Guide.pdf" --brand "Emerson" --model "Unidrive SPM" --revision "Issue 3 (Part Number 0471-0053-03)" --title "Unidrive SPM User Guide"
 
 npm run import:manual -- "vfd-manuals/Emerson (Control Techniques)/Emerson (Control Techniques) Unidrive SPM User Guide.pdf"
 npm run approve:all
