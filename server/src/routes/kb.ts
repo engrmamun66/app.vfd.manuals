@@ -158,7 +158,7 @@ kbRouter.get(
     res.json(
       getDb()
         .prepare(
-          `SELECT m.*, b.name brand, b.slug brand_slug, ${cdOrder('cd')} display_order, COALESCE(cd.visible,1) visible,
+          `SELECT m.*, b.name brand, b.slug brand_slug, ${cdOrder('cd')} display_order, COALESCE(cd.visible,1) visible, COALESCE(cd.active,1) active,
              (SELECT COUNT(*) FROM parameters p WHERE p.model_id=m.id) param_count,
              (SELECT COUNT(*) FROM modbus_registers r WHERE r.model_id=m.id) register_count
            FROM models m JOIN brands b ON b.id=m.brand_id ${cdJoin('model', 'm', 'cd')} ${cdJoin('brand', 'b', 'cdb')}
@@ -172,15 +172,20 @@ kbRouter.get(
 /** Super Admin defaults for the model tabs (label and order); every user can override them in Settings. */
 kbRouter.get(
   '/models-defaults',
-  ah(async (_req, res) => {
+  ah(async (req, res) => {
     // collected but not imported yet (data/incoming-models.json); an entry drops out once a matching model exists
     let incoming: { brand: string; name: string; label: string; match: string }[] = [];
     try { incoming = JSON.parse(fs.readFileSync(config.incomingFile, 'utf8')).incoming ?? []; } catch { /* no file: nothing incoming */ }
     const have = (getDb().prepare("SELECT lower(b.name || ' ' || m.name) n FROM models m JOIN brands b ON b.id = m.brand_id").all() as { n: string }[]).map((r) => r.n);
+    const hiddenIncoming = new Set(((getAppSetting<string[]>('hidden_incoming') ?? []) as string[]).map(String));
+    const pending = incoming.filter((i) => !have.some((n) => n.includes(i.match.toLowerCase()))).map(({ brand, name, label }) => ({ brand, name, label, hidden: hiddenIncoming.has(`${brand}|${name}`) }));
     res.json({
       aliases: getAppSetting('default_model_aliases') ?? {},
       order: getAppSetting('default_model_order') ?? [],
-      incoming: incoming.filter((i) => !have.some((n) => n.includes(i.match.toLowerCase()))).map(({ brand, name, label }) => ({ brand, name, label })),
+      // users see only the Incoming models the Super Admin has not hidden
+      incoming: pending.filter((i) => !i.hidden).map(({ brand, name, label }) => ({ brand, name, label })),
+      // the Super Admin also gets the full list with the hidden flag (Model Tabs page)
+      ...(req.user?.role === 'super_admin' ? { incomingAll: pending } : {}),
     });
   }),
 );
@@ -192,6 +197,11 @@ kbRouter.get(
     const id = intParam(req.params.id, 'id', { required: true });
     const m = db.prepare('SELECT m.*, b.name brand, b.slug brand_slug FROM models m JOIN brands b ON b.id=m.brand_id WHERE m.id = ?').get(id) as any;
     if (!m) throw notFound('Model not found');
+    // a model the Super Admin deactivated (or hid) is not available to users
+    if (!includeHidden(req) && req.user?.role !== 'super_admin') {
+      const off = db.prepare(`SELECT 1 FROM content_display WHERE (entity_type='model' AND entity_id=? OR entity_type='brand' AND entity_id=?) AND (visible=0 OR active=0) LIMIT 1`).get(id, m.brand_id);
+      if (off) throw notFound('Model not found');
+    }
     const docs = db
       .prepare(
         `SELECT d.id, d.title, d.identification_status, dm.relation_status, r.id revision_id, r.original_filename, r.page_count, r.revision_label

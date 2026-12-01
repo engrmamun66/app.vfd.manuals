@@ -30,7 +30,7 @@ docsRouter.get(
                'textPages', r.text_layer_pages, 'ocr', r.ocr_status, 'status', r.status, 'size', r.file_size, 'imported_at', r.imported_at, 'path', r.source_rel_path))
              FROM document_revisions r WHERE r.document_id=d.id) revisions_json
          FROM documents d LEFT JOIN brands b ON b.id=d.brand_id ${cdJoin('document', 'd', 'cd')}
-         ${all ? '' : `WHERE ${cdVisible('cd')}`} ORDER BY ${cdOrder('cd')}, b.name, d.title`,
+         ${all ? '' : `WHERE ${cdVisible('cd')} AND NOT EXISTS (SELECT 1 FROM document_models dm2 JOIN content_display cdm ON cdm.entity_type = 'model' AND cdm.entity_id = dm2.model_id WHERE dm2.document_id = d.id AND (cdm.visible = 0 OR cdm.active = 0))`} ORDER BY ${cdOrder('cd')}, b.name, d.title`,
       )
       .all()
       .map((d: any) => ({ ...d, models: parseJson(d.models_json, []), revisions: parseJson(d.revisions_json, []), models_json: undefined, revisions_json: undefined }));

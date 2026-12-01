@@ -469,6 +469,38 @@ adminRouter.patch(
   }),
 );
 
+/** Activate / deactivate a VFD model: a deactivated model is hidden from users everywhere (tabs, parameters, registers, topics, search, library). Data is kept. */
+adminRouter.patch(
+  '/models/:id/active',
+  ah(async (req, res) => {
+    const db = getDb();
+    const id = intParam(req.params.id, 'id', { required: true })!;
+    if (typeof req.body?.active !== 'boolean') throw badRequest('active must be true or false');
+    if (!db.prepare('SELECT 1 FROM models WHERE id = ?').get(id)) throw badRequest('Unknown model');
+    db.prepare("INSERT OR IGNORE INTO content_display(entity_type, entity_id) VALUES ('model', ?)").run(id);
+    const prev = db.prepare("SELECT * FROM content_display WHERE entity_type='model' AND entity_id=?").get(id);
+    db.prepare("UPDATE content_display SET active = ?, updated_by_user_id = ?, updated_at = ? WHERE entity_type='model' AND entity_id = ?").run(req.body.active ? 1 : 0, req.user!.id, new Date().toISOString(), id);
+    audit({ entityType: 'content_display:model', entityId: id, operation: 'update', previous: prev, next: { active: req.body.active }, userId: req.user!.id, source: 'admin_panel' });
+    res.json({ id, active: req.body.active });
+  }),
+);
+
+/** Show / hide one Incoming model (manual collected but not imported) for users. */
+adminRouter.patch(
+  '/incoming-visibility',
+  ah(async (req, res) => {
+    const brand = str(req.body?.brand, 'brand', { max: 200 });
+    const name = str(req.body?.name, 'name', { max: 200 });
+    if (typeof req.body?.hidden !== 'boolean') throw badRequest('hidden must be true or false');
+    const key = `${brand}|${name}`;
+    const cur = new Set(((getAllAppSettings().hidden_incoming ?? []) as string[]).map(String));
+    if (req.body.hidden) cur.add(key); else cur.delete(key);
+    setAppSetting('hidden_incoming', [...cur], req.user!.id);
+    logActivity({ userId: req.user!.id, event: 'admin_setting_change', meta: { key: 'hidden_incoming', incoming: key, hidden: req.body.hidden } });
+    res.json({ key, hidden: req.body.hidden });
+  }),
+);
+
 adminRouter.patch(
   '/content/:type/:id',
   ah(async (req, res) => {

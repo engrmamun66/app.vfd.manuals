@@ -18,6 +18,7 @@ export const APP_SETTING_DEFAULTS: Record<string, unknown> = {
   new_model_days: 15, // a newly imported model carries the "New" tab badge for this many days
   default_model_aliases: {}, // Super Admin default tab labels { [modelId]: label }; users' own aliases win
   default_model_order: [], // Super Admin default tab order (model ids); users' own order wins
+  hidden_incoming: [], // Incoming (not yet imported) models the Super Admin hides from users: keys "brand|name" as in data/incoming-models.json
   allowed_image_types: ['image/jpeg', 'image/png', 'image/webp'],
 };
 
