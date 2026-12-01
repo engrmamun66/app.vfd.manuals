@@ -109,12 +109,39 @@ node scripts/update-manual-links-added.cjs
 
 It reads the brands that have documents in `database/vfd-knowledge.db` and rewrites only that column; running it again changes nothing. If the new manual's brand is not a row in that list, tell the user in the report (do not add rows by yourself). Do not commit unless the user says so.
 
+### Server deployment commands file (automatic)
+
+The production server must never get the local database (it would erase users, bookmarks, annotations). Instead the manual is imported again on the server. After the import succeeded, create `how-to/after-import-vfd/command__<brand>-<model>.md` (brand and model in the name, spaces replaced by `-`, e.g. `command__ABB-ACS355.md`, `command__Mitsubishi-Electric-FR-E800.md`). Do not overwrite an existing file of the same name without telling the user. Content (use the exact `--brand`, `--model`, `--revision`, `--title` of Step 2 and the PDF path with forward slashes, double-quoted):
+
+````markdown
+# <Brand> <Model>: server commands
+
+Run in the project folder on the server. The PDF must already be at `<pdf path>`.
+
+```bash
+git pull
+npm run backup
+
+npm run manual:new -- "<pdf path>" --brand "<Brand>" --model "<Model>" --revision "<revision>" --title "<title>"
+
+npm run import:manual -- "<pdf path>"
+npm run approve:all
+npm run verify:records -- --apply
+npm run topics:pages -- --apply
+```
+
+No restart needed. Refresh the page.
+````
+
+Background and rules: `how-to/after-import-vfd/after-import-vfd.md`. Mention the new file in the report. Do not commit unless the user says so.
+
 ## Step 6 — Report to the user (short)
 
 - Brand / model / pages (latest-revision count, as on the Dashboard) / scanned or text PDF, and the new total pages of all manuals from the query above.
 - Counts: parameters (Important / Medium / Optional), Modbus registers, knowledge items per kind.
 - How many records are `Verified` vs `Requires Manual Verification` (and why, e.g. scanned pages or glyph-image codes).
 - Anything not extractable or uncertain, with page numbers.
+- The server command file created in `how-to/after-import-vfd/` (name).
 - Whether the "Imported?" column of the manual-links list changed (script output).
 - Where to look in the app: All Parameters (model tab + Importance filter), Register Explorer, the manual-topic menus (Faults, Alarms, Warnings, Troubleshooting, Wiring & Terminals, Installation, Safety, Specifications, Communication, Maintenance, Notes), Manuals (Library). Page images get the selectable text layer by themselves (no extra step). A new model is unlocked for free users unless the Super Admin locks it in Premium Settings.
 
