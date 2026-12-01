@@ -48,7 +48,8 @@ interface Check { ok: boolean; reasons: string[]; coverage: number }
 
 function check(entityType: 'parameter' | 'modbus_register', row: any, pageText: string, quote: string | null, adjacent: string[] = []): Check {
   const reasons: string[] = [];
-  const id = entityType === 'parameter' ? String(row.code) : String(row.original_address);
+  // "SM-I/O Plus x.01": Solutions Module tables print the code as "x.01" under a module heading; the module name in front only keeps the code unique
+  const id = entityType === 'parameter' ? String(row.code).replace(/^.+\s(?=x\.\d{2}$)/i, '') : String(row.original_address);
   let idOk = squash(pageText).includes(squash(id)) || (alnum(id).length >= 3 && alnum(pageText).includes(alnum(id)));
   if (!idOk && entityType === 'parameter') idOk = inCodeRange(pageText, id);
   if (!idOk && entityType === 'parameter') {
