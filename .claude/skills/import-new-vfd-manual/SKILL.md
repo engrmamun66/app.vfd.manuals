@@ -111,7 +111,7 @@ It reads the brands that have documents in `database/vfd-knowledge.db` and rewri
 
 ### Server deployment commands file (automatic)
 
-The production server must never get the local database (it would erase users, bookmarks, annotations). Instead the manual is imported again on the server. After the import succeeded, create `how-to/after-import-vfd/command__<brand>-<model>.md` (brand and model in the name, spaces replaced by `-`, e.g. `command__ABB-ACS355.md`, `command__Mitsubishi-Electric-FR-E800.md`). Do not overwrite an existing file of the same name without telling the user. Content (use the exact `--brand`, `--model`, `--revision`, `--title` of Step 2 and the PDF path with forward slashes, double-quoted):
+The production server must never get the local database (it would erase users, bookmarks, annotations). Instead the manual is imported again on the server. After the import succeeded, create `how-to/after-import-vfd/command__<brand>-<model>.md` (brand and model in the name, spaces replaced by `-`, e.g. `command__ABB-ACS355.md`, `command__Mitsubishi-Electric-FR-E800.md`). Do not overwrite an existing file of the same name without telling the user. Put all commands in ONE ```bash code block, one command per line, no serial numbers. Content (use the exact `--brand`, `--model`, `--revision`, `--title` of Step 2 and the PDF path with forward slashes, double-quoted):
 
 ````markdown
 # <Brand> <Model>: server commands
