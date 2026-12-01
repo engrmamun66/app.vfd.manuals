@@ -295,8 +295,8 @@ export function SettingsModal({ onClose: onClosed, initialTab }: { onClose: () =
   const onClose = () => { if (!closing) { setClosing(true); window.setTimeout(onClosed, window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 220); } };
   const { user } = useAuth();
   const isAdmin = user?.role === 'super_admin';
-  const tabs = [['models', 'Model aliases'], ['ui', 'UI settings'], ['categories', 'My categories'], ['profile', 'Profile & Preferences'], ...(isAdmin ? [] : [['payment', 'Submit Payment']]), ['security', 'Change password'], ['message', 'Send message'], ...(isAdmin ? [['app', 'Application & Backups']] : [])] as [string, string][];
-  const [tab, setTab] = useState(initialTab ?? 'models');
+  const tabs = [['ui', 'UI settings'], ['models', 'Model aliases'], ['categories', 'My categories'], ['profile', 'Profile & Preferences'], ...(isAdmin ? [] : [['payment', 'Submit Payment']]), ['security', 'Change password'], ['message', 'Send message'], ...(isAdmin ? [['app', 'Application & Backups']] : [])] as [string, string][];
+  const [tab, setTab] = useState(initialTab ?? 'ui');
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', esc);
@@ -316,7 +316,7 @@ export function SettingsModal({ onClose: onClosed, initialTab }: { onClose: () =
           {tab === 'categories' && <MyCategoriesManager />}
           {tab === 'ui' && <><ThemeSetting /><UiSettings /><PageTransition /><ResetUi /></>}
           {tab === 'security' && <ChangePassword embedded />}
-          {tab === 'message' && <FeedbackModal onClose={() => setTab('models')} />}
+          {tab === 'message' && <FeedbackModal onClose={() => setTab('ui')} />}
           {tab === 'payment' && !isAdmin && <SubmitPayment />}
           {tab === 'app' && isAdmin && <AdminSettings embedded />}
         </div>
