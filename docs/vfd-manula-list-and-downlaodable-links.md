@@ -33,10 +33,10 @@ Status: OK = HTTP 200 + application/pdf. OFFICIAL = manufacturer host. MIRROR = 
 | 23 | No | Yes | Bonfiglioli | Active Cube ACU401 | Quick Start Guide VEC515R6 (not full manual) | https://www.bonfiglioli.com/_default_upload_bucket/ACU401_QuickStartGuide_VEC515R6.pdf | OK, OFFICIAL |
 | 24 | No | Yes | Shihlin Electric | SL3 | SL3 User Manual V1.03-05 (2025-01-24) | https://global.seec.com.tw/Templates/att/Shihlin%20SL3%20User%20Manual%20V1.03-05_20250124.pdf?lng=en | OK, OFFICIAL |
 | 25 | No | Yes | Veichi | AC300 | AC300 Manual v1.3.1 | https://d.veichi.com/manual/ac300-manual-v1-3-1.pdf | OK, OFFICIAL |
-| 26 | No | Yes | Inovance | MD200 | User Guide EN C02 19012113 | https://inovance.eu/fileadmin/downloads/Manuals/EN/MD200/MD200_User_Guide_EN_C02_19012113.PDF | OK, OFFICIAL |
-| 26b | No | Yes | Inovance | MD520 | Function Guide EN A00 19011717 | https://inovance.eu/fileadmin/downloads/Manuals/EN/MD520/MD520_Function_Guide_EN_A00_19011717.pdf | OK, OFFICIAL |
-| 27 | No | Yes | Hyundai | N700E | N700E Instruction Manual | https://www.driveswarehouse.com/documentation/Hyundai/N700EM.pdf | OK, MIRROR (hyundai-elec.com unreachable) |
-| 27b | No | Yes | Hyundai | N700E | N700E Instruction Manual v07 | https://senergyelectric.com/wp-content/uploads/2022/02/3-n700e_v07_ang.pdf | OK, MIRROR |
+| 26 | Yes | Yes | Inovance | MD200 | User Guide EN C02 19012113 | https://inovance.eu/fileadmin/downloads/Manuals/EN/MD200/MD200_User_Guide_EN_C02_19012113.PDF | OK, OFFICIAL |
+| 26b | Yes | Yes | Inovance | MD520 | Function Guide EN A00 19011717 | https://inovance.eu/fileadmin/downloads/Manuals/EN/MD520/MD520_Function_Guide_EN_A00_19011717.pdf | OK, OFFICIAL |
+| 27 | Yes | Yes | Hyundai | N700E | N700E Instruction Manual | https://www.driveswarehouse.com/documentation/Hyundai/N700EM.pdf | OK, MIRROR (hyundai-elec.com unreachable) |
+| 27b | Yes | Yes | Hyundai | N700E | N700E Instruction Manual v07 | https://senergyelectric.com/wp-content/uploads/2022/02/3-n700e_v07_ang.pdf | OK, MIRROR |
 | 28 | No | Yes | L&T | SX2000 | LT-SX2000 Manual (title unconfirmed) | https://click2electro.com/wp-content/uploads/2025/05/LT-SX2000-Manual.pdf | OK, MIRROR, content unconfirmed |
 | 29 | No | Yes | Control Techniques (Nidec) | Unidrive M200/M201 | User Guide | https://www.vfds.com/manuals/emerson/m200-series-manual.pdf | OK, MIRROR |
 | 29b | No | Yes | Control Techniques (Nidec) | Unidrive M200/M201 | Control Quick Start Guide 0478-0282-04 | https://acim.nidec.com/drives/control-techniques/-/media/controltechniques/files/step-by-step-guides/unidrive-m200-m201-control-quick-start-guide.ashx | OK, OFFICIAL |
