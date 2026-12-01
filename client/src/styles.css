@@ -1074,3 +1074,5 @@ button.trash-btn:hover { background: transparent; color: #b71c1c; border-color: 
 /* Incoming tabs: faded text (full strength on hover or when opened) */
 .model-tabs button.incoming:not(.active) { color: var(--fg-faint); opacity: .6; }
 .model-tabs button.incoming:not(.active):hover, .model-tabs button.incoming:not(.active):focus-visible { opacity: 1; color: var(--fg-muted); }
+.tab-badge.soon { border-top: 0; top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+.tab-badge.soon { right: 1px; border-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }

@@ -74,6 +74,35 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
     ro.observe(bar);
     return () => ro.disconnect();
   }, [sticky]);
+  const incomingOpen = incomingSel ? incoming.find((i) => incomingKey(i) === incomingSel) : undefined;
+  const activeIdx = incomingOpen ? models.length + 1 + incoming.indexOf(incomingOpen) : selected === null ? 0 : models.findIndex((m) => m.id === selected) + 1;
+  let ordered = rows;
+  if (rows) { // the row with the selected tab goes last (touches the content), the others keep their order above it
+    const at = rows.findIndex((r) => r.includes(activeIdx));
+    ordered = at < 0 ? rows : [...rows.slice(0, at), ...rows.slice(at + 1), rows[at]];
+  }
+  // Animation: when another tab is chosen the rows swap places; every tab glides from its old spot to the new one, so it is clear what moved where.
+  const flip = useRef<{ rects: Map<number, { x: number; y: number }>; active: number; rowsMode: boolean }>({ rects: new Map(), active: -1, rowsMode: false });
+  useLayoutEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap || !ordered) { flip.current = { rects: new Map(), active: activeIdx, rowsMode: false }; return; }
+    const base = wrap.getBoundingClientRect();
+    const now = new Map<number, { x: number; y: number }>();
+    const kids = Array.from(wrap.querySelectorAll<HTMLElement>('[data-i]'));
+    for (const k of kids) { const r = k.getBoundingClientRect(); now.set(Number(k.dataset.i), { x: r.left - base.left, y: r.top - base.top }); }
+    const prev = flip.current;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prev.rowsMode && prev.active !== activeIdx && !reduce) {
+      for (const k of kids) {
+        const i = Number(k.dataset.i), a = prev.rects.get(i), b = now.get(i);
+        if (!a || !b) continue;
+        const dx = a.x - b.x, dy = a.y - b.y;
+        if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
+        k.animate([{ transform: `translate(${dx}px, ${dy}px)`, zIndex: 3 }, { transform: 'none', zIndex: 3 }], { duration: 380, easing: 'cubic-bezier(.22,.8,.3,1)' });
+      }
+    }
+    flip.current = { rects: now, active: activeIdx, rowsMode: true };
+  }, [ordered, activeIdx]);
   if (!models.length) return null;
   // standard tooltip: shown on hover AND keyboard focus, rendered in a portal so the scrolling tab bar cannot clip it
   const show = (e: React.SyntheticEvent<HTMLElement>, text: string) => {
@@ -100,13 +129,6 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
       </button>
     )),
   ];
-  const incomingOpen = incomingSel ? incoming.find((i) => incomingKey(i) === incomingSel) : undefined;
-  const activeIdx = incomingOpen ? models.length + 1 + incoming.indexOf(incomingOpen) : selected === null ? 0 : models.findIndex((m) => m.id === selected) + 1;
-  let ordered = rows;
-  if (rows) { // the row with the selected tab goes last (touches the content), the others keep their order above it
-    const at = rows.findIndex((r) => r.includes(activeIdx));
-    ordered = at < 0 ? rows : [...rows.slice(0, at), ...rows.slice(at + 1), rows[at]];
-  }
   return (
     <>
       <div className={`mt-wrap ${sticky ? 'mt-sticky' : ''} ${incomingOpen ? 'mt-incoming' : ''}`} style={sticky ? { top: stickyTop } : undefined}>
