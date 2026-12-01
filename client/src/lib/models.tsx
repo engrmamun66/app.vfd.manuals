@@ -22,6 +22,8 @@ interface Ctx {
   select(id: number | null): Promise<void>;
   /** Short tab label: the user's alias, else the model name. */
   label(m: ModelRow): string;
+  /** The user's icon shown before the tab name ('' = none). */
+  icon(m: ModelRow): string;
   /** Super Admin defaults (tab label, order); the user's own settings override them. */
   defaults: { aliases: Record<string, string>; order: number[] };
   reloadDefaults(): void;
@@ -32,7 +34,7 @@ interface Ctx {
   selectIncoming(key: string | null): void;
   reloadModels(): void;
 }
-const ModelsCtx = createContext<Ctx>({ models: [], allModels: [], isOn: () => true, selected: null, select: async () => {}, label: (m) => m.name, defaults: { aliases: {}, order: [] }, reloadDefaults: () => {}, incoming: [], incomingSel: null, selectIncoming: () => {}, reloadModels: () => {} });
+const ModelsCtx = createContext<Ctx>({ models: [], allModels: [], isOn: () => true, selected: null, select: async () => {}, label: (m) => m.name, icon: () => '', defaults: { aliases: {}, order: [] }, reloadDefaults: () => {}, incoming: [], incomingSel: null, selectIncoming: () => {}, reloadModels: () => {} });
 export const useModels = () => useContext(ModelsCtx);
 
 export function ModelsProvider({ children }: { children: ReactNode }) {
@@ -50,6 +52,7 @@ export function ModelsProvider({ children }: { children: ReactNode }) {
   const off = ((settings?.hidden_models ?? []) as number[]);
   const models = allModels.filter((m) => !off.includes(m.id));
   const aliases = (settings?.model_aliases ?? {}) as Record<string, string>;
+  const icons = (settings?.model_icons ?? {}) as Record<string, string>;
   const stored = (settings?.selected_model ?? null) as number | null;
   const value = useMemo<Ctx>(
     () => ({
@@ -64,11 +67,12 @@ export function ModelsProvider({ children }: { children: ReactNode }) {
       selectIncoming: setIncomingSel,
       reloadModels: () => { reloadModels(); reloadDefaults(); },
       label: (m) => aliases[String(m.id)] || defaults.aliases[String(m.id)] || shortName(m.name),
+      icon: (m) => icons[String(m.id)] || '',
       defaults,
       reloadDefaults,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data, defData, incomingSel, stored, settings?.model_aliases, settings?.hidden_models, settings?.model_order],
+    [data, defData, incomingSel, stored, settings?.model_aliases, settings?.model_icons, settings?.hidden_models, settings?.model_order],
   );
   // browser page title follows the selected model, same text as the tab tooltip: "Brand Model · VFD Knowledge Base"
   const selModel = value.selected !== null ? models.find((m) => m.id === value.selected) : undefined;

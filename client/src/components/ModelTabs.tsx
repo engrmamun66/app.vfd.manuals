@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { incomingKey, useModels } from '../lib/models';
 import { usePremium } from '../lib/premium';
+import { IconPopup, popPos, type PopPos } from './IconPicker';
 
 interface TipState { text: string; x: number; y: number; top: boolean }
 
@@ -23,7 +24,7 @@ export interface RecordTabs {
  * (same common function) when one is documented; tabs without an equivalent are dimmed and lead to the list for that model.
  */
 export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
-  const { models, selected, select, label, incoming, incomingSel, selectIncoming } = useModels();
+  const { models, selected, select, label, icon, incoming, incomingSel, selectIncoming } = useModels();
   const today = new Date().toISOString().slice(0, 10);
   const { modelLocked, openPlans } = usePremium();
   const nav = useNavigate();
@@ -36,7 +37,14 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
     nav(c ? `/${record.kind}/${c.id}${record.level && record.level !== 'overview' ? `?level=${record.level}` : ''}` : record.kind === 'parameter' ? '/parameters' : '/modbus/registers');
   };
   const [tip, setTip] = useState<TipState | null>(null);
-  const { settings } = useAuth();
+  const { settings, updateSettings } = useAuth();
+  // double-click on the selected tab: set or remove its icon
+  const [iconFor, setIconFor] = useState<{ id: number; pos: PopPos; anchor: HTMLElement } | null>(null);
+  const setIcon = (id: number, v: string) => {
+    const next = { ...((settings?.model_icons ?? {}) as Record<string, string>) };
+    if (v) next[String(id)] = v; else delete next[String(id)];
+    return updateSettings({ model_icons: next } as any).catch(() => {});
+  };
   const multi = settings?.ui_settings?.multi_tab_view !== false;
   const top = settings?.ui_settings?.tab_tooltip_pos !== 'bottom';
   const sticky = settings?.ui_settings?.sticky_model_tabs !== false;
@@ -46,7 +54,7 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const tipTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(tipTimer.current), []);
-  const sig = models.map((m) => label(m)).join('|') + '#' + incoming.map((i) => i.label).join('|') + (multi ? '+' : '-');
+  const sig = models.map((m) => icon(m) + label(m)).join('|') + '#' + incoming.map((i) => i.label).join('|') + (multi ? '+' : '-');
   useLayoutEffect(() => { setRows(null); }, [sig]); // layout changed: measure again
   useLayoutEffect(() => {
     if (!multi || rows) return;
@@ -121,8 +129,8 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
       const missing = !!record && !isCurrent && !counterpart(m.id);
       const tip = !record ? `${m.brand} ${m.name}` : isCurrent ? `${m.brand} ${m.name} (this record)` : missing ? `${m.brand} ${m.name} — no equivalent record documented, opens the list` : `${m.brand} ${m.name} — open the equivalent record`;
       return (
-        <button key={m.id} data-i={n + 1} role="tab" aria-selected={selected === m.id && !incomingSel} className={`${selected === m.id && !incomingSel ? 'active' : ''} ${isCurrent ? 'current' : ''} ${missing ? 'dim' : ''}`} onClick={() => (modelLocked(m.id) ? openPlans(`${m.brand} ${m.name} is a Pro model.`) : choose(m.id))} {...props(modelLocked(m.id) ? `${tip} — Pro` : tip)}>
-          {label(m)}{modelLocked(m.id) && <span className="tab-lock" aria-hidden="true"> 🔒</span>}{m.new_until && m.new_until >= today && <span className="tab-badge new">New</span>}
+        <button key={m.id} data-i={n + 1} role="tab" aria-selected={selected === m.id && !incomingSel} className={`${selected === m.id && !incomingSel ? 'active' : ''} ${isCurrent ? 'current' : ''} ${missing ? 'dim' : ''}`} onClick={() => (modelLocked(m.id) ? openPlans(`${m.brand} ${m.name} is a Pro model.`) : choose(m.id))} onDoubleClick={(e) => { if (selected === m.id && !modelLocked(m.id)) { hide(); setIconFor({ id: m.id, pos: popPos(e.currentTarget), anchor: e.currentTarget }); } }} {...props(modelLocked(m.id) ? `${tip} — Pro` : tip)}>
+          {icon(m) && <span className="tab-icon" aria-hidden="true">{icon(m)} </span>}{label(m)}{modelLocked(m.id) && <span className="tab-lock" aria-hidden="true"> 🔒</span>}{m.new_until && m.new_until >= today && <span className="tab-badge new">New</span>}
         </button>
       );
     }),
@@ -153,6 +161,7 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
           <button type="button" onClick={() => selectIncoming(null)}>Back to the models</button>
         </div>
       )}
+      {iconFor && <IconPopup pos={iconFor.pos} anchor={iconFor.anchor} value={(settings?.model_icons ?? {})[String(iconFor.id)] ?? ''} onPick={(v) => setIcon(iconFor.id, v)} onClose={() => setIconFor(null)} />}
       {tip && createPortal(<div className={`tooltip ${tip.top ? 'tip-top' : ''}`} role="tooltip" style={{ left: tip.x, top: tip.y }}>{tip.text}</div>, document.body)}
     </>
   );

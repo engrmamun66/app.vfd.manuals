@@ -8,6 +8,7 @@ import { AdminSettings, MySettings } from '../pages/Admin';
 import { MyCategoriesManager } from './MyCategories';
 import { ChangePassword } from '../pages/AuthPages';
 import { SubmitPayment } from './SubmitPayment';
+import { IconPicker } from './IconPicker';
 
 /** Model tab list editor. `defaultMode` (Super Admin page): edits the default alias/order for all users instead of the user's own. */
 export function ModelAliases({ defaultMode = false }: { defaultMode?: boolean } = {}) {
@@ -38,6 +39,15 @@ export function ModelAliases({ defaultMode = false }: { defaultMode?: boolean } 
     const next = { ...aliases };
     if (v) next[String(id)] = v; else delete next[String(id)];
     return run({ model_aliases: next });
+  };
+  const icons = (settings?.model_icons ?? {}) as Record<string, string>;
+  const saveIcon = (id: number, value: string) => {
+    const seg = [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(value.trim())].map((s) => s.segment);
+    const v = seg[0] ?? ''; // keep only the first character / emoji
+    if (v === (icons[String(id)] ?? '')) return;
+    const next = { ...icons };
+    if (v) next[String(id)] = v; else delete next[String(id)];
+    return run({ model_icons: next });
   };
   const toggle = (id: number, on: boolean) => run({ hidden_models: on ? off.filter((x) => x !== id) : [...off, id] });
   const allOn = models.length > 0 && models.every((m) => isOn(m.id));
@@ -83,14 +93,14 @@ export function ModelAliases({ defaultMode = false }: { defaultMode?: boolean } 
         <p className="muted small-text">Default tab names and order for <b>every user</b>. Users can still set their own alias and order in Settings → Model aliases; theirs win.</p>
       ) : (
       <p className="muted small-text">
-        Your personal model list: <b>drag a row</b> (or use ▲ ▼) to choose which model comes first — the tabs follow this order. Alias: a short name (1–16 characters); empty shows the short model name.
+        Your personal model list: <b>drag a row</b> (or use ▲ ▼) to choose which model comes first — the tabs follow this order. Alias: a short name (1–16 characters); empty shows the short model name. Icon: pick one of 20 icons shown before the tab name; ✕ removes it.
         Switch a model Off to hide its tab. Everything here is personal and only affects your view. Empty alias / order not set: the Super Admin default is used.
         {(settings?.model_order ?? []).length > 0 && <> <button className="small" onClick={() => run({ model_order: [] })}>Use default order</button></>}
       </p>
       )}
       {err && <div className="err" role="alert">{err}</div>}
       <div className="table-wrap"><table>
-        <thead><tr><th style={{ width: 90 }}>Order</th><th>Brand</th><th>Model</th><th>Alias</th>{!dflt && <><th>Status</th><th>
+        <thead><tr><th style={{ width: 90 }}>Order</th><th>Brand</th><th>Model</th><th>Alias</th>{!dflt && <th>Icon</th>}{!dflt && <><th>Status</th><th>
           <div className="row" style={{ flexWrap: 'nowrap', gap: 8 }}>
             <button role="switch" aria-checked={allOn} aria-label="Show all model tabs" title={allOn ? 'All models On — click to switch every tab Off' : noneOn ? 'All models Off — click to switch every tab On' : 'Some models Off — click to switch every tab On'} className={`switch ${allOn ? 'on' : ''}`} onClick={toggleAll} disabled={!models.length}><span /></button>
           </div></th></>}</tr></thead>
@@ -109,10 +119,13 @@ export function ModelAliases({ defaultMode = false }: { defaultMode?: boolean } 
               </td>
               <td>{m.brand}</td><td>{m.name}</td>
               <td><input aria-label={`Alias for ${m.brand} ${m.name}`} maxLength={16} placeholder={(dflt ? '' : defaults.aliases[String(m.id)]) || shortName(m.name)} key={`${dflt}-${aliases[String(m.id)] ?? ''}`} defaultValue={aliases[String(m.id)] ?? ''} onBlur={(e) => save(m.id, e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} onDragStart={(e) => e.stopPropagation()} style={{ width: 160 }} /></td>
+              {!dflt && <td style={{ whiteSpace: 'nowrap' }}>
+                <IconPicker value={icons[String(m.id)] ?? ''} label={`${m.brand} ${m.name}`} onPick={(v) => saveIcon(m.id, v)} />
+              </td>}
               {!dflt && <><td><span className={`badge ${isOn(m.id) ? 'strong' : 'dashed'}`}>{isOn(m.id) ? 'On' : 'Off'}</span></td>
               <td><button role="switch" aria-checked={isOn(m.id)} aria-label={`Show ${m.brand} ${m.name} tab`} className={`switch ${isOn(m.id) ? 'on' : ''}`} onClick={() => toggle(m.id, !isOn(m.id))}><span /></button></td></>}
             </tr>))}
-          {!models.length && <tr><td colSpan={6} className="empty">No models yet.</td></tr>}
+          {!models.length && <tr><td colSpan={7} className="empty">No models yet.</td></tr>}
         </tbody>
       </table></div>
     </div>

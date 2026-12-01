@@ -76,6 +76,19 @@ function validate(key: string, v: any) {
       }
       return out;
     }
+    case 'model_icons': {
+      if (typeof v !== 'object' || v === null || Array.isArray(v)) throw badRequest('model_icons must be an object');
+      const out: Record<string, string> = {};
+      for (const [k, a] of Object.entries(v)) {
+        if (!/^\d+$/.test(k)) throw badRequest('invalid model id');
+        const icon = String(a ?? '').trim();
+        if (!icon) continue; // empty = no icon
+        const parts = [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(icon)];
+        if (parts.length !== 1 || icon.length > 16) throw badRequest('icon must be a single character or emoji');
+        out[k] = icon;
+      }
+      return out;
+    }
     default:
       throw badRequest(`Unknown setting: ${key}`);
   }
