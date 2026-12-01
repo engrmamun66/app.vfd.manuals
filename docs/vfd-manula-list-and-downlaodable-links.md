@@ -28,7 +28,7 @@ Status: OK = HTTP 200 + application/pdf. OFFICIAL = manufacturer host. MIRROR = 
 | 18 | No | Yes | Rockwell Automation | PowerFlex 520-series | User Manual 520-UM001 | https://www.skillscompetencescanada.com/wp-content/uploads/2021/08/SCNC22_19PS_520-um001_EN.pdf | OK, MIRROR |
 | 19 | No | Yes | Allen-Bradley | PowerFlex 70 | User Manual 20A-UM001P-EN-P | https://my.goagilix.com/assets/b0/de/b0ded8cb-71a2-46f1-b044-bdc104f48786/20a-um001_-en-p.pdf | OK, MIRROR |
 | 20 | No | Yes | Emerson (Control Techniques) | Unidrive SPM | User Guide | https://www.apator.com/sites/default/files/2025-12/unidrive-spm-user-guide.pdf | OK, MIRROR |
-| 21 | No | Yes | Vacon (Danfoss) | Vacon 100 INDUSTRIAL | Application Guide AB275637269262en-000801 | https://assets.danfoss.com/documents/274569/AB275637269262en-000801.pdf | OK, OFFICIAL |
+| 21 | Yes | Yes | Vacon (Danfoss) | Vacon 100 INDUSTRIAL | Application Guide AB275637269262en-000801 | https://assets.danfoss.com/documents/274569/AB275637269262en-000801.pdf | OK, OFFICIAL |
 | 22 | No | Yes | Eaton | document MN040059 (DG1 not confirmed) | MN040059_EN | https://es-assets.eaton.com/DOCUMENTATION/AWB_MANUALS/MN040059_EN.pdf | OK, OFFICIAL, model unconfirmed |
 | 23 | No | Yes | Bonfiglioli | Active Cube ACU401 | Quick Start Guide VEC515R6 (not full manual) | https://www.bonfiglioli.com/_default_upload_bucket/ACU401_QuickStartGuide_VEC515R6.pdf | OK, OFFICIAL |
 | 24 | No | Yes | Shihlin Electric | SL3 | SL3 User Manual V1.03-05 (2025-01-24) | https://global.seec.com.tw/Templates/att/Shihlin%20SL3%20User%20Manual%20V1.03-05_20250124.pdf?lng=en | OK, OFFICIAL |
