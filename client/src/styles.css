@@ -1112,3 +1112,24 @@ body:has(.impersonation-bar) .pv-full .page-img-wrap { max-height: calc(100vh - 
 .pb-text { display: flex; flex-direction: column; line-height: 1.2; }
 .pb-text b { font-size: 1.15rem; letter-spacing: .14em; color: var(--fg); }
 .pb-text span { font-size: .74rem; color: var(--fg-muted); margin-top: 3px; }
+
+/* Brand: "Powered by NETA" wave + flanking lines */
+.brand-txt { flex: 1; min-width: 0; }
+.brand .brand-powered { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.bp-lines { flex: 1; min-width: 8px; display: flex; flex-direction: column; gap: 5px; }
+.bp-line { display: block; height: 1px; background: linear-gradient(90deg, var(--fg-muted), transparent); opacity: .6; }
+.bp-text { display: inline-flex; font-size: .68rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-muted); white-space: nowrap; }
+.bp-text em { font-style: normal; display: inline-block; animation: bp-wave 7.3s ease-in-out infinite; }
+@keyframes bp-wave { 0%, 8%, 100% { transform: translateY(0); color: var(--fg-muted); } 4% { transform: translateY(-3px); color: var(--fg); } }
+@media (prefers-reduced-motion: reduce) { .bp-text em { animation: none; } }
+
+/* Brand logo: 3D box that flips to the NETA logo while the text waves (7.3s cycle = 2.3s motion + 5s pause) */
+.brand-flip { position: relative; flex: none; width: 34px; height: 34px; transform-style: preserve-3d; animation: bf-flip 7.3s ease-in-out infinite; }
+.brand-flip .brand-logo { position: absolute; inset: 0; width: 34px; height: 34px; object-fit: cover; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.brand-flip .bf-front { transform: translateZ(17px); }
+.brand-flip .bf-back { transform: rotateY(180deg) translateZ(17px); background: #fff; }
+.bf-side { position: absolute; inset: 0; background: #444; backface-visibility: hidden; border-radius: 4px; }
+.bf-right { transform: rotateY(90deg) translateZ(17px); }
+.bf-left { transform: rotateY(-90deg) translateZ(17px); }
+@keyframes bf-flip { 0% { transform: perspective(160px) rotateY(0); } 6.7%, 24% { transform: perspective(160px) rotateY(180deg); } 31%, 100% { transform: perspective(160px) rotateY(360deg); } }
+@media (prefers-reduced-motion: reduce) { .brand-flip { animation: none; } }

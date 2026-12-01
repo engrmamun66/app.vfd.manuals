@@ -1,18 +1,12 @@
-import { Fragment, createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, Suspense, createContext, lazy, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BrowserRouter, Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { get } from './lib/api';
 import { AuthProvider, useAuth } from './lib/auth';
-import { ModelTabsAdmin } from './pages/ModelTabsAdmin';
 import { escSnippet, AddressConverter, CommSettings } from './pages/ModbusTools';
 import { ChangePassword, Login, Register } from './pages/AuthPages';
 import { Compare, Dashboard, FunctionPage, ModelPage, ParameterResearch, Parameters, RegisterResearch, Registers, ResolveEntity } from './pages/KB';
 import { KnowledgePage } from './pages/Knowledge';
 import { BookmarksPage } from './pages/Bookmarks';
-import { AnnotationsPage } from './pages/AnnotationsPage';
-import { DocumentPage, Library, RevisionViewer } from './pages/Library';
-import { VerificationCenter } from './pages/Verification';
-import { FeedbackAdmin } from './pages/Feedback';
-import { PaymentsAdmin, PremiumSettings, PricingAdmin, SubscriptionsAdmin } from './pages/PremiumAdmin';
 import { PremiumProvider, usePremium } from './lib/premium';
 import { ADMIN_HOME, adminSections, isAdminPath, mainSections } from './lib/nav';
 import { MyCategoriesProvider, useMyCategories } from './lib/myCategories';
@@ -27,8 +21,22 @@ import { NavIcon } from './components/icons';
 import { PageToolbar, PageToolsProvider, TitleLinePdf } from './components/PageTools';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { SettingsModal } from './components/SettingsModal';
-import { PrivacyPolicy } from './pages/PrivacyPolicy';
 import { DialogProvider } from './components/dialogs';
+
+// rarely used pages are loaded on demand so the first page load stays small
+const lazyPage = <T extends Record<string, any>>(load: () => Promise<T>, name: keyof T & string) => lazy(() => load().then((m) => ({ default: m[name] })));
+const ModelTabsAdmin = lazyPage(() => import('./pages/ModelTabsAdmin'), 'ModelTabsAdmin');
+const AnnotationsPage = lazyPage(() => import('./pages/AnnotationsPage'), 'AnnotationsPage');
+const DocumentPage = lazyPage(() => import('./pages/Library'), 'DocumentPage');
+const Library = lazyPage(() => import('./pages/Library'), 'Library');
+const RevisionViewer = lazyPage(() => import('./pages/Library'), 'RevisionViewer');
+const VerificationCenter = lazyPage(() => import('./pages/Verification'), 'VerificationCenter');
+const FeedbackAdmin = lazyPage(() => import('./pages/Feedback'), 'FeedbackAdmin');
+const PaymentsAdmin = lazyPage(() => import('./pages/PremiumAdmin'), 'PaymentsAdmin');
+const PremiumSettings = lazyPage(() => import('./pages/PremiumAdmin'), 'PremiumSettings');
+const PricingAdmin = lazyPage(() => import('./pages/PremiumAdmin'), 'PricingAdmin');
+const SubscriptionsAdmin = lazyPage(() => import('./pages/PremiumAdmin'), 'SubscriptionsAdmin');
+const PrivacyPolicy = lazyPage(() => import('./pages/PrivacyPolicy'), 'PrivacyPolicy');
 
 const HotkeyCtx = createContext<{ keys: Map<string, string>; show: boolean }>({ keys: new Map(), show: false });
 
@@ -336,7 +344,7 @@ function ShellInner() {
       {isMobile && navOpen && <div className="nav-backdrop" onClick={() => setNavOpen(false)} aria-hidden="true" />}
       <aside className="sidebar" aria-label="Main navigation" aria-hidden={isMobile ? !navOpen : collapsed}>
         <div className="nav-sticky">
-        <Link to="/" className="brand" title="Go to Dashboard" aria-label="VFD Knowledge Base — go to Dashboard"><img src="/favicon.svg" alt="" width="34" height="34" className="brand-logo" /><div><b>VFD Knowledge Base</b><span>Powered by NETA</span></div></Link>
+        <Link to="/" className="brand" title="Go to Dashboard" aria-label="VFD Knowledge Base — go to Dashboard"><span className="brand-flip" aria-hidden="true"><img src="/favicon.svg" alt="" width="34" height="34" className="brand-logo bf-front" /><img src="/neta-logo.jpg" alt="" width="34" height="34" className="brand-logo bf-back" /><i className="bf-side bf-right" /><i className="bf-side bf-left" /></span><div className="brand-txt"><b>VFD Knowledge Base</b><span className="brand-powered" aria-label="Powered by NETA"><span className="bp-text" aria-hidden="true">{Array.from('Powered by NETA').map((c, k) => <em key={k} style={{ animationDelay: `${k * 0.09}s` }}>{c === ' ' ? ' ' : c}</em>)}</span><span className="bp-lines" aria-hidden="true"><i className="bp-line" /><i className="bp-line" /><i className="bp-line" /></span></span></div></Link>
         <div className="nav-filter"><SearchBox icon="filter" placeholder="Filter menu…" value={navQ} onChange={setNavQ} aria-label="Filter menu" onKeyDown={(e) => { if (e.key === 'Escape') setNavQ(''); if (e.key === 'Enter' && firstMatch) { nav(firstMatch); setNavQ(''); } }} />
           <button type="button" className="nav-all ghost" onClick={toggleAll} aria-label={allOpen ? 'Collapse all groups' : 'Expand all groups'} title={`${allOpen ? 'Collapse all groups' : 'Expand all groups'} (${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} + ;)`}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{allOpen ? <path d="M7 20l5-5 5 5M7 4l5 5 5-5" /> : <path d="M7 15l5 5 5-5M7 9l5-5 5 5" />}</svg>
@@ -442,6 +450,7 @@ export default function App() {
   const { loading } = useAuth();
   if (loading) return <div className="page"><Loading /></div>;
   return (
+    <Suspense fallback={<div className="page"><Loading /></div>}>
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
@@ -492,6 +501,7 @@ export default function App() {
         <Route path="*" element={<div className="page"><h1>Not found</h1><Link to="/">Home</Link></div>} />
       </Route>
     </Routes>
+    </Suspense>
   );
 }
 
