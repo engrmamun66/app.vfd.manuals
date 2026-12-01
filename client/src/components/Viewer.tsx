@@ -140,7 +140,7 @@ function TextOverlay({ revisionId, page, quote }: { revisionId: number; page: nu
 }
 
 /** Original manufacturer page: image (zoom/pan) and extracted text (annotatable). Never replaces the image with OCR. */
-export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuote, compact, overlay, inModal }: { revisionId: number; page: number; onPage?: (p: number) => void; quoteMatch?: string | null; highlightQuote?: string | null; compact?: boolean; overlay?: boolean; inModal?: boolean }) {
+export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuote, compact, overlay, inModal, headSlot }: { revisionId: number; page: number; onPage?: (p: number) => void; quoteMatch?: string | null; highlightQuote?: string | null; compact?: boolean; overlay?: boolean; inModal?: boolean; headSlot?: HTMLElement | null }) {
   const [full, setFull] = useState(false);
   const { textMappingLocked, highlightLocked } = usePremium(); // Super Admin sets these in Premium Settings
   const mapOn = !textMappingLocked;
@@ -188,44 +188,52 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   const scale = zoom <= 1 ? 1.5 : zoom <= 2 ? 2.5 : 3;
   const imgSrc = `/api/revisions/${revisionId}/pages/${page}/image?scale=${scale}`;
   const imgLoaded = loadedSrc === imgSrc;
+  const headerEl = (<>
+  {!compact && <div className="row between" style={{ marginBottom: 8 }}>
+    <div>
+      <b>{rev.title}</b>
+      <div className="small-text muted">
+        {rev.revision_label ? `Rev ${rev.revision_label} · ` : ''}PDF page {page}/{rev.page_count}
+        {p.printed_page ? ` · printed page ${p.printed_page}` : ' · printed page not verified'}
+        {' · '}text: {p.text_source === 'pdf-text' ? 'PDF text layer' : p.text_source === 'ocr' ? `OCR (${p.ocr_confidence ? Math.round(p.ocr_confidence) + '% conf.' : 'unverified'})` : 'none'}
+      </div>
+    </div>
+  </div>}
+  </>);
+  const quoteEl = (<>
+  {highlightQuote && !compact && (
+    <details className="evidence-quote" title="Text recorded as evidence for this value"><summary className="faint" style={{ cursor: 'pointer' }}>Evidence quote</summary><div className="pv-quote-pop">{highlightQuote}</div></details>
+  )}
+  </>);
+  const controlsEl = (
+  <div className="row" style={{ marginBottom: 8 }}>
+    <button className="small" disabled={page <= 1} title="Previous page (←)" onClick={() => onPage?.(page - 1)}>← Prev page</button>
+    <button className="small" disabled={page >= rev.page_count} title="Next page (→)" onClick={() => onPage?.(page + 1)}>Next page →</button>
+    {canText && (
+      <span className="tabs" style={{ margin: 0, border: 0 }}>
+        <button className={`tab ${tab === 'image' ? 'active' : ''}`} onClick={() => setTab('image')}>Page image</button>
+        <button className={`tab ${tab === 'text' ? 'active' : ''}`} onClick={() => setTab('text')} title="Working view for the Super Admin (functional analysis). Normal users do not see this tab.">Searchable text<span className="tab-admin">Superadmin only</span></button>
+      </span>
+    )}
+    {tab === 'image' && (
+      <>
+        <button className="small" onClick={() => setZoom(Math.max(0.5, zoom - 0.25))} aria-label="Zoom out">−</button>
+        <span className="small-text">{Math.round(zoom * 100)}%</span>
+        <button className="small" onClick={() => setZoom(Math.min(3, zoom + 0.25))} aria-label="Zoom in">+</button>
+        <button className="small btn-grey" onClick={() => setZoom(1)}>Reset</button>
+      </>
+    )}
+    <span className="viewer-actions">
+      {!inModal && quoteMatch !== undefined && quoteMatch !== 'normalized' && <QuoteBadge s={quoteMatch} />}
+      <PdfSplitButton revisionId={revisionId} label={rev.title ?? 'manual'} page={page} />
+      {!inModal && !loc.pathname.startsWith('/library/revision/') && <button type="button" className="small" onClick={() => setFull(true)} aria-label="Full screen" title="Show this manual page in full screen"><FullscreenIcon /></button>}
+    </span>
+  </div>
+  );
+  const inHead = !!(inModal && headSlot);
   return (
     <div>
-      {!compact && <div className="row between" style={{ marginBottom: 8 }}>
-        <div>
-          <b>{rev.title}</b>
-          <div className="small-text muted">
-            {rev.revision_label ? `Rev ${rev.revision_label} · ` : ''}PDF page {page}/{rev.page_count}
-            {p.printed_page ? ` · printed page ${p.printed_page}` : ' · printed page not verified'}
-            {' · '}text: {p.text_source === 'pdf-text' ? 'PDF text layer' : p.text_source === 'ocr' ? `OCR (${p.ocr_confidence ? Math.round(p.ocr_confidence) + '% conf.' : 'unverified'})` : 'none'}
-          </div>
-        </div>
-      </div>}
-      {highlightQuote && !compact && (
-        <details className="evidence-quote" title="Text recorded as evidence for this value"><summary className="faint" style={{ cursor: 'pointer' }}>Evidence quote</summary>{highlightQuote}</details>
-      )}
-      <div className="row" style={{ marginBottom: 8 }}>
-        <button className="small" disabled={page <= 1} title="Previous page (←)" onClick={() => onPage?.(page - 1)}>← Prev page</button>
-        <button className="small" disabled={page >= rev.page_count} title="Next page (→)" onClick={() => onPage?.(page + 1)}>Next page →</button>
-        {canText && (
-          <span className="tabs" style={{ margin: 0, border: 0 }}>
-            <button className={`tab ${tab === 'image' ? 'active' : ''}`} onClick={() => setTab('image')}>Page image</button>
-            <button className={`tab ${tab === 'text' ? 'active' : ''}`} onClick={() => setTab('text')} title="Working view for the Super Admin (functional analysis). Normal users do not see this tab.">Searchable text<span className="tab-admin">Superadmin only</span></button>
-          </span>
-        )}
-        {tab === 'image' && (
-          <>
-            <button className="small" onClick={() => setZoom(Math.max(0.5, zoom - 0.25))} aria-label="Zoom out">−</button>
-            <span className="small-text">{Math.round(zoom * 100)}%</span>
-            <button className="small" onClick={() => setZoom(Math.min(3, zoom + 0.25))} aria-label="Zoom in">+</button>
-            <button className="small btn-grey" onClick={() => setZoom(1)}>Reset</button>
-          </>
-        )}
-        <span className="viewer-actions">
-          {quoteMatch !== undefined && quoteMatch !== 'normalized' && <QuoteBadge s={quoteMatch} />}
-          <PdfSplitButton revisionId={revisionId} label={rev.title ?? 'manual'} page={page} />
-          {!inModal && !loc.pathname.startsWith('/library/revision/') && <button type="button" className="small" onClick={() => setFull(true)} aria-label="Full screen" title="Show this manual page in full screen"><FullscreenIcon /></button>}
-        </span>
-      </div>
+      {inHead ? createPortal(<div className="pv-head-bar">{headerEl}{controlsEl}</div>, headSlot!) : <>{headerEl}{quoteEl}{controlsEl}</>}
       {tab === 'image' ? (
         imgErr ? (
           <div className="err">The page image could not be rendered. The original file may be missing — check the Documentation Library.</div>
@@ -266,6 +274,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
 export function FullPage({ revisionId, page, quoteMatch, highlightQuote, overlay, onClose: onClosed, onPageChange }: { revisionId: number; page: number; quoteMatch?: string | null; highlightQuote?: string | null; overlay?: boolean; onClose: () => void; onPageChange?: (p: number) => void }) {
   const [p, setP] = useState(page);
   const [closing, onClose] = useAnimatedClose(onClosed);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   const first = useRef(page);
   useEffect(() => { onPageChange?.(p); }, [p]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -275,9 +284,9 @@ export function FullPage({ revisionId, page, quoteMatch, highlightQuote, overlay
   }, [onClose]);
   return createPortal(
     <div className={`fs-modal pv-full ${closing ? 'closing' : ''}`} role="dialog" aria-modal="true" aria-label="Manual page">
-      <div className="fs-head"><h2 style={{ fontSize: '1.05rem' }}>Manual page</h2><button onClick={onClose} aria-label="Close full screen" autoFocus>✕ Close</button></div>
-      <div style={{ flex: 1, overflow: 'auto', padding: '12px 24px' }}>
-        <PageViewer revisionId={revisionId} page={p} onPage={setP} quoteMatch={p === first.current ? quoteMatch : undefined} highlightQuote={p === first.current ? highlightQuote : undefined} overlay={overlay} inModal />
+      <div className="fs-head pv-fs-head"><div className="pv-head-slot" ref={setSlot} /><button onClick={onClose} aria-label="Close full screen" autoFocus>✕ Close</button></div>
+      <div style={{ flex: 1, overflow: 'auto', padding: '8px 16px' }}>
+        <PageViewer revisionId={revisionId} page={p} onPage={setP} quoteMatch={p === first.current ? quoteMatch : undefined} highlightQuote={p === first.current ? highlightQuote : undefined} overlay={overlay} inModal headSlot={slot} />
       </div>
     </div>,
     document.body,

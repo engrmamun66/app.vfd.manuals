@@ -1080,3 +1080,22 @@ button.trash-btn:hover { background: transparent; color: #b71c1c; border-color: 
 /* Support ("Login as") mode: full-screen dialogs start below the 36px banner instead of under it */
 body:has(.impersonation-bar) .fs-modal { top: 36px; }
 body:has(.impersonation-bar) .modal-bg { top: 36px; }
+
+/* Full-screen manual page: title + controls live in the top bar so the page image gets the whole area */
+.pv-fs-head { align-items: flex-start; gap: 12px; padding: 8px 16px; }
+.pv-head-slot { flex: 1; min-width: 0; }
+.pv-head-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.pv-head-bar > .row { margin: 0 !important; flex: 1 1 auto; }
+.pv-head-bar > .row.between { flex: 0 1 auto; margin: 0 !important; }
+.pv-head-bar b { font-size: .95rem; }
+.pv-head-bar .small-text { line-height: 1.3; }
+.pv-head-bar details.evidence-quote { position: relative; margin: 0; padding: 0; border: 0; background: none; flex: 0 0 auto; }
+.pv-head-bar details.evidence-quote > summary { border: 1px solid var(--line-strong); border-radius: 2px; padding: 2px 8px; font-size: .82rem; cursor: pointer; list-style: none; }
+.pv-head-bar details.evidence-quote[open] { z-index: 5; }
+.pv-head-bar .pv-quote-pop { position: absolute; top: calc(100% + 4px); left: 0; width: min(640px, 80vw); max-height: 40vh; overflow: auto; background: var(--bg); border: 1px solid var(--line-strong); border-radius: 6px; padding: 10px 12px; box-shadow: 0 6px 20px rgba(0,0,0,.3); font-size: .85rem; white-space: pre-wrap; }
+
+/* Full-screen manual page: the image takes all the height left under the top bar */
+.pv-full .page-img-wrap { max-height: calc(100vh - 150px); }
+.pv-full .page-img-wrap[aria-busy="true"] { min-height: calc(100vh - 150px) !important; }
+body:has(.impersonation-bar) .pv-full .page-img-wrap { max-height: calc(100vh - 186px); }
+.pv-full details { margin-top: 6px; }
