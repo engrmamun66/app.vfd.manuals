@@ -29,6 +29,13 @@ function Wrap({ title, children, top, sub, footer }: { title: string; children: 
             <div className="auth-legal">By continuing you accept our <Link to="/privacy">Privacy Policy &amp; Service Terms</Link></div>
           </footer>
         </div>
+        <div className="powered-by">
+          <div className="pb-label"><span>Powered by</span></div>
+          <div className="pb-row">
+            <img src="/neta-logo.jpg" alt="NETA logo" width="64" height="64" />
+            <div className="pb-text"><b>NETA</b><span>Nur Engineering Technology &amp; Automation</span></div>
+          </div>
+        </div>
       </main>
     </div>
   );

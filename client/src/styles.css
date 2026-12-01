@@ -1099,3 +1099,16 @@ body:has(.impersonation-bar) .modal-bg { top: 36px; }
 .pv-full .page-img-wrap[aria-busy="true"] { min-height: calc(100vh - 150px) !important; }
 body:has(.impersonation-bar) .pv-full .page-img-wrap { max-height: calc(100vh - 186px); }
 .pv-full details { margin-top: 6px; }
+
+/* "Powered by NETA" under the sign-in / register card */
+.auth-pane { flex-direction: column; }
+
+/* "Powered by NETA" under the sign-in / register card */
+.powered-by { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 26px; width: 100%; max-width: 420px; }
+.pb-label { display: flex; align-items: center; gap: 12px; width: 100%; font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: var(--fg-faint); }
+.pb-label::before, .pb-label::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.pb-row { display: flex; align-items: center; gap: 14px; }
+.pb-row img { width: 64px; height: 64px; object-fit: contain; border-radius: 12px; background: #fff; border: 1px solid var(--line); padding: 3px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.pb-text { display: flex; flex-direction: column; line-height: 1.2; }
+.pb-text b { font-size: 1.15rem; letter-spacing: .14em; color: var(--fg); }
+.pb-text span { font-size: .74rem; color: var(--fg-muted); margin-top: 3px; }

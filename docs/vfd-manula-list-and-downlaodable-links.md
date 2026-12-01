@@ -12,7 +12,7 @@ Status: OK = HTTP 200 + application/pdf. OFFICIAL = manufacturer host. MIRROR = 
 | 3 | Yes | Yes | ABB | ACS355 | User's Manual 3AUA0000066143 Rev E | https://library.e.abb.com/public/805f31a82d524d8aa8a750011e2cd001/EN_ACS355_UM_E_A5.pdf | OK, OFFICIAL |
 | 4 | Yes | Yes | Mitsubishi Electric | FR-E800 | Instruction Manual (Connection) IB(NA)-0600865ENG-C (no full parameter list) | https://eu-assets.contentstack.com/v3/assets/blt5412ff9af9aef77f/blt45e2f3922a086c8e/6172b59eb04cff6af9e6a2aa/6442e518-18ed-11eb-901c-b8ca3a62a094_ib0600865engc.pdf | OK, OFFICIAL |
 | 5 | Yes | Yes | Schneider Electric | ATV320 | Programming Manual NVE41295 v06 | https://download.schneider-electric.com/doc/NVE41295/ATV320_Programming_Manual_EN_NVE41295_06.pdf | OK, OFFICIAL (v06, 07/2025; v04 link is now 404) |
-| 6 | No | Yes | Danfoss | VLT Micro Drive FC 51 | Programming Guide | https://assets.danfoss.com/documents/273489/AU361182403098en-000901.pdf | OK, OFFICIAL |
+| 6 | Yes | Yes | Danfoss | VLT Micro Drive FC 51 | Programming Guide | https://assets.danfoss.com/documents/273489/AU361182403098en-000901.pdf | OK, OFFICIAL |
 | 7 | No | Yes | INVT | Goodrive20 GD20 | GD20 VFD Manual V2.1 | https://www.invt.com/uploads/file1/20250902/GD20%20VFD%20Manual_V2.1.pdf | OK, OFFICIAL |
 | 8 | Yes | Yes | Yaskawa | GA500 | Technical Manual SIEPC71061753B | https://eltron.pl/_upload/file/2FF/C24/BOM/2FFC24BOM.pdf | OK, MIRROR (yaskawa.com blocks curl) |
 | 9 | Yes | Yes | Fuji Electric | FRENIC-Ace | User's Manual E3 24A7-E-0174a | https://www.fujielectric.fr/wp-content/uploads/2025/04/instruction-manual-product-motion-drives-user-manual-FRENIC-ACE-E3-24A7-E-0174a-en.pdf | OK, OFFICIAL |
