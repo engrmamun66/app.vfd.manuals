@@ -49,7 +49,12 @@ kbRouter.get(
            ORDER BY b.name, d.title`,
         )
         .all(),
-      recentImports: db.prepare('SELECT id, file_path, status, dry_run, started_at, finished_at FROM document_import_jobs ORDER BY id DESC LIMIT 8').all(),
+      // chart data for the dashboard
+      analytics: {
+        importance: db.prepare("SELECT COALESCE(importance,'Unrated') label, COUNT(*) n FROM parameters WHERE is_demo = 0 GROUP BY 1").all(),
+        knowledgeKinds: db.prepare('SELECT kind label, COUNT(*) n FROM knowledge_items GROUP BY 1 ORDER BY n DESC').all(),
+        brands: db.prepare('SELECT b.name label, (SELECT COUNT(*) FROM parameters p JOIN models m ON m.id = p.model_id WHERE m.brand_id = b.id AND p.is_demo = 0) params, (SELECT COUNT(*) FROM modbus_registers r JOIN models m ON m.id = r.model_id WHERE m.brand_id = b.id AND r.is_demo = 0) registers FROM brands b ORDER BY params DESC').all(),
+      },
       recentlyUpdated: db
         .prepare(
           `SELECT * FROM (

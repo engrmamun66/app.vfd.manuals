@@ -36,18 +36,13 @@ export function Dashboard() {
       <p className="muted">All figures are counted live from the database.</p>
       <div className="stat-grid">{stats.map(([l, v]) => <div className="stat" key={l}><b>{v}</b><span>{l}</span></div>)}
         <div className="stat start-card"><b>Start here</b><span>Browse every parameter of every model.</span><Link to="/parameters" className="start-btn">Let's Start</Link></div></div>
-      <div className="grid2">
+      <DashCharts data={data} />
+      <div>
         <div>
           <h2>Models</h2>
           <div className="table-wrap"><table><thead><tr><th>Brand</th><th>Model</th><th>Parameters</th><th>Registers</th></tr></thead>
             <tbody>{data.models.map((m: any) => <tr key={m.id}><td>{m.brand}</td><td><Link to={`/model/${m.id}`}><ModelName name={m.name} brand={m.brand} /></Link></td><td className="num">{m.params}</td><td className="num">{m.registers}</td></tr>)}
               {!data.models.length && <tr><td colSpan={4} className="muted">No models yet — import documents in Documentation Library → Import.</td></tr>}</tbody></table></div>
-        </div>
-        <div>
-          <h2>Recent documentation imports</h2>
-          <div className="table-wrap"><table className="resp imports"><thead><tr><th>#</th><th>File</th><th>Status</th><th>When</th></tr></thead>
-            <tbody>{data.recentImports.map((j: any) => <tr key={j.id}><td>{j.id}</td><td className="small-text">{j.file_path}</td><td><span className="badge">{j.status}{j.dry_run ? ' (dry run)' : ''}</span></td><td className="small-text">{fmtDate(j.finished_at || j.started_at)}</td></tr>)}
-              {!data.recentImports.length && <tr><td colSpan={4} className="muted">No imports yet.</td></tr>}</tbody></table></div>
         </div>
       </div>
       <h2 style={{ marginTop: 20 }}>Manuals — pages</h2>
@@ -59,6 +54,53 @@ export function Dashboard() {
       <div className="table-wrap"><table><thead><tr><th>Type</th><th>Code / Address</th><th>Name</th><th>Model</th><th>Verification</th><th>Updated</th></tr></thead>
         <tbody>{data.recentlyUpdated.map((r: any) => <tr key={r.type + r.id}><td>{r.type === 'parameter' ? 'Parameter' : 'Register'}</td><td className="code"><Link to={`/${r.type === 'parameter' ? 'parameter' : 'register'}/${r.id}`}>{r.label}</Link></td><td>{r.name}</td><td>{r.brand} {r.model}</td><td><VerifBadge s={r.verification_status} /></td><td className="small-text">{fmtDate(r.updated_at)}</td></tr>)}
           {!data.recentlyUpdated.length && <tr><td colSpan={6} className="muted">No technical records yet. Import documents, then approve staged records in the Verification Center.</td></tr>}</tbody></table></div>
+    </div>
+  );
+}
+
+/** Dashboard charts (plain SVG / CSS, no chart library). */
+const PAL = ['var(--fg)', 'color-mix(in srgb, var(--fg) 55%, var(--bg))', 'color-mix(in srgb, var(--fg) 28%, var(--bg))', 'color-mix(in srgb, var(--fg) 12%, var(--bg))'];
+function Donut({ items }: { items: { label: string; n: number }[] }) {
+  const total = items.reduce((a, b) => a + b.n, 0) || 1;
+  const R = 52, C = 2 * Math.PI * R;
+  let off = 0;
+  return (
+    <div className="donut-wrap">
+      <svg viewBox="0 0 140 140" width="150" height="150" role="img" aria-label="Parameters by importance">
+        <g transform="rotate(-90 70 70)" fill="none" strokeWidth="22">
+          {items.map((it, i) => { const len = (it.n / total) * C; const el = <circle key={it.label} cx="70" cy="70" r={R} stroke={PAL[i % PAL.length]} strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-off} />; off += len; return el; })}
+        </g>
+        <text x="70" y="67" textAnchor="middle" fontSize="20" fontWeight="700" fill="currentColor">{total.toLocaleString()}</text>
+        <text x="70" y="84" textAnchor="middle" fontSize="9" fill="currentColor" opacity=".65">parameters</text>
+      </svg>
+      <ul className="legend">{items.map((it, i) => <li key={it.label}><i style={{ background: PAL[i % PAL.length] }} />{it.label} <b>{it.n.toLocaleString()}</b> <span className="muted">({Math.round((it.n / total) * 100)}%)</span></li>)}</ul>
+    </div>
+  );
+}
+function Bars({ rows, max, fmt }: { rows: { label: string; n: number; sub?: string }[]; max?: number; fmt?: (n: number) => string }) {
+  const m = max ?? Math.max(1, ...rows.map((r) => r.n));
+  return <div className="bars">{rows.map((r) => <div className="bar-row" key={r.label}><span className="bar-label" title={r.label}>{r.label}</span><span className="bar-track"><i style={{ width: `${Math.max(1.5, (r.n / m) * 100)}%` }} /></span><b className="bar-val">{fmt ? fmt(r.n) : r.n.toLocaleString()}</b></div>)}</div>;
+}
+function DashCharts({ data }: { data: any }) {
+  const a = data.analytics ?? { importance: [], knowledgeKinds: [], brands: [] };
+  const order = ['Important', 'Medium', 'Optional', 'Unrated'];
+  const imp = [...a.importance].sort((x: any, y: any) => order.indexOf(x.label) - order.indexOf(y.label));
+  const vb: any[] = data.verificationBreakdown ?? [];
+  const verif = (t: string) => { const rows = vb.filter((x) => x.t === t); const tot = rows.reduce((n, x) => n + x.n, 0); const ok = rows.filter((x) => x.s === 'Verified').reduce((n, x) => n + x.n, 0); return { tot, ok, pct: tot ? Math.round((ok / tot) * 100) : 0 }; };
+  const vp = verif('parameter'), vr = verif('register');
+  const models = [...data.models].sort((x: any, y: any) => y.params - x.params).slice(0, 12);
+  const kinds = a.knowledgeKinds.slice(0, 11);
+  return (
+    <div className="charts">
+      <section className="chart-card"><h3>Parameters by importance</h3><Donut items={imp} /></section>
+      <section className="chart-card"><h3>Verification coverage</h3>
+        <Bars rows={[{ label: 'Parameters', n: vp.pct }, { label: 'Registers', n: vr.pct }]} max={100} fmt={(n) => `${n}%`} />
+        <p className="small-text muted">Parameters verified: {vp.ok.toLocaleString()} of {vp.tot.toLocaleString()}. Registers verified: {vr.ok.toLocaleString()} of {vr.tot.toLocaleString()}.</p>
+        <h3 style={{ marginTop: 14 }}>Parameters by brand</h3>
+        <Bars rows={a.brands.filter((b: any) => b.params > 0).map((b: any) => ({ label: b.label, n: b.params }))} />
+      </section>
+      <section className="chart-card"><h3>Knowledge items by kind</h3><Bars rows={kinds.map((k: any) => ({ label: k.label, n: k.n }))} /></section>
+      <section className="chart-card wide"><h3>Parameters per model (top 12)</h3><Bars rows={models.map((m: any) => ({ label: `${m.brand} ${m.name}`, n: m.params }))} /></section>
     </div>
   );
 }

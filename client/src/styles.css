@@ -1215,4 +1215,25 @@ body:has(.impersonation-bar) .pv-full .page-img-wrap { max-height: calc(100vh - 
   .ui-set + *, .table-wrap:has(> .ui-set) { border: 0; }
 }
 
-.topbar .topbar-back { height: 38px; padding-top: 0; padding-bottom: 0; display: inline-flex; align-items: center; }
+.topbar .topbar-back { border-radius: 6px; height: 38px; padding-top: 0; padding-bottom: 0; display: inline-flex; align-items: center; }
+/* Start here card: highlighted gradient (follows the accent / theme) */
+.start-card { background: linear-gradient(115deg, var(--inv-bg) 0%, color-mix(in srgb, var(--inv-bg) 62%, #3b82f6) 100%); color: var(--inv-fg); border-color: var(--inv-bg); border-radius: 10px; box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .45); }
+.start-card b, .start-card span { color: var(--inv-fg); }
+.start-card span { opacity: .8; }
+.start-card::after { background: var(--inv-fg); opacity: .16; }
+.start-btn { background: var(--inv-fg); color: var(--inv-bg) !important; border-color: var(--inv-fg); }
+
+/* dashboard charts */
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin: 4px 0 22px; }
+.chart-card { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; background: var(--bg); }
+.chart-card.wide { grid-column: 1 / -1; }
+.chart-card h3 { margin: 0 0 10px; font-size: .95rem; }
+.donut-wrap { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: .88rem; }
+.legend i { display: inline-block; width: 11px; height: 11px; margin-right: 7px; border: 1px solid var(--line-strong, var(--line)); border-radius: 3px; vertical-align: -1px; }
+.bars { display: grid; gap: 7px; }
+.bar-row { display: grid; grid-template-columns: minmax(80px, 34%) 1fr auto; align-items: center; gap: 10px; font-size: .84rem; }
+.bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: capitalize; }
+.bar-track { height: 12px; background: var(--bg-alt); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.bar-track i { display: block; height: 100%; background: linear-gradient(90deg, var(--inv-bg), color-mix(in srgb, var(--inv-bg) 62%, #3b82f6)); border-radius: 6px; }
+.bar-val { font-variant-numeric: tabular-nums; min-width: 2.5em; text-align: right; }
