@@ -1165,7 +1165,8 @@ body:has(.impersonation-bar) .pv-full .page-img-wrap { max-height: calc(100vh - 
   .ui-set td:first-child .small-text { display: none; }
 }
 /* model tab names are not selectable; right-click copies the tooltip text */
-.model-tabs button, .mt-multi button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.model-tabs button, .model-tabs button *, .mt-multi button, .mt-multi button * { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none; }
+.model-tabs button::selection, .model-tabs button *::selection { background: transparent; color: inherit; }
 
 /* sidebar overlay menu (Settings, Get Pro, Bookmarks, Annotations) opens upward above the user box */
 .more-wrap { position: relative; border-top: 1px solid var(--line); }
