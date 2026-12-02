@@ -1,0 +1,1092 @@
+{
+ "brand": "Veichi",
+ "model": "AC300",
+ "parameters": [
+  {
+   "code": "F00.00",
+   "common_function": "control-mode",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F00.02",
+   "common_function": "command-source",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F00.03",
+   "common_function": "frequency-source",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Selects source of frequency channel A (keyboard, analog, pulse, RS485 etc.)"
+  },
+  {
+   "code": "F00.06",
+   "common_function": "frequency-source",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Selects channel A, channel B or combination of channels"
+  },
+  {
+   "code": "F00.08",
+   "common_function": "keypad-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F00.09",
+   "common_function": "maximum-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F00.10",
+   "common_function": "frequency-upper-limit",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Selects source of upper limit frequency"
+  },
+  {
+   "code": "F00.11",
+   "common_function": "frequency-upper-limit",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F00.12",
+   "common_function": "frequency-lower-limit",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F00.14",
+   "common_function": "acceleration-time-1",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F00.15",
+   "common_function": "deceleration-time-1",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F00.16",
+   "common_function": "reverse-prohibit",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "LED 00 digit allows forward and reverse, only FWD or only REV; other digits set direction reversal"
+  },
+  {
+   "code": "F00.19",
+   "common_function": "parameter-reset",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Parameter initialization option 1 restores factory default; other options exist"
+  },
+  {
+   "code": "F01.02",
+   "common_function": "starting-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F01.10",
+   "common_function": "stop-method",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F01.11",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "DC braking initial frequency when stop"
+  },
+  {
+   "code": "F01.12",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "DC braking current when stop"
+  },
+  {
+   "code": "F01.14",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "DC braking hold time when stop"
+  },
+  {
+   "code": "F01.17",
+   "common_function": "s-curve",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "ACC start time for S curve"
+  },
+  {
+   "code": "F01.18",
+   "common_function": "s-curve",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "ACC end time for S curve"
+  },
+  {
+   "code": "F01.19",
+   "common_function": "s-curve",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "DEC start time for S curve"
+  },
+  {
+   "code": "F01.20",
+   "common_function": "s-curve",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "DEC end time for S curve"
+  },
+  {
+   "code": "F01.21",
+   "common_function": "acceleration-time-2",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F01.22",
+   "common_function": "deceleration-time-2",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F01.27",
+   "common_function": "emergency-deceleration",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F01.38",
+   "common_function": "jog-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F01.39",
+   "common_function": "jog-accel-decel",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "JOG ACC time"
+  },
+  {
+   "code": "F01.40",
+   "common_function": "jog-accel-decel",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "JOG DEC time"
+  },
+  {
+   "code": "F01.41",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F01.42",
+   "common_function": "skip-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Jump frequency range 1 (bandwidth)"
+  },
+  {
+   "code": "F01.43",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F01.44",
+   "common_function": "skip-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Jump frequency range 2 (bandwidth)"
+  },
+  {
+   "code": "F02.23",
+   "common_function": "two-three-wire",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Terminal control running mode: 2-line 1/2, 3-line 1/2"
+  },
+  {
+   "code": "F02.43",
+   "common_function": "relay-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Output terminal Y1 function selection"
+  },
+  {
+   "code": "F02.44",
+   "common_function": "relay-output-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F02.10",
+   "common_function": "digital-input-logic",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "X1-X4 terminal trait: On valid / Off valid"
+  },
+  {
+   "code": "F02.11",
+   "common_function": "digital-input-logic",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "X5-X8 terminal trait: On valid / Off valid"
+  },
+  {
+   "code": "F02.12",
+   "common_function": "digital-input-logic",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "X9-X10 terminal trait: On valid / Off valid"
+  },
+  {
+   "code": "F02.00",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Input terminal X1 function selection"
+  },
+  {
+   "code": "F02.01",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Input terminal X2 function selection"
+  },
+  {
+   "code": "F02.02",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Input terminal X3 function selection"
+  },
+  {
+   "code": "F02.03",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Input terminal X4 function selection"
+  },
+  {
+   "code": "F02.04",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Input terminal X5 function selection"
+  },
+  {
+   "code": "F02.05",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Input terminal X6 function selection"
+  },
+  {
+   "code": "F02.06",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Input terminal X7 function selection"
+  },
+  {
+   "code": "F02.07",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Input terminal X8 function selection"
+  },
+  {
+   "code": "F02.08",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Input terminal X9 function selection"
+  },
+  {
+   "code": "F02.09",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Input terminal X10 function selection"
+  },
+  {
+   "code": "F03.00",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Lower/upper limit and corresponding setting of the analog input range only"
+  },
+  {
+   "code": "F03.01",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Lower/upper limit and corresponding setting of the analog input range only"
+  },
+  {
+   "code": "F03.02",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Lower/upper limit and corresponding setting of the analog input range only"
+  },
+  {
+   "code": "F03.03",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Lower/upper limit and corresponding setting of the analog input range only"
+  },
+  {
+   "code": "F03.06",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Lower/upper limit and corresponding setting of the analog input range only"
+  },
+  {
+   "code": "F03.07",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Lower/upper limit and corresponding setting of the analog input range only"
+  },
+  {
+   "code": "F03.08",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Lower/upper limit and corresponding setting of the analog input range only"
+  },
+  {
+   "code": "F03.09",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Lower/upper limit and corresponding setting of the analog input range only"
+  },
+  {
+   "code": "F03.38",
+   "common_function": "analog-output-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F03.39",
+   "common_function": "analog-output-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F03.40",
+   "common_function": "analog-output-function",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "AO output gain only"
+  },
+  {
+   "code": "F03.41",
+   "common_function": "analog-output-function",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "AO analog output signal bias only"
+  },
+  {
+   "code": "F04.00",
+   "common_function": "parameter-lock",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Parameter and key lock selection"
+  },
+  {
+   "code": "F04.01",
+   "common_function": "parameter-lock",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "User password only"
+  },
+  {
+   "code": "F04.29",
+   "common_function": "dynamic-braking",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F04.30",
+   "common_function": "dynamic-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Energy braking operation voltage only"
+  },
+  {
+   "code": "F04.32",
+   "common_function": "carrier-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F05.01",
+   "common_function": "motor-poles",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F05.02",
+   "common_function": "rated-motor-power",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F05.03",
+   "common_function": "rated-motor-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F05.04",
+   "common_function": "rated-motor-speed",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F05.05",
+   "common_function": "rated-motor-voltage",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F05.06",
+   "common_function": "rated-motor-current",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F05.07",
+   "common_function": "motor-no-load-current",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F05.20",
+   "common_function": "motor-auto-tuning",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F06.08",
+   "common_function": "torque-limit",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Manual names it electric motor (motoring) torque limit only"
+  },
+  {
+   "code": "F06.09",
+   "common_function": "torque-limit",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Manual names it power generation torque limit only"
+  },
+  {
+   "code": "F06.15",
+   "common_function": "slip-compensation",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Slip compensation for vector control"
+  },
+  {
+   "code": "F06.24",
+   "common_function": "energy-saving",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F08.19",
+   "common_function": "energy-saving",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F06.25",
+   "common_function": "energy-saving",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Energy saving control gain only"
+  },
+  {
+   "code": "F06.26",
+   "common_function": "energy-saving",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Energy saving control low-pass filter only"
+  },
+  {
+   "code": "F08.00",
+   "common_function": "vf-pattern",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F08.01",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Self-setting V/F curve point (voltage/frequency)"
+  },
+  {
+   "code": "F08.02",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Self-setting V/F curve point (voltage/frequency)"
+  },
+  {
+   "code": "F08.03",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Self-setting V/F curve point (voltage/frequency)"
+  },
+  {
+   "code": "F08.04",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Self-setting V/F curve point (voltage/frequency)"
+  },
+  {
+   "code": "F08.05",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Self-setting V/F curve point (voltage/frequency)"
+  },
+  {
+   "code": "F08.06",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Self-setting V/F curve point (voltage/frequency)"
+  },
+  {
+   "code": "F08.07",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Self-setting V/F curve point (voltage/frequency)"
+  },
+  {
+   "code": "F08.08",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Self-setting V/F curve point (voltage/frequency)"
+  },
+  {
+   "code": "F08.09",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Self-setting V/F curve point (voltage/frequency)"
+  },
+  {
+   "code": "F08.10",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Self-setting V/F curve point (voltage/frequency)"
+  },
+  {
+   "code": "F08.12",
+   "common_function": "torque-boost",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F08.13",
+   "common_function": "torque-boost",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Torque boost cut-off frequency only"
+  },
+  {
+   "code": "F08.14",
+   "common_function": "slip-compensation",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F08.15",
+   "common_function": "slip-compensation",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Slip compensation limit only"
+  },
+  {
+   "code": "F08.16",
+   "common_function": "slip-compensation",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Slip compensation filter time only"
+  },
+  {
+   "code": "F08.20",
+   "common_function": "energy-saving",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Energy saving sub-setting (lower limit / regulation rate)"
+  },
+  {
+   "code": "F08.21",
+   "common_function": "energy-saving",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Energy saving sub-setting (lower limit / regulation rate)"
+  },
+  {
+   "code": "F08.22",
+   "common_function": "energy-saving",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Energy saving sub-setting (lower limit / regulation rate)"
+  },
+  {
+   "code": "F08.23",
+   "common_function": "energy-saving",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Energy saving sub-setting (lower limit / regulation rate)"
+  },
+  {
+   "code": "F10.00",
+   "common_function": "stall-prevention",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Over-current (OC) suppression during operation"
+  },
+  {
+   "code": "F10.01",
+   "common_function": "stall-prevention",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Over-current (OC) suppression during operation"
+  },
+  {
+   "code": "F10.02",
+   "common_function": "stall-prevention",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Over-current (OC) suppression during operation"
+  },
+  {
+   "code": "F10.06",
+   "common_function": "overvoltage-protection",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Bus over voltage suppression"
+  },
+  {
+   "code": "F10.07",
+   "common_function": "overvoltage-protection",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Bus over voltage suppression"
+  },
+  {
+   "code": "F10.08",
+   "common_function": "overvoltage-protection",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Bus over voltage suppression"
+  },
+  {
+   "code": "F10.09",
+   "common_function": "undervoltage-protection",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Bus under voltage suppression/protection"
+  },
+  {
+   "code": "F10.10",
+   "common_function": "undervoltage-protection",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Bus under voltage suppression/protection"
+  },
+  {
+   "code": "F10.11",
+   "common_function": "undervoltage-protection",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Bus under voltage suppression/protection"
+  },
+  {
+   "code": "F10.12",
+   "common_function": "undervoltage-protection",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Bus under voltage suppression/protection"
+  },
+  {
+   "code": "F10.13",
+   "common_function": "phase-loss-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Phase missing threshold only"
+  },
+  {
+   "code": "F10.15",
+   "common_function": "phase-loss-protection",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F10.16",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Motor overload protection setting (curve/threshold/coefficient)"
+  },
+  {
+   "code": "F10.35",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Motor overload protection setting (curve/threshold/coefficient)"
+  },
+  {
+   "code": "F10.36",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Motor overload protection setting (curve/threshold/coefficient)"
+  },
+  {
+   "code": "F10.26",
+   "common_function": "stall-prevention",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Stall protection action/detection"
+  },
+  {
+   "code": "F10.27",
+   "common_function": "stall-prevention",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Stall protection action/detection"
+  },
+  {
+   "code": "F10.28",
+   "common_function": "stall-prevention",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Stall protection action/detection"
+  },
+  {
+   "code": "F10.38",
+   "common_function": "auto-restart",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Malfunction self-recovery times"
+  },
+  {
+   "code": "F10.39",
+   "common_function": "auto-restart",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Self-recovery interval time only"
+  },
+  {
+   "code": "F11.00",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: PID Controller given signal source)"
+  },
+  {
+   "code": "F11.01",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: Keyboard digit PID given / feedback)"
+  },
+  {
+   "code": "F11.02",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: PID given changing time)"
+  },
+  {
+   "code": "F11.03",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: PID controller feedback signal source)"
+  },
+  {
+   "code": "F11.04",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: Feedback signal filter time)"
+  },
+  {
+   "code": "F11.05",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: Feedback signal gain)"
+  },
+  {
+   "code": "F11.06",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: Given and feedback range)"
+  },
+  {
+   "code": "F11.07",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: PID control selection)"
+  },
+  {
+   "code": "F11.08",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: PID preset output)"
+  },
+  {
+   "code": "F11.09",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: PID preset output running time)"
+  },
+  {
+   "code": "F11.10",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: PID control deviation limit)"
+  },
+  {
+   "code": "F11.11",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: Proportional gain P1)"
+  },
+  {
+   "code": "F11.12",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: Integral time I1)"
+  },
+  {
+   "code": "F11.13",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: Differential time D1)"
+  },
+  {
+   "code": "F11.14",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: Proportional gain)"
+  },
+  {
+   "code": "F11.15",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: Integral time I2)"
+  },
+  {
+   "code": "F11.16",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: Differential gain D2)"
+  },
+  {
+   "code": "F11.17",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: PID Parameter switching condition)"
+  },
+  {
+   "code": "F11.18",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: Low value of switching deviation)"
+  },
+  {
+   "code": "F11.19",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: High value of switching deviation)"
+  },
+  {
+   "code": "F11.21",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: Differential limit)"
+  },
+  {
+   "code": "F11.22",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: PID output upper limit)"
+  },
+  {
+   "code": "F11.23",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: PID output lower limit)"
+  },
+  {
+   "code": "F11.24",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: PID output filter time)"
+  },
+  {
+   "code": "F11.25",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: Feedback wire break detection time)"
+  },
+  {
+   "code": "F11.26",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: Feedback wire break action selection)"
+  },
+  {
+   "code": "F11.27",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: Wire break alarm upper limit)"
+  },
+  {
+   "code": "F11.28",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One setting of the PID controller (parameter: Wire break alarm lower limit)"
+  },
+  {
+   "code": "F11.29",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Sleep selection (close/valid) only"
+  },
+  {
+   "code": "F11.30",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One sleep/wakeup setting (Sleep frequency)"
+  },
+  {
+   "code": "F11.31",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One sleep/wakeup setting (Sleep delay)"
+  },
+  {
+   "code": "F11.32",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One sleep/wakeup setting (Wakeup bias)"
+  },
+  {
+   "code": "F11.33",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One sleep/wakeup setting (Wakeup delay)"
+  },
+  {
+   "code": "F12.00",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PLC speed step frequency used in the PLC running sequence"
+  },
+  {
+   "code": "F12.01",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PLC speed step frequency used in the PLC running sequence"
+  },
+  {
+   "code": "F12.02",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PLC speed step frequency used in the PLC running sequence"
+  },
+  {
+   "code": "F12.03",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PLC speed step frequency used in the PLC running sequence"
+  },
+  {
+   "code": "F12.04",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PLC speed step frequency used in the PLC running sequence"
+  },
+  {
+   "code": "F12.05",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PLC speed step frequency used in the PLC running sequence"
+  },
+  {
+   "code": "F12.06",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PLC speed step frequency used in the PLC running sequence"
+  },
+  {
+   "code": "F12.23*",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PLC speed step frequency used in the PLC running sequence"
+  },
+  {
+   "code": "F12.08",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PLC speed step frequency used in the PLC running sequence"
+  },
+  {
+   "code": "F12.09",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PLC speed step frequency used in the PLC running sequence"
+  },
+  {
+   "code": "F12.10",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PLC speed step frequency used in the PLC running sequence"
+  },
+  {
+   "code": "F12.11",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PLC speed step frequency used in the PLC running sequence"
+  },
+  {
+   "code": "F12.12",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PLC speed step frequency used in the PLC running sequence"
+  },
+  {
+   "code": "F12.13",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PLC speed step frequency used in the PLC running sequence"
+  },
+  {
+   "code": "F12.14",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PLC speed step frequency used in the PLC running sequence"
+  },
+  {
+   "code": "F13.01",
+   "common_function": "slave-address",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F13.02",
+   "common_function": "baud-rate",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Baud rate selected via LED digit; parameter also holds other digits"
+  },
+  {
+   "code": "F13.03",
+   "common_function": "parity-stop-bits",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F13.05",
+   "common_function": "comm-response-delay",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F13.06",
+   "common_function": "comm-timeout",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "F13.07",
+   "common_function": "comm-loss-action",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "C01.00",
+   "common_function": "fault-codes",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Shows the current malfunction type only, read-only monitor."
+  },
+  {
+   "code": "C01.10",
+   "common_function": "fault-history",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Records one past malfunction type (last / first two / first three); read-only monitor."
+  },
+  {
+   "code": "C01.20",
+   "common_function": "fault-history",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Records one past malfunction type (last / first two / first three); read-only monitor."
+  },
+  {
+   "code": "C01.22",
+   "common_function": "fault-history",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Records one past malfunction type (last / first two / first three); read-only monitor."
+  }
+ ],
+ "registers": [
+  {
+   "address": "0x3000",
+   "common_function": "reg-frequency-command"
+  },
+  {
+   "address": "0x3001",
+   "common_function": "reg-control-word"
+  },
+  {
+   "address": "0x3002",
+   "common_function": "reg-status-word"
+  },
+  {
+   "address": "0x3003",
+   "common_function": "reg-fault-code"
+  }
+ ]
+}

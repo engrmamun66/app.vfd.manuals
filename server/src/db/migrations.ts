@@ -982,4 +982,10 @@ ALTER TABLE models ADD COLUMN new_until TEXT;
     sql: '',
     run: mapFunctions('vacon-danfoss-vacon-100-industrial.json'),
   },
+  {
+    version: 27,
+    name: 'function_maps_veichi_ac300',
+    sql: '',
+    run: mapFunctions('veichi-ac300.json'),
+  },
 ];
