@@ -99,6 +99,18 @@ npm run topics:pages -- --apply                # links every manual topic (fault
 - A brand-new model gets the **New** tab badge for `new_model_days` (15) days: the import sets `models.new_until`. The Super Admin can change or clear the date at `/superadmin/model-tabs`.
 - The **Incoming** tabs come from `data/incoming-models.json` (manuals collected but not imported). An entry drops out by itself once an imported model's "brand + model name" contains the entry's `match` text. After the import, check that the entry for this manual is gone from the tab bar (`GET /api/models-defaults`, field `incoming`). If it is still there because the names differ, fix its `match` in `data/incoming-models.json` (or delete the entry). For a manual that is not listed yet but was collected, you may add an entry there. Mention the result in the report.
 
+### Link common functions (MANDATORY — do not skip)
+
+A freshly imported model has `common_function = null` on every parameter, so it would NOT appear in the category menus of the sidebar (Basic Parameters, Frequency Configuration, Acceleration & Deceleration, Operation & Command Control, Frequency Reference & Input Sources, Torque & Motor Control, Protection & Fault Management, Digital & Analog I/O, Modbus RTU / RS485, Advanced Configuration). Every import must therefore end with this step. Follow the procedure of the project skill `map-vfd-functions` (file `.claude/skills/map-vfd-functions/SKILL.md`; read it) for the model just imported, using the exact brand and model name of Step 2:
+
+1. dump the model: `npm run -s map:functions -- --dump "<Model>" --brand "<Brand>" --out "<scratchpad>/job.json"` and `--list-functions`;
+2. decide the links from the manual text only (unknown → no link), `equivalence` + `equivalence_note` as described in that skill; use Agent batches for large models;
+3. write `data/function-maps/<brand-slug>-<model-slug>.json`;
+4. dry run until `problems` is empty, then `npm run backup` and `npm run -s map:functions -- data/function-maps/<file>.json --apply`;
+5. check that the model has parameters in the category menus (count per category).
+
+Skipping this step is the usual reason a new model looks empty in the category menus. The map file and the server commands (below) are part of the deliverables.
+
 ### Update the manual-links list (automatic)
 
 After the import succeeded, refresh the "Imported?" column of `docs/vfd-manula-list-and-downlaodable-links.md` (Yes = the brand has a manual in the database):
@@ -128,10 +140,15 @@ npm run import:manual -- "<pdf path>"
 npm run approve:all
 npm run verify:records -- --apply
 npm run topics:pages -- --apply
+
+npm run -s map:functions -- data/function-maps/<brand-slug>-<model-slug>.json
+npm run -s map:functions -- data/function-maps/<brand-slug>-<model-slug>.json --apply
 ```
 
 No restart needed. Refresh the page.
 ````
+
+The two `map:functions` lines come from the mandatory function-linking step above (dry run, then apply). The map file is committed to git, so `git pull` brings it to the server. In this case do NOT create a separate `...-functions.md` file.
 
 Background and rules: `how-to/after-import-vfd/after-import-vfd.md`. Mention the new file in the report. Do not commit unless the user says so.
 
@@ -143,6 +160,7 @@ Background and rules: `how-to/after-import-vfd/after-import-vfd.md`. Mention the
 - Anything not extractable or uncertain, with page numbers.
 - The server command file created in `how-to/after-import-vfd/` (name).
 - Whether the "Imported?" column of the manual-links list changed (script output).
+- Common-function links: how many parameters / registers were linked and the count per category menu; the map file name.
 - Where to look in the app: All Parameters (model tab + Importance filter), Register Explorer, the manual-topic menus (Faults, Alarms, Warnings, Troubleshooting, Wiring & Terminals, Installation, Safety, Specifications, Communication, Maintenance, Notes), Manuals (Library). Page images get the selectable text layer by themselves (no extra step). A new model is unlocked for free users unless the Super Admin locks it in Premium Settings.
 
 Do not restart the server; the running app shows the new data after a page refresh.

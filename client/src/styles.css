@@ -1301,3 +1301,5 @@ body:has(.impersonation-bar) .pv-full .page-img-wrap { max-height: calc(100vh - 
 /* collapsed-sidebar hover name: theme gradient + left arrow */
 .rail-tip { background: linear-gradient(115deg, var(--inv-bg) 0%, color-mix(in srgb, var(--inv-bg) 62%, #3b82f6) 100%); color: var(--inv-fg); border-color: transparent; font-weight: 600; margin-left: 4px; }
 .rail-tip::before { content: ''; position: absolute; left: -6px; top: 50%; transform: translateY(-50%); border: 6px solid transparent; border-left: 0; border-right-color: var(--inv-bg); }
+/* collapsed sidebar: grey background */
+.app.collapsed .sidebar { --sidebar-bg: color-mix(in srgb, var(--fg) 9%, var(--bg)); background: var(--sidebar-bg); }
