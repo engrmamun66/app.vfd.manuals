@@ -22,6 +22,7 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
 // ============ Dashboard ============
 export function Dashboard() {
   const { data, error, loading } = useAsync(() => get('/dashboard'), []);
+  const [listTab, setListTab] = useState<'models' | 'manuals'>('models');
   if (loading) return <div className="page"><Loading /></div>;
   if (error) return <div className="page"><ErrorBox e={error} /></div>;
   const t = data.totals;
@@ -37,19 +38,22 @@ export function Dashboard() {
       <div className="stat-grid">{stats.map(([l, v]) => <div className="stat" key={l}><b>{v}</b><span>{l}</span></div>)}
         <div className="stat start-card"><b>Start here</b><span>Browse every parameter of every model.</span><Link to="/parameters" className="start-btn">Let's Start</Link></div></div>
       <DashCharts data={data} />
-      <div>
+      <div className="tabs" role="tablist" aria-label="Models and manuals" style={{ maxWidth: 420, marginTop: 8 }}>
+        {([['models', `Models (${data.models.length})`], ['manuals', `Manuals (${(data.manuals ?? []).length})`]] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={listTab === k} className={`tab ${listTab === k ? 'active' : ''}`} onClick={() => setListTab(k)}>{l}</button>)}
+      </div>
+      {listTab === 'models' && (
         <div>
-          <h2>Models</h2>
           <div className="table-wrap"><table><thead><tr><th>Brand</th><th>Model</th><th>Parameters</th><th>Registers</th></tr></thead>
             <tbody>{data.models.map((m: any) => <tr key={m.id}><td>{m.brand}</td><td><Link to={`/model/${m.id}`}><ModelName name={m.name} brand={m.brand} /></Link></td><td className="num">{m.params}</td><td className="num">{m.registers}</td></tr>)}
               {!data.models.length && <tr><td colSpan={4} className="muted">No models yet — import documents in Documentation Library → Import.</td></tr>}</tbody></table></div>
         </div>
-      </div>
-      <h2 style={{ marginTop: 20 }}>Manuals — pages</h2>
-      <div className="table-wrap"><table><thead><tr><th>Manual</th><th>Brand</th><th className="num">Pages</th></tr></thead>
-        <tbody>{(data.manuals ?? []).map((d: any) => <tr key={d.id}><td><Link to={`/library/document/${d.id}`}>{d.title}</Link></td><td>{d.brand ?? '—'}</td><td className="num">{d.pages ?? '—'}</td></tr>)}
-          {!(data.manuals ?? []).length && <tr><td colSpan={3} className="muted">No manuals imported yet.</td></tr>}</tbody>
-        {(data.manuals ?? []).length > 0 && <tfoot><tr><th colSpan={2}>Total ({data.manuals.length} manuals)</th><th className="num">{data.manuals.reduce((n: number, d: any) => n + (d.pages ?? 0), 0)}</th></tr></tfoot>}</table></div>
+      )}
+      {listTab === 'manuals' && (
+      <div className="table-wrap"><table><thead><tr><th>Manual</th><th>Brand</th><th className="num">Pages</th><th>Link</th></tr></thead>
+        <tbody>{(data.manuals ?? []).map((d: any) => <tr key={d.id}><td><Link to={`/library/document/${d.id}`}>{d.title}</Link></td><td>{d.brand ?? '—'}</td><td className="num">{d.pages ?? '—'}</td><td>{d.revision_id ? <a className="open-link" href={pdfUrl(d.revision_id, `${d.brand ?? ''} ${d.title}`)} target="_blank" rel="noreferrer">Open <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3h7v7M21 3l-9 9M18 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" /></svg></a> : '—'}</td></tr>)}
+          {!(data.manuals ?? []).length && <tr><td colSpan={4} className="muted">No manuals imported yet.</td></tr>}</tbody>
+        {(data.manuals ?? []).length > 0 && <tfoot><tr><th colSpan={2}>Total ({data.manuals.length} manuals)</th><th className="num">{data.manuals.reduce((n: number, d: any) => n + (d.pages ?? 0), 0)}</th><th /></tr></tfoot>}</table></div>
+      )}
       <h2 style={{ marginTop: 20 }}>Recently updated technical records</h2>
       <div className="table-wrap"><table><thead><tr><th>Type</th><th>Code / Address</th><th>Name</th><th>Model</th><th>Verification</th><th>Updated</th></tr></thead>
         <tbody>{data.recentlyUpdated.map((r: any) => <tr key={r.type + r.id}><td>{r.type === 'parameter' ? 'Parameter' : 'Register'}</td><td className="code"><Link to={`/${r.type === 'parameter' ? 'parameter' : 'register'}/${r.id}`}>{r.label}</Link></td><td>{r.name}</td><td>{r.brand} {r.model}</td><td><VerifBadge s={r.verification_status} /></td><td className="small-text">{fmtDate(r.updated_at)}</td></tr>)}
@@ -59,7 +63,8 @@ export function Dashboard() {
 }
 
 /** Dashboard charts (plain SVG / CSS, no chart library). */
-const PAL = ['var(--fg)', 'color-mix(in srgb, var(--fg) 55%, var(--bg))', 'color-mix(in srgb, var(--fg) 28%, var(--bg))', 'color-mix(in srgb, var(--fg) 12%, var(--bg))'];
+// same colour family as the bars: follows the theme / accent colour
+const PAL = ['var(--inv-bg)', 'color-mix(in srgb, var(--inv-bg) 62%, #3b82f6)', 'color-mix(in srgb, var(--inv-bg) 30%, var(--bg-alt))', 'color-mix(in srgb, var(--inv-bg) 14%, var(--bg-alt))'];
 function Donut({ items }: { items: { label: string; n: number }[] }) {
   const total = items.reduce((a, b) => a + b.n, 0) || 1;
   const R = 52, C = 2 * Math.PI * R;
@@ -68,7 +73,7 @@ function Donut({ items }: { items: { label: string; n: number }[] }) {
     <div className="donut-wrap">
       <svg viewBox="0 0 140 140" width="150" height="150" role="img" aria-label="Parameters by importance">
         <g transform="rotate(-90 70 70)" fill="none" strokeWidth="22">
-          {items.map((it, i) => { const len = (it.n / total) * C; const el = <circle key={it.label} cx="70" cy="70" r={R} stroke={PAL[i % PAL.length]} strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-off} />; off += len; return el; })}
+          {items.map((it, i) => { const len = (it.n / total) * C; const el = <circle key={it.label} cx="70" cy="70" r={R} style={{ stroke: PAL[i % PAL.length] }} strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-off} />; off += len; return el; })}
         </g>
         <text x="70" y="67" textAnchor="middle" fontSize="20" fontWeight="700" fill="currentColor">{total.toLocaleString()}</text>
         <text x="70" y="84" textAnchor="middle" fontSize="9" fill="currentColor" opacity=".65">parameters</text>

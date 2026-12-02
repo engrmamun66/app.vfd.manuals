@@ -43,7 +43,7 @@ kbRouter.get(
       // pages of each manual (latest revision of each document)
       manuals: db
         .prepare(
-          `SELECT d.id, d.title, b.name brand, r.page_count pages
+          `SELECT d.id, d.title, b.name brand, r.page_count pages, r.id revision_id
            FROM documents d LEFT JOIN brands b ON b.id=d.brand_id
            JOIN document_revisions r ON r.id = (SELECT MAX(id) FROM document_revisions WHERE document_id=d.id)
            ORDER BY b.name, d.title`,

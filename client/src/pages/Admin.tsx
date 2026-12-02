@@ -77,34 +77,63 @@ export function AdminUsers() {
     try { await patch(`/admin/users/${u.id}`, { status: to }); setMsg(null); toast(to === 'disabled' ? 'Account disabled' : 'Account enabled'); refresh(); } catch (e) { setMsg(e); }
   };
   const P = sum?.presence;
+  const closeMenu = (e: React.SyntheticEvent<HTMLElement>) => e.currentTarget.closest('details')?.removeAttribute('open');
+  // the menu list is position: fixed (the table wrapper would clip it): place it under the button, or above when there is no room
+  const placeMenu = (e: React.SyntheticEvent<HTMLDetailsElement>) => {
+    const d = e.currentTarget;
+    if (!d.open) return;
+    const list = d.querySelector('.more-menu-list') as HTMLElement | null;
+    const sum = d.querySelector('summary');
+    if (!list || !sum) return;
+    const r = sum.getBoundingClientRect();
+    const h = list.offsetHeight || 90;
+    list.style.left = `${Math.max(8, r.right - list.offsetWidth)}px`;
+    list.style.top = `${r.bottom + h + 8 > window.innerHeight ? Math.max(8, r.top - h - 4) : r.bottom + 4}px`;
+    // closes on any click outside the menu, on Escape, or on scroll
+    const stop = () => { window.removeEventListener('scroll', close, true); document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('keydown', onKey, true); d.removeEventListener('toggle', onToggleEnd); };
+    const close = () => { d.removeAttribute('open'); stop(); };
+    const onDown = (ev: Event) => { if (!d.contains(ev.target as Node)) close(); };
+    const onKey = (ev: KeyboardEvent) => { if (ev.key === 'Escape') close(); };
+    const onToggleEnd = () => { if (!d.open) stop(); };
+    window.addEventListener('scroll', close, true);
+    document.addEventListener('pointerdown', onDown, true);
+    document.addEventListener('keydown', onKey, true);
+    d.addEventListener('toggle', onToggleEnd);
+  };
   return (
     <div className="page">
-      <Crumbs items={[{ label: 'Admin' }, { label: 'Users & Monitoring' }]} />
-      <div className="row between"><h1>Users & Monitoring</h1><button className="primary" onClick={() => setCreate(true)}>Create user</button></div>
+      <div className="row between"><h1>Users</h1><button className="primary" onClick={() => setCreate(true)}>Create user</button></div>
       <ErrorBox e={error || (msg instanceof Error ? msg : null)} />
-      {sum && (<>
-        <div className="stat-grid">
-          {([['Registered users', sum.total], ['Enabled', sum.enabled], ['Disabled', sum.disabled], ['Never logged in', sum.neverLoggedIn], ['Active authenticated sessions (DB)', sum.activeSessions], ['Unique users online (live)', P?.uniqueOnlineUsers], ['Live socket connections', P?.socketConnections], ['Sessions with a live socket', P?.connectedSessions]] as [string, number][]).map(([l, v]) => <div className="stat" key={l}><b>{v ?? '…'}</b><span>{l}</span></div>)}
+      {sum && (
+        <div className="stat-grid users-stats">
+          {([['Users', sum.total], ['Online now', P?.uniqueOnlineUsers], ['Disabled', sum.disabled], ['Never logged in', sum.neverLoggedIn]] as [string, number | undefined][]).map(([l, v]) => <div className="stat" key={l}><b>{v ?? '…'}</b><span>{l}</span></div>)}
         </div>
-        <p className="small-text muted">These metrics are different on purpose: one person can have several sessions (devices) and several sockets (tabs).</p>
-      </>)}
-      <div className="row" style={{ margin: '10px 0' }}>
+      )}
+      {sum && <p className="small-text muted" style={{ marginTop: -8 }}>Open sessions: {sum.activeSessions} · live connections: {P?.socketConnections ?? '…'}. One person can have several sessions (devices) and connections (tabs).</p>}
+      <div className="row users-filters" style={{ margin: '10px 0' }}>
         <input placeholder="Search users…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search users" />
         <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status"><option value="">Any status</option><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select>
-        <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort"><option value="">By id</option><option value="storage_bytes">Storage used</option><option value="last_login_at">Last login</option><option value="created_at">Registered</option><option value="files">Uploads</option><option value="comments_active">Comments</option></select>
+        <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort"><option value="">Sort: id</option><option value="storage_bytes">Sort: storage used</option><option value="last_login_at">Sort: last login</option><option value="created_at">Sort: registered</option><option value="files">Sort: uploads</option><option value="comments_active">Sort: comments</option></select>
       </div>
-      <div className="table-wrap"><table className="rtable"><thead><tr><th>User</th><th>Status</th><th>Sessions</th><th>Registered</th><th>Last login</th><th>Logins</th><th>Comments</th><th>Annot.</th><th>Bookmarks</th><th>Files</th><th>Storage</th><th></th></tr></thead><tbody>
+      <div className="table-wrap"><table className="rtable users-table"><thead><tr><th>User</th><th>Status</th><th>Last login</th><th>Activity</th><th>Storage</th><th></th></tr></thead><tbody>
         {users?.map((u) => {
           const online = P?.users.find((x: any) => x.userId === u.id);
+          const self = u.id === me?.id;
           return (
-            <tr key={u.id}><td className="rt-main"><a href="#" onClick={(e) => { e.preventDefault(); setDetail(u.id); }}>{u.email}</a><div className="row" style={{ gap: 6, marginTop: 4, alignItems: 'center' }}><span className="small-text muted">#{u.id}{u.company ? ` · ${u.company}` : ''}</span><span className={`badge ${u.role === 'super_admin' ? 'solid' : ''}`}>{u.role === 'super_admin' ? 'Super Admin' : 'Normal User'}</span>{online ? <span className="badge solid">online · {online.sockets} tab(s)</span> : <span className="badge dashed">offline</span>}</div></td>
-              <td data-label="Status"><span className={`badge ${u.status === 'enabled' ? 'strong' : 'dashed'}`}>{u.status}</span></td>
-              <td className="num" data-label="Sessions">{u.active_sessions}</td>
-              <td className="small-text" data-label="Registered">{new Date(u.created_at).toLocaleDateString()}</td><td className="small-text" data-label="Last login">{fmtDate(u.last_login_at)}</td><td className="num" data-label="Logins">{u.login_count}</td>
-              <td className="num" data-label="Comments">{u.comments_active}</td><td className="num" data-label="Annotations">{u.annotations_total}</td><td className="num" data-label="Bookmarks">{u.bookmarks}/{u.folders}</td><td className="num" data-label="Files">{u.files}</td>
-              <td className="small-text rt-wide" data-label="Storage">{fmtBytes(u.storage_bytes)} / {fmtBytes(u.quota_bytes)}<div style={{ height: 4, background: 'var(--line)' }}><div style={{ height: 4, width: `${Math.min(100, (u.storage_bytes / (u.quota_bytes || 1)) * 100)}%`, background: 'var(--fg)' }} /></div></td>
-              <td className="rt-actions"><div className="row" style={{ flexWrap: 'wrap' }}><button className="small" onClick={() => setDetail(u.id)}>Details</button>{u.id !== me?.id && <button className="small" onClick={() => toggle(u)}>{u.status === 'enabled' ? 'Disable' : 'Enable'}</button>}{u.id !== me?.id && <button className="small" onClick={() => removeUser(u)}>Delete</button>}{u.id !== me?.id && u.role !== 'super_admin' && u.status === 'enabled' && <button className="small primary" title="Open the app as this user (2 hours). Your admin session stays active." onClick={async () => { if (!(await confirmDialog(`Sign in as ${u.email}? You will see the app exactly as this user. Use \"Return to admin\" to come back.`))) return; try { await post(`/admin/users/${u.id}/impersonate`, {}); window.location.assign('/'); } catch (e) { alert((e as Error).message); } }}>Login as</button>}</div></td></tr>);
-        })}</tbody></table></div>
+            <tr key={u.id}>
+              <td className="rt-main"><a href="#" onClick={(e) => { e.preventDefault(); setDetail(u.id); }}>{u.email}</a><div className="small-text muted">{[u.display_name, u.company].filter(Boolean).join(' · ') || `#${u.id}`}{u.role === 'super_admin' && <> · <b>Super Admin</b></>}</div></td>
+              <td data-label="Status">{u.status !== 'enabled' ? <span className="badge dashed">Disabled</span> : online ? <span className="badge solid">Online</span> : <span className="badge">Offline</span>}</td>
+              <td className="small-text" data-label="Last login">{u.last_login_at ? fmtDate(u.last_login_at) : 'Never'}<div className="muted">{u.login_count} logins</div></td>
+              <td className="small-text" data-label="Activity">{u.comments_active} comments · {u.annotations_total} notes · {u.bookmarks} bookmarks</td>
+              <td className="small-text rt-wide" data-label="Storage">{fmtBytes(u.storage_bytes)} / {fmtBytes(u.quota_bytes)}<div className="mini-bar"><i style={{ width: `${Math.min(100, (u.storage_bytes / (u.quota_bytes || 1)) * 100)}%` }} /></div></td>
+              <td className="rt-actions"><div className="row" style={{ flexWrap: 'nowrap', gap: 6 }}>
+                <button className="small" onClick={() => setDetail(u.id)}>Details</button>
+                {!self && u.role !== 'super_admin' && u.status === 'enabled' && <button className="small primary" title="Open the app as this user (2 hours). Your admin session stays active." onClick={async () => { if (!(await confirmDialog(`Sign in as ${u.email}? You will see the app exactly as this user. Use "Return to admin" to come back.`))) return; try { await post(`/admin/users/${u.id}/impersonate`, {}); window.location.assign('/'); } catch (e) { alert((e as Error).message); } }}>Login as</button>}
+                {!self && <details className="more-menu" onToggle={placeMenu}><summary className="small" aria-label="More actions">⋯</summary><div className="more-menu-list" onClick={closeMenu}><button type="button" onClick={() => toggle(u)}>{u.status === 'enabled' ? 'Disable account' : 'Enable account'}</button><button type="button" className="danger" onClick={() => removeUser(u)}>Delete account</button></div></details>}
+              </div></td>
+            </tr>);
+        })}
+        {users && !users.length && <tr><td colSpan={6} className="empty">No users found.</td></tr>}</tbody></table></div>
       {detail && <UserDetail id={detail} onClose={() => { setDetail(null); refresh(); }} />}
       {create && <CreateUser onClose={() => { setCreate(false); refresh(); }} />}
     </div>
