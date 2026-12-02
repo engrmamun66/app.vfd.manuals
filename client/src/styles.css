@@ -1164,8 +1164,8 @@ body:has(.impersonation-bar) .pv-full .page-img-wrap { max-height: calc(100vh - 
   .ui-set th:nth-child(2), .ui-set td:nth-child(2) { display: none; }
   .ui-set td:first-child .small-text { display: none; }
 }
-/* model tab names can be selected / long-pressed (copy) */
-.model-tabs button, .mt-multi button { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+/* model tab names are not selectable; right-click copies the tooltip text */
+.model-tabs button, .mt-multi button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 
 /* sidebar overlay menu (Settings, Get Pro, Bookmarks, Annotations) opens upward above the user box */
 .more-wrap { position: relative; border-top: 1px solid var(--line); }

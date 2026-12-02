@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { incomingKey, useModels } from '../lib/models';
 import { usePremium } from '../lib/premium';
+import { toast } from './toast';
 import { IconPopup, popPos, type PopPos } from './IconPicker';
 
 interface TipState { text: string; x: number; y: number; top: boolean }
@@ -124,7 +125,7 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
   };
   const hide = () => { window.clearTimeout(tipTimer.current); setTip(null); };
   // hovering a tab shows its tooltip after 0.8 s; keyboard focus shows it at once
-  const props = (text: string) => ({ 'aria-label': text, 'aria-describedby': undefined, onMouseEnter: (e: React.MouseEvent<HTMLElement>) => { const el = e.currentTarget; window.clearTimeout(tipTimer.current); tipTimer.current = window.setTimeout(() => show(el, text), 800); }, onFocus: (e: React.FocusEvent<HTMLElement>) => { window.clearTimeout(tipTimer.current); show(e.currentTarget, text); }, onMouseLeave: hide, onBlur: hide });
+  const props = (text: string) => ({ 'aria-label': text, 'aria-describedby': undefined, onMouseEnter: (e: React.MouseEvent<HTMLElement>) => { const el = e.currentTarget; window.clearTimeout(tipTimer.current); tipTimer.current = window.setTimeout(() => show(el, text), 800); }, onFocus: (e: React.FocusEvent<HTMLElement>) => { window.clearTimeout(tipTimer.current); show(e.currentTarget, text); }, onMouseLeave: hide, onBlur: hide, onContextMenu: (e: React.MouseEvent<HTMLElement>) => { e.preventDefault(); hide(); const done = () => toast('Copied: ' + text); const fallback = () => { const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch { /* ignore */ } t.remove(); }; if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback(); } });
   const tabs = [
     <button key="all" data-i={0} role="tab" aria-selected={selected === null && !incomingSel} className={selected === null && !incomingSel ? 'active' : ''} onClick={() => choose(null)} {...props(`Show all models — Imported ${counts.imported} · Active ${counts.active} · Displaying ${models.length}`)}>All<span className="tab-count" aria-hidden="true">{models.length}</span></button>,
     ...models.map((m, n) => {
