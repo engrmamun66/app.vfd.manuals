@@ -1298,3 +1298,6 @@ body:has(.impersonation-bar) .pv-full .page-img-wrap { max-height: calc(100vh - 
 .topbar > .icon-btn:first-child { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 38px; padding: 0; line-height: 1; font-size: 1.25rem; border-radius: 6px; flex: none; }
 /* search/filter boxes: focus ring drawn inside the box so no parent (overflow) can clip it */
 .searchbox input:focus, .searchbox input:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+/* collapsed-sidebar hover name: theme gradient + left arrow */
+.rail-tip { background: linear-gradient(115deg, var(--inv-bg) 0%, color-mix(in srgb, var(--inv-bg) 62%, #3b82f6) 100%); color: var(--inv-fg); border-color: transparent; font-weight: 600; margin-left: 4px; }
+.rail-tip::before { content: ''; position: absolute; left: -6px; top: 50%; transform: translateY(-50%); border: 6px solid transparent; border-left: 0; border-right-color: var(--inv-bg); }
