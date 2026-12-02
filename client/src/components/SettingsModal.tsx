@@ -134,12 +134,12 @@ export function ModelAliases({ defaultMode = false }: { defaultMode?: boolean } 
 
 function UiSettings() {
   const { settings, updateSettings, user } = useAuth();
-  const u = (settings?.ui_settings ?? {}) as { show_verification_filter?: boolean; show_evidence_filter?: boolean; show_export_csv?: boolean; show_export_json?: boolean; show_searchable_text?: boolean; show_verification_column?: boolean; importance_filter_style?: 'dropdown' | 'stars'; access_filter_style?: 'dropdown' | 'buttons'; selection_menu_autohide?: boolean; compact_ui?: boolean; multi_tab_view?: boolean; tab_tooltip_pos?: 'top' | 'bottom'; sticky_model_tabs?: boolean };
+  const u = (settings?.ui_settings ?? {}) as { show_verification_filter?: boolean; show_evidence_filter?: boolean; show_export_csv?: boolean; show_export_json?: boolean; show_searchable_text?: boolean; show_verification_column?: boolean; importance_filter_style?: 'dropdown' | 'stars'; access_filter_style?: 'dropdown' | 'buttons'; selection_menu_autohide?: boolean; compact_ui?: boolean; multi_tab_view?: boolean; multi_tab_view_mobile?: boolean; tab_tooltip_pos?: 'top' | 'bottom'; sticky_model_tabs?: boolean };
   const [err, setErr] = useState<string | null>(null);
   const set = async (k: keyof typeof u, v: boolean | string) => {
     try { setErr(null); await updateSettings({ ui_settings: { ...u, [k]: v } } as any); } catch (e: any) { setErr(e.message); }
   };
-  type RowKey = Exclude<keyof typeof u, 'importance_filter_style' | 'access_filter_style' | 'selection_menu_autohide' | 'show_verification_column' | 'compact_ui' | 'multi_tab_view' | 'tab_tooltip_pos' | 'sticky_model_tabs'>;
+  type RowKey = Exclude<keyof typeof u, 'importance_filter_style' | 'access_filter_style' | 'selection_menu_autohide' | 'show_verification_column' | 'compact_ui' | 'multi_tab_view' | 'multi_tab_view_mobile' | 'tab_tooltip_pos' | 'sticky_model_tabs'>;
   const rows: [RowKey, string, string][] = [
     ['show_verification_filter', 'Show verification dropdown', 'Adds the "Any verification" filter to the Parameters and Modbus Register lists.'],
     ...(user?.role === 'super_admin' ? [['show_searchable_text', 'Show "Searchable text" tab (Superadmin only)', 'Adds the plain page-text tab next to "Page image" in manual page views. For functional analysis; normal users never see it.'] as [RowKey, string, string]] : []),
@@ -148,7 +148,7 @@ function UiSettings() {
     <div style={{ maxWidth: 720 }}>
       <p className="muted small-text">Optional interface elements. Personal: they only change your own view.</p>
       {err && <div className="err" role="alert">{err}</div>}
-      <div className="table-wrap"><table>
+      <div className="table-wrap"><table className="ui-set">
         <thead><tr><th>Setting</th><th>Status</th><th>Switch</th></tr></thead>
         <tbody>
           <tr>
@@ -183,9 +183,14 @@ function UiSettings() {
             <td><button role="switch" aria-checked={u.sticky_model_tabs !== false} aria-label="Sticky model tabs" className={`switch ${u.sticky_model_tabs !== false ? 'on' : ''}`} onClick={() => set('sticky_model_tabs', u.sticky_model_tabs === false)}><span /></button></td>
           </tr>
           <tr>
-            <td><b>Use multitab view</b><div className="small-text muted">With many models, the tabs wrap into several rows (like a Windows tab control) and the row of the selected tab sits next to the content. Off: one scrolling row.</div></td>
+            <td><b>Use multitab view — Desktop</b><div className="small-text muted">With many models, the tabs wrap into several rows (like a Windows tab control) and the row of the selected tab sits next to the content. Off: one scrolling row.</div></td>
             <td><span className={`badge ${u.multi_tab_view !== false ? 'strong' : 'dashed'}`}>{u.multi_tab_view !== false ? 'On' : 'Off'}</span></td>
-            <td><button role="switch" aria-checked={u.multi_tab_view !== false} aria-label="Use multitab view" className={`switch ${u.multi_tab_view !== false ? 'on' : ''}`} onClick={() => set('multi_tab_view', u.multi_tab_view === false)}><span /></button></td>
+            <td><button role="switch" aria-checked={u.multi_tab_view !== false} aria-label="Use multitab view on desktop" className={`switch ${u.multi_tab_view !== false ? 'on' : ''}`} onClick={() => set('multi_tab_view', u.multi_tab_view === false)}><span /></button></td>
+          </tr>
+          <tr>
+            <td><b>Use multitab view — Mobile</b><div className="small-text muted">Same as above, for phones and tablets (screens up to 960 px wide).</div></td>
+            <td><span className={`badge ${u.multi_tab_view_mobile === true ? 'strong' : 'dashed'}`}>{u.multi_tab_view_mobile === true ? 'On' : 'Off'}</span></td>
+            <td><button role="switch" aria-checked={u.multi_tab_view_mobile === true} aria-label="Use multitab view on mobile" className={`switch ${u.multi_tab_view_mobile === true ? 'on' : ''}`} onClick={() => set('multi_tab_view_mobile', u.multi_tab_view_mobile !== true)}><span /></button></td>
           </tr>
           <tr>
             <td><b>Use very compact UI</b><div className="small-text muted">Hides the breadcrumb trail and page title at the top of each page; only the Back button stays.</div></td>

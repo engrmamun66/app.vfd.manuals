@@ -26,15 +26,16 @@ export function Dashboard() {
   if (error) return <div className="page"><ErrorBox e={error} /></div>;
   const t = data.totals;
   const stats: [string, number][] = [
-    ['Brands', t.brands], ['VFD Models', t.models], ['Documents', t.documents], ['Document Pages', t.pages],
+    ['Brands', t.brands], ['VFD Models', t.models], ['Document Pages', t.pages],
     ['Parameters', t.parameters], ['Verified Parameters', t.verifiedParameters], ['Modbus Registers', t.modbusRegisters], ['Verified Registers', t.verifiedRegisters],
-    ['Pending Review (staged)', t.pendingStaged], ['Open Verification Tasks', t.openTasks], ['Documentation Conflicts', t.conflicts],
+    ['Open Verification Tasks', t.openTasks], ['Documentation Conflicts', t.conflicts],
   ];
   return (
     <div className="page">
       <h1>Dashboard</h1>
       <p className="muted">All figures are counted live from the database.</p>
-      <div className="stat-grid">{stats.map(([l, v]) => <div className="stat" key={l}><b>{v}</b><span>{l}</span></div>)}</div>
+      <div className="stat-grid">{stats.map(([l, v]) => <div className="stat" key={l}><b>{v}</b><span>{l}</span></div>)}
+        <div className="stat start-card"><b>Start here</b><span>Browse every parameter of every model.</span><Link to="/parameters" className="start-btn">Let's Start</Link></div></div>
       <div className="grid2">
         <div>
           <h2>Models</h2>

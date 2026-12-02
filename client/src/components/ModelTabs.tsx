@@ -45,7 +45,10 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
     if (v) next[String(id)] = v; else delete next[String(id)];
     return updateSettings({ model_icons: next } as any).catch(() => {});
   };
-  const multi = settings?.ui_settings?.multi_tab_view !== false;
+  const [mobile, setMobile] = useState(() => !!window.matchMedia?.('(max-width: 960px)').matches);
+  useEffect(() => { const mq = window.matchMedia?.('(max-width: 960px)'); if (!mq) return; const on = () => setMobile(mq.matches); mq.addEventListener('change', on); return () => mq.removeEventListener('change', on); }, []);
+  // multitab view is a separate setting for desktop and for mobile
+  const multi = mobile ? settings?.ui_settings?.multi_tab_view_mobile === true : settings?.ui_settings?.multi_tab_view !== false;
   const top = settings?.ui_settings?.tab_tooltip_pos !== 'bottom';
   const sticky = settings?.ui_settings?.sticky_model_tabs !== false;
   const [stickyTop, setStickyTop] = useState(0); // sticks right under the top bar

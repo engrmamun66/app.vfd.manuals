@@ -1149,3 +1149,70 @@ body:has(.impersonation-bar) .pv-full .page-img-wrap { max-height: calc(100vh - 
 @media (prefers-reduced-motion: reduce) { .brand-flip { animation: none; } }
 
 .tab-count { display: inline-block; margin-left: 6px; min-width: 18px; padding: 1px 6px; border-radius: 9px; background: var(--accent, #2563eb); color: #fff; font-size: .68rem; font-weight: 700; line-height: 1.3; text-align: center; vertical-align: 1px; }
+
+/* dashboard "Let's Start" card */
+.start-card { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.start-card b { font-size: 1.05rem; }
+.start-btn { display: inline-block; margin-top: 4px; padding: 6px 16px; border: 1px solid var(--inv-bg); border-radius: 6px; background: var(--inv-bg); color: var(--inv-fg) !important; font-weight: 650; text-decoration: none !important; }
+.start-btn:hover { opacity: .85; }
+/* Proxy bar: short button text on mobile */
+.impersonation-bar .imp-short { display: none; }
+.impersonation-bar button { flex: none; }
+@media (max-width: 960px) { .impersonation-bar .imp-long { display: none; } .impersonation-bar .imp-short { display: inline; } }
+/* UI Settings on mobile: no Status column, no setting details */
+@media (max-width: 960px) {
+  .ui-set th:nth-child(2), .ui-set td:nth-child(2) { display: none; }
+  .ui-set td:first-child .small-text { display: none; }
+}
+/* model tab names can be selected / long-pressed (copy) */
+.model-tabs button, .mt-multi button { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+
+/* sidebar overlay menu (Settings, Get Pro, Bookmarks, Annotations) opens upward above the user box */
+.more-wrap { position: relative; border-top: 1px solid var(--line); }
+.more-toggle { display: flex; align-items: center; justify-content: center; width: 100%; padding: 5px 0; border: 0; border-radius: 0; background: none; color: var(--fg-muted); cursor: pointer; }
+.more-toggle:hover { background: var(--sidebar-hover, var(--bg-hover)); color: var(--fg); }
+.more-wrap:not(.open) .more-toggle:hover svg { animation: more-up .7s ease-in-out infinite; }
+@keyframes more-up { 0%, 100% { transform: translateY(1px); } 50% { transform: translateY(-4px); } }
+.more-panel { position: absolute; left: 0; right: 0; bottom: 100%; z-index: 6; background: var(--sidebar-bg, var(--bg-alt)); border: 1px solid var(--line); border-bottom: 0; box-shadow: 0 -8px 20px -8px rgba(0,0,0,.3); padding: 6px 0; transform: translateY(14px); opacity: 0; visibility: hidden; pointer-events: none; transition: transform .22s ease, opacity .22s ease, visibility 0s linear .22s; }
+.more-wrap.open .more-panel { transform: none; opacity: 1; visibility: visible; pointer-events: auto; transition: transform .22s ease, opacity .22s ease; }
+.more-item { display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 16px; border: 0; border-radius: 0; background: none; color: var(--fg); font-size: .92rem; text-align: left; text-decoration: none; cursor: pointer; }
+.more-item:hover { background: var(--sidebar-hover, var(--bg-hover)); }
+.more-item .nav-ico { flex: none; color: var(--fg-muted); }
+.more-item:hover .nav-ico { color: var(--fg); }
+.app.collapsed .more-item { justify-content: center; padding: 9px 0; }
+.app.collapsed .more-item span { display: none; }
+/* mobile header: Annotations / Save / Open PDF row is collapsed by default; Get Pro and Settings move to the overlay menu */
+.tb-toggle { display: none; }
+@media (max-width: 960px) {
+  .tb-toggle { display: inline-flex; flex: none; }
+  .topbar .hide-mobile { display: none !important; }
+  .topbar .page-toolbar { max-height: 0; opacity: 0; padding-bottom: 0; overflow: hidden; transition: max-height .25s ease, opacity .2s ease; }
+  .topbar.tb-open .page-toolbar { max-height: 60px; opacity: 1; overflow-x: auto; padding-bottom: 3px; }
+  .topbar:not(.tb-open) { row-gap: 0; }
+}
+
+@media (min-width: 961px) { .start-card { grid-column: span 3; } }
+/* Let's Start card: faint waveform + gear graphic on the right */
+.start-card { position: relative; overflow: hidden; }
+.start-card > * { position: relative; z-index: 1; }
+.start-card::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: min(46%, 380px); background: var(--fg); opacity: .09; pointer-events: none; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 380 140' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M0 95c20-70 40-70 60 0s40 70 60 0 40-70 60 0 40 70 60 0'/%3E%3Cpath d='M0 110c20-50 40-50 60 0s40 50 60 0 40-50 60 0 40 50 60 0' opacity='.6'/%3E%3Ccircle cx='300' cy='70' r='22'/%3E%3Ccircle cx='300' cy='70' r='42' stroke-dasharray='10 9'/%3E%3Cpath d='M300 14v14M300 112v14M244 70h14M342 70h14M260 30l10 10M330 100l10 10M340 30l-10 10M270 100l-10 10'/%3E%3C/svg%3E") right center / auto 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 380 140' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M0 95c20-70 40-70 60 0s40 70 60 0 40-70 60 0 40 70 60 0'/%3E%3Cpath d='M0 110c20-50 40-50 60 0s40 50 60 0 40-50 60 0 40 50 60 0' opacity='.6'/%3E%3Ccircle cx='300' cy='70' r='22'/%3E%3Ccircle cx='300' cy='70' r='42' stroke-dasharray='10 9'/%3E%3Cpath d='M300 14v14M300 112v14M244 70h14M342 70h14M260 30l10 10M330 100l10 10M340 30l-10 10M270 100l-10 10'/%3E%3C/svg%3E") right center / auto 100% no-repeat; }
+/* Settings modal on mobile: compact head and tabs, UI settings as simple label + control rows */
+@media (max-width: 720px) {
+  .fs-head { padding: 8px 12px; }
+  .fs-head h2 { font-size: 1.15rem; }
+  .fs-head button { padding: 5px 12px; font-size: .88rem; }
+  .fs-tabs button { padding: 10px 14px; font-size: .9rem; }
+  .fs-content { padding: 12px !important; }
+  .fs-title { display: none; }
+  .ui-set, .ui-set tbody { display: block; width: 100%; }
+  .ui-set thead { display: none; }
+  .ui-set tr { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 4px; border-bottom: 1px solid var(--line); }
+  .ui-set tr:last-child { border-bottom: 0; }
+  .ui-set td { display: block; padding: 0; border: 0; }
+  .ui-set td:first-child { flex: 1 1 auto; min-width: 0; font-size: .92rem; line-height: 1.3; }
+  .ui-set td:last-child { flex: none; }
+  .ui-set .seg button { padding: 5px 10px; font-size: .84rem; }
+  .ui-set + *, .table-wrap:has(> .ui-set) { border: 0; }
+}
+
+.topbar .topbar-back { height: 38px; padding-top: 0; padding-bottom: 0; display: inline-flex; align-items: center; }

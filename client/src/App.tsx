@@ -255,6 +255,9 @@ function ShellInner() {
   }, []);
   useEffect(() => { setNavOpen(false); }, [loc.pathname]);
   const rail = !isMobile && collapsed;
+  const [moreOpen, setMoreOpen] = useState(false); // sidebar "overlay menu" (Settings, Get Pro, Bookmarks, Annotations)
+  const [tbOpen, setTbOpen] = useState(false); // mobile header: Annotations / Save / Open PDF row
+  useEffect(() => { setMoreOpen(false); }, [loc.pathname]);
   const [railTip, setRailTip] = useState<{ text: string; x: number; y: number } | null>(null);
   const railCtx = useMemo(() => ({ rail, show: (e: React.SyntheticEvent<HTMLElement>) => { const el = e.currentTarget; const r = el.getBoundingClientRect(); setRailTip({ text: el.getAttribute('aria-label') ?? el.textContent ?? '', x: r.right + 6, y: r.top + r.height / 2 }); }, hide: () => setRailTip(null) }), [rail]);
   useEffect(() => { if (!rail) setRailTip(null); }, [rail]);
@@ -349,8 +352,8 @@ function ShellInner() {
     <>
     {impersonation && (
       <div className="impersonation-bar" role="status">
-        <span>Signed in as <b>{user.displayName ?? user.email}</b> ({user.email}) — started by {impersonation.byEmail}. Passwords cannot be changed in this mode.</span>
-        <button type="button" className="small" onClick={() => stopImpersonation()}>Return to admin</button>
+        <span>Proxy ({user.email})</span>
+        <button type="button" className="small" onClick={() => stopImpersonation()}><span className="imp-long">Return to admin</span><span className="imp-short">Return</span></button>
       </div>
     )}
     <div className={`app ${!isMobile && collapsed ? 'collapsed' : ''} ${isMobile && navOpen ? 'nav-open' : ''}`}>
@@ -411,6 +414,17 @@ function ShellInner() {
             </button>
           );
         })()}
+        <div className={`more-wrap ${moreOpen ? 'open' : ''}`}>
+          <div className="more-panel" role="menu" aria-label="Overlay menu" aria-hidden={!moreOpen}>
+            {!inAdmin && <button type="button" role="menuitem" tabIndex={moreOpen ? 0 : -1} className="more-item" title="Settings" onClick={() => { setMoreOpen(false); setSettingsTab(undefined); setSettingsOpen(true); setNavOpen(false); }}><svg className="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg><span>Settings</span></button>}
+            {!isAdmin && !isPro && <button type="button" role="menuitem" tabIndex={moreOpen ? 0 : -1} className="more-item" title={isPro ? 'You have Pro access' : 'See Pro plans'} onClick={() => { setMoreOpen(false); setNavOpen(false); openPlans(); }}><svg className="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5L7 14.5l-5-5 7-1z" /></svg><span>{isPro ? 'Pro' : 'Get Pro'}</span></button>}
+            <Link to="/bookmarks" role="menuitem" tabIndex={moreOpen ? 0 : -1} className="more-item" title="Bookmarks"><NavIcon to="/bookmarks" /><span>Bookmarks</span></Link>
+            <Link to="/annotations" role="menuitem" tabIndex={moreOpen ? 0 : -1} className="more-item" title="Annotations"><NavIcon to="/annotations" /><span>Annotations</span></Link>
+          </div>
+          <button type="button" className="more-toggle" aria-expanded={moreOpen} aria-label={moreOpen ? 'Collapse overlay menu' : 'Open overlay menu'} title={moreOpen ? 'Collapse overlay menu' : 'More: Settings, Get Pro, Bookmarks, Annotations'} onClick={() => setMoreOpen((o) => !o)}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{moreOpen ? <path d="M6 9l6 6 6-6" /> : <path d="M6 15l6-6 6 6" />}</svg>
+          </button>
+        </div>
         <div className="userbox">
           <span className="avatar" aria-hidden="true">{(user.displayName ?? user.email).trim().charAt(0).toUpperCase()}</span>
           <span className="who" title={`${user.displayName ?? user.email} — ${user.email}`}>{user.displayName ?? user.email}</span>
@@ -423,18 +437,20 @@ function ShellInner() {
       </aside>
       <div className="main" ref={mainRef}>
         <TitleLinePdf scrollRef={mainRef} />
-        <div className="topbar">
+        <div className={`topbar ${tbOpen ? 'tb-open' : ''}`}>
           <button className="ghost icon-btn" onClick={toggleSidebar} aria-label={(isMobile ? !navOpen : collapsed) ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={isMobile ? navOpen : !collapsed} title={`${collapsed ? 'Expand sidebar' : 'Collapse sidebar'} (${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} + /)`}>☰</button>
           {settings?.ui_settings?.compact_ui === true && ((window.history.state?.idx as number | undefined) ?? 0) > 0 && <button type="button" className="small topbar-back" onClick={() => nav(-1)} title="Back to the previous page (keeps its filters)" aria-label="Back">← Back</button>}
-          <GlobalSearch /><span className="spacer" />
+          <GlobalSearch />
+          <button type="button" className="ghost icon-btn tb-toggle" aria-expanded={tbOpen} aria-label={tbOpen ? 'Hide page tools' : 'Show page tools'} title={tbOpen ? 'Hide Annotations, Save and Open PDF' : 'Show Annotations, Save and Open PDF'} onClick={() => setTbOpen((o) => !o)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: tbOpen ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }}><path d="M6 9l6 6 6-6" /></svg></button>
+          <span className="spacer" />
           <PageToolbar />
           {!inAdmin && <button className="small send-request" onClick={() => setFeedbackOpen(true)} title="Send a request or complaint to the administrator">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" /></svg> Send message
           </button>}
-          {!isAdmin && <button type="button" className={`small get-pro ${isPro ? 'is-pro' : ''}`} onClick={() => openPlans()} title={isPro ? 'You have Pro access' : 'See Pro plans'}>
+          {!isAdmin && <button type="button" className={`small get-pro hide-mobile ${isPro ? 'is-pro' : ''}`} onClick={() => openPlans()} title={isPro ? 'You have Pro access' : 'See Pro plans'}>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5L7 14.5l-5-5 7-1z" /></svg> <span className="gp-label">{isPro ? 'Pro' : 'Get Pro'}</span>
           </button>}
-          {!inAdmin && <button className="ghost icon-btn" onClick={() => { setSettingsTab(undefined); setSettingsOpen(true); }} aria-label="Settings" title="Settings">
+          {!inAdmin && <button className="ghost icon-btn hide-mobile" onClick={() => { setSettingsTab(undefined); setSettingsOpen(true); }} aria-label="Settings" title="Settings">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>
           </button>}
         </div>
