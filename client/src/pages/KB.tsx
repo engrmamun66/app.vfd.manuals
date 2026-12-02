@@ -29,7 +29,7 @@ export function Dashboard() {
   const stats: [string, number][] = [
     ['Brands', t.brands], ['VFD Models', t.models], ['Document Pages', t.pages],
     ['Parameters', t.parameters], ['Verified Parameters', t.verifiedParameters], ['Modbus Registers', t.modbusRegisters], ['Verified Registers', t.verifiedRegisters],
-    ['Open Verification Tasks', t.openTasks], ['Documentation Conflicts', t.conflicts],
+    ['Open Verification Tasks', t.openTasks],
   ];
   return (
     <div className="page">
