@@ -1294,3 +1294,5 @@ body:has(.impersonation-bar) .pv-full .page-img-wrap { max-height: calc(100vh - 
 .nav-parent .nav-link { padding-left: 33px; }
 .nav-toggle { left: 13px; }
 .nav-parent .nav-link { padding-left: 31px; }
+/* menu (☰) button: square, same height as the search box, glyph centred */
+.topbar > .icon-btn:first-child { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 38px; padding: 0; line-height: 1; font-size: 1.25rem; border-radius: 6px; flex: none; }
