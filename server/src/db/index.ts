@@ -52,6 +52,7 @@ export function runMigrations(db: DB, opts: { backup?: (db: DB, label: string) =
   for (const m of pending) {
     const tx = db.transaction(() => {
       db.exec(m.sql);
+      m.run?.(db); // data operations (never throw for missing data, see data-ops.ts)
       db.prepare('INSERT INTO schema_migrations(version, name) VALUES (?, ?)').run(m.version, m.name);
     });
     tx();

@@ -18,7 +18,7 @@ Project root: the VFD Knowledge Base repo. Put scratch files in the session scra
 1. **100 % manual-based.** Link a parameter only when its name / description / options (all copied from the manual) clearly say it IS that function. Not sure → leave it out (no entry). A missing link is fine; a wrong link is not.
 2. **Never use outside knowledge** about the product. Do not infer from the parameter code alone.
 3. **Non-destructive.** The tool only writes `common_function_id`, `category_id`, `equivalence`, `equivalence_note`. It never changes technical values, evidence or verification status, and it keeps links that already exist (no `--overwrite` unless the user asks).
-4. **The server database is never replaced.** The result is a map file in git; the server applies it with the same command (step 7).
+4. **The server database is never replaced.** The result is a map file in git plus a **migration** (step 7): the server applies it by itself on the next start, after an automatic backup.
 5. Do not use the Workflow tool (only when the user explicitly asks for multi-agent orchestration). Use the Agent tool for batches.
 
 ## Step 1 — Find the model and dump its records
@@ -95,37 +95,35 @@ Count the model's parameters per category and make sure the menus fill in:
 node -e "const D=require('better-sqlite3');const d=new D('database/vfd-knowledge.db',{readonly:true});console.log(d.prepare(\"SELECT c.name cat, COUNT(*) n FROM parameters p JOIN models m ON m.id=p.model_id LEFT JOIN categories c ON c.id=p.category_id WHERE m.name LIKE ? GROUP BY c.id ORDER BY c.id\").all('<model>%'))"
 ```
 
-## Step 7 — Server command file
+## Step 7 — Migration (this is how production gets it)
 
-The server must never get the local database. Create `how-to/after-import-vfd/function-mapping-commands/command__<Brand>-<Model>-functions.md` (the folder `function-mapping-commands` holds ALL function-mapping command files; create it if missing; brand/model with `-` for spaces; do not overwrite an existing file without telling the user), one bash block, one command per line:
+Every data operation goes in as a migration, not as a hand-typed server command. Add ONE entry at the END of the `migrations` array in `server/src/db/migrations.ts` (next free `version`, never edit an applied one). Reuse the helper `mapFunctions` that is already defined there; one migration may list several map files:
 
-````markdown
-# <Brand> <Model>: link common functions (server)
-
-Run in the project folder on the server. The model must already be imported there.
-
-```bash
-git pull
-npm run backup
-npm run -s map:functions -- data/function-maps/<file>.json
-npm run -s map:functions -- data/function-maps/<file>.json --apply
+```ts
+  {
+    version: <next>,
+    name: 'function_maps_<brand>_<model>',
+    sql: '',
+    run: mapFunctions('<brand-slug>-<model-slug>.json'),
+  },
 ```
 
-No restart needed. Refresh the page.
-````
+Rules for the migration:
+- It only reads `data/function-maps/<file>` (committed to git) and runs the same code as `npm run map:functions` (`applyFunctionMapFile` in `server/src/db/data-ops.ts`): 4 columns on `parameters` / `modbus_registers`, audit rows, existing links are kept.
+- A model that is not on the database yet (not imported on that server) is SKIPPED, never an error. So the order on the server is: import the manual first (its `command__<Brand>-<Model>.md`), then deploy the code with this migration. If the manual was imported after the deploy, run `npm run -s map:functions -- data/function-maps/<file>.json` (dry run) and `... --apply` once by hand.
+- Do not create a separate server command file for the mapping any more.
+- Test it: `npm run typecheck`; the migration runs on the next start of the local server (the local database already has the links, so it changes nothing there). To test on a copy of an older backup: copy a backup `.db`, call `runMigrations(openDb(copy))` from a throw-away script in the scratchpad and compare counts.
 
-## Production safety (read before giving the server commands to the user)
+## Production safety (read before telling the user to deploy)
 
-- The command only runs UPDATEs on `parameters` / `modbus_registers` (4 columns) and writes audit rows. It never deletes, never touches users, bookmarks, annotations, evidence or verification status, and it is safe to run twice (existing links are skipped, the result is the same).
-- Always run the dry run first on the server; it must print `problemCount: 0`. If `model ... matched 0 models`, the manual is not imported on the server yet: import it first (its `command__<Brand>-<Model>.md`), then run this.
-- Take the backup (`npm run backup`) before `--apply`. Rollback = restore that backup, or re-run with a corrected map file plus `--overwrite`.
-- No build, no restart and no `npm install` is needed. The server only needs `git pull` (the map file and the `map:functions` CLI come with the code).
-- Order on the server: code deploy (`git pull`, `npm run build`, restart) first, when the same push also contains code changes; then the manual import commands; then this function-link command.
+- A migration runs inside a transaction, after an automatic backup (`pre-migration-vX-to-vY` in `database/backups/`), and the foreign-key check runs afterwards. Nothing else on the server needs to be typed: `git pull`, `npm install`, `npm run build`, `pm2 restart vfd`.
+- The operation never deletes, never touches users, bookmarks, annotations, evidence or verification status, and it is safe to run twice.
+- Rollback = restore the pre-migration backup (it also reverts the `schema_migrations` row), or add a NEW migration with a corrected map and `overwrite`.
 
 ## Step 8 — Report (short)
 
 - Model, number of parameters / registers linked of the total, and per category counts.
 - How many `Exact Equivalent` vs others.
 - Anything uncertain (functions with few or many matches, parameters whose text was too thin).
-- Files created: the map file and the server command file.
+- Files created: the map file and the migration (version number).
 - Do not commit unless the user says "push".

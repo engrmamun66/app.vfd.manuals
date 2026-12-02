@@ -18,12 +18,11 @@
 import fs from 'node:fs';
 import { bootstrap } from '../bootstrap.js';
 import { getDb } from '../db/index.js';
-import { audit } from '../lib/audit.js';
+import { applyFunctionMapFile } from '../db/data-ops.js';
 
 const argv = process.argv.slice(2);
 const flag = (n: string) => argv.includes(n);
 const opt = (n: string) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined; };
-const EQUIV = ['Exact Equivalent', 'Functionally Similar', 'Partially Equivalent', 'Insufficient Documentation'];
 
 await bootstrap(() => {});
 const db = getDb();
@@ -55,53 +54,8 @@ if (dump) {
 
 const mapFile = argv.find((a) => a.endsWith('.json'));
 if (!mapFile) { console.error('usage: map-functions.ts <map.json> [--apply] [--overwrite] | --dump "<model>" [--brand B] [--out file] | --list-functions'); process.exit(1); }
-const map = JSON.parse(fs.readFileSync(mapFile, 'utf8'));
 const apply = flag('--apply');
-const overwrite = flag('--overwrite');
-const model = findModel(map.brand ?? null, String(map.model));
-const admin = db.prepare("SELECT id FROM users WHERE role='super_admin' ORDER BY id LIMIT 1").get() as { id: number };
-const fn = new Map((db.prepare('SELECT id, slug, category_id FROM common_functions').all() as any[]).map((f) => [f.slug, f]));
-
-const problems: string[] = [];
-const rep = { model: `${model.brand} ${model.name}`, parameters: { listed: 0, linked: 0, kept: 0, missing: 0 }, registers: { listed: 0, linked: 0, kept: 0, missing: 0 }, byFunction: {} as Record<string, number> };
-const seen = new Set<string>();
-
-const run = db.transaction(() => {
-  for (const e of (map.parameters ?? []) as any[]) {
-    rep.parameters.listed++;
-    const f = fn.get(e.common_function);
-    if (!f) { problems.push(`parameter ${e.code}: unknown common_function "${e.common_function}"`); continue; }
-    if (!EQUIV.includes(e.equivalence)) { problems.push(`parameter ${e.code}: equivalence must be one of ${EQUIV.join(' | ')}`); continue; }
-    if (e.equivalence !== 'Exact Equivalent' && !e.equivalence_note) { problems.push(`parameter ${e.code}: equivalence_note is required when equivalence is not Exact Equivalent`); continue; }
-    if (seen.has(`p:${e.code}`)) { problems.push(`parameter ${e.code}: listed twice`); continue; }
-    seen.add(`p:${e.code}`);
-    const row = db.prepare('SELECT id, common_function_id, category_id, equivalence, equivalence_note FROM parameters WHERE model_id = ? AND code = ?').get(model.id, e.code) as any;
-    if (!row) { rep.parameters.missing++; problems.push(`parameter ${e.code}: not found in ${rep.model}`); continue; }
-    if (row.common_function_id && !overwrite) { rep.parameters.kept++; continue; }
-    const next = { common_function_id: f.id, category_id: f.category_id, equivalence: e.equivalence, equivalence_note: e.equivalence_note ?? null };
-    if (apply) {
-      db.prepare("UPDATE parameters SET common_function_id = ?, category_id = ?, equivalence = ?, equivalence_note = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?").run(next.common_function_id, next.category_id, next.equivalence, next.equivalence_note, row.id);
-      audit({ entityType: 'parameter', entityId: row.id, operation: 'map_common_function', previous: { common_function_id: row.common_function_id, category_id: row.category_id, equivalence: row.equivalence }, next, userId: admin.id, source: `map-functions:${mapFile}` });
-    }
-    rep.parameters.linked++;
-    rep.byFunction[e.common_function] = (rep.byFunction[e.common_function] ?? 0) + 1;
-  }
-  for (const e of (map.registers ?? []) as any[]) {
-    rep.registers.listed++;
-    const f = fn.get(e.common_function);
-    if (!f) { problems.push(`register ${e.address}: unknown common_function "${e.common_function}"`); continue; }
-    const rows = db.prepare('SELECT id, common_function_id FROM modbus_registers WHERE model_id = ? AND original_address = ?').all(model.id, e.address) as any[];
-    if (!rows.length) { rep.registers.missing++; problems.push(`register ${e.address}: not found in ${rep.model}`); continue; }
-    for (const row of rows) {
-      if (row.common_function_id && !overwrite) { rep.registers.kept++; continue; }
-      if (apply) {
-        db.prepare("UPDATE modbus_registers SET common_function_id = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?").run(f.id, row.id);
-        audit({ entityType: 'modbus_register', entityId: row.id, operation: 'map_common_function', previous: { common_function_id: row.common_function_id }, next: { common_function_id: f.id }, userId: admin.id, source: `map-functions:${mapFile}` });
-      }
-      rep.registers.linked++;
-    }
-  }
-});
-run();
+const rep = applyFunctionMapFile(db, mapFile, { apply, overwrite: flag('--overwrite') });
+const problems: string[] = rep.problems ?? [];
 console.log(JSON.stringify({ mode: apply ? 'APPLIED' : 'dry run (add --apply to write)', ...rep, problems: problems.slice(0, 60), problemCount: problems.length }, null, 2));
-process.exit(problems.length ? 2 : 0);
+process.exit(rep.status !== 'ok' || problems.length ? 2 : 0);

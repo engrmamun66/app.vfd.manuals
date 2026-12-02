@@ -109,7 +109,7 @@ A freshly imported model has `common_function = null` on every parameter, so it 
 4. dry run until `problems` is empty, then `npm run backup` and `npm run -s map:functions -- data/function-maps/<file>.json --apply`;
 5. check that the model has parameters in the category menus (count per category).
 
-Skipping this step is the usual reason a new model looks empty in the category menus. The map file and the function-mapping server command file (`how-to/after-import-vfd/function-mapping-commands/`) are part of the deliverables.
+Skipping this step is the usual reason a new model looks empty in the category menus. The map file and its migration entry are part of the deliverables.
 
 ### Update the manual-links list (automatic)
 
@@ -145,7 +145,7 @@ npm run topics:pages -- --apply
 No restart needed. Refresh the page.
 ````
 
-The function-linking commands do NOT go into this file. They go into their own file `how-to/after-import-vfd/function-mapping-commands/command__<Brand>-<Model>-functions.md` (create the folder if missing), written as described in step 7 of `.claude/skills/map-vfd-functions/SKILL.md` (git pull, backup, dry run, then `--apply`). The map file `data/function-maps/<brand-slug>-<model-slug>.json` is committed to git, so `git pull` brings it to the server. Run order on the server: this file first (imports the manual), then the function-mapping file.
+The function-linking does NOT go into this file. It is a **migration** (step 7 of `.claude/skills/map-vfd-functions/SKILL.md`): add one entry at the end of `server/src/db/migrations.ts` that calls `mapFunctions('<brand-slug>-<model-slug>.json')`; the map file is in git, so the server applies it by itself on the next start (after an automatic backup). A model that is not on the server yet is skipped by the migration, so on the server: run THIS command file first (imports the manual), then deploy the code with the migration (`git pull`, `npm run build`, restart). If the code was deployed first, run the map once by hand: `npm run -s map:functions -- data/function-maps/<file>.json --apply`.
 
 Background and rules: `how-to/after-import-vfd/after-import-vfd.md`. Mention the new file in the report. Do not commit unless the user says so.
 
@@ -157,9 +157,9 @@ Background and rules: `how-to/after-import-vfd/after-import-vfd.md`. Mention the
 - Anything not extractable or uncertain, with page numbers.
 - The server command file created in `how-to/after-import-vfd/` (name).
 - Whether the "Imported?" column of the manual-links list changed (script output).
-- Common-function links: how many parameters / registers were linked and the count per category menu; the map file name and the file in `function-mapping-commands/`.
+- Common-function links: how many parameters / registers were linked and the count per category menu; the map file name and the migration version.
 - Where to look in the app: All Parameters (model tab + Importance filter), Register Explorer, the manual-topic menus (Faults, Alarms, Warnings, Troubleshooting, Wiring & Terminals, Installation, Safety, Specifications, Communication, Maintenance, Notes), Manuals (Library). Page images get the selectable text layer by themselves (no extra step). A new model is unlocked for free users unless the Super Admin locks it in Premium Settings.
 
 Do not restart the server; the running app shows the new data after a page refresh.
 
-Undo an import (wrong or incomplete manual): `npm run backup`, then `npm run -s manual:remove -- --model "<Model>" --brand "<Brand>"` (dry run) and `... --apply`. It removes the model, its manual pages and knowledge items, refuses when the model has parameters / registers or when users have bookmarks / annotations on it, and works by name so the same command runs on the server (put it in `how-to/after-import-vfd/remove-commands/command__<Brand>-<Model>-remove.md`). Also delete the model's curated JSON and its import command file, otherwise a new import is blocked by the old curated file.
+Undo an import (wrong or incomplete manual): `npm run backup`, then `npm run -s manual:remove -- --model "<Model>" --brand "<Brand>"` (dry run) and `... --apply`. It removes the model, its manual pages and knowledge items, refuses when the model has parameters / registers or when users have bookmarks / annotations on it, and works by name. For production do the removal as a **migration** (add an entry at the end of `server/src/db/migrations.ts` with `run: (db) => { removeModelManual(db, { brand: '<Brand>', model: '<Model>', apply: true, source: 'migration:<n>' }); }`), not as a hand-typed server command: the server runs it on the next start after an automatic backup, and it skips (never fails) when users have bookmarks / annotations on the manual or the model is not there. Also remove the model's entry from `data/incoming-models.json` only if it must not show as Incoming. Also delete the model's curated JSON and its import command file, otherwise a new import is blocked by the old curated file.

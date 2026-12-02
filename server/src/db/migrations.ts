@@ -3,11 +3,23 @@
  * RULES (master prompt §29.9): never edit an applied migration, never drop/recreate tables
  * holding data, add new migrations at the end only. Each runs inside a transaction.
  */
+import path from 'node:path';
+import type Database from 'better-sqlite3';
+import { config } from '../config.js';
+import { applyFunctionMapFile, removeModelManual } from './data-ops.js';
+
 export interface Migration {
   version: number;
   name: string;
   sql: string;
+  /** Optional data operation run after the SQL, in the same transaction (see data-ops.ts). */
+  run?: (db: Database.Database) => void;
 }
+
+/** Migration helper: link one model's parameters to the common functions from data/function-maps/<file>. A model that is not on this database is skipped. */
+const mapFunctions = (...files: string[]) => (db: Database.Database) => {
+  for (const f of files) applyFunctionMapFile(db, path.join(config.root, 'data', 'function-maps', f), { apply: true });
+};
 
 export const migrations: Migration[] = [
   {
@@ -949,5 +961,19 @@ CREATE INDEX idx_ann_folder ON research_annotations(user_id, folder_id);
 -- "New" badge on a model tab until this date (YYYY-MM-DD); set when a model is imported, editable by the Super Admin
 ALTER TABLE models ADD COLUMN new_until TEXT;
 `,
+  },
+  {
+    version: 24,
+    name: 'remove_mitsubishi_fr_e800_connection_manual',
+    sql: '',
+    // the Connection manual has no parameter list; it is replaced later by the Function manual. Refuses (skips) when users have bookmarks / annotations on it.
+    run: (db) => { removeModelManual(db, { brand: 'Mitsubishi Electric', model: 'FR-E800', apply: true, source: 'migration:24' }); },
+  },
+  {
+    version: 25,
+    name: 'function_maps_batch_1',
+    sql: '',
+    // common-function links (category menus) for models imported without them; existing links are kept
+    run: mapFunctions('emerson-unidrive-spm.json', 'hitachi-wj200.json', 'hyundai-n700e.json', 'inovance-md200.json', 'inovance-md520.json', 'l-t-sx2000.json'),
   },
 ];

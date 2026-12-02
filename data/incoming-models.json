@@ -16,7 +16,6 @@
     { "brand": "Inovance", "name": "MD520", "label": "Inovance MD520", "match": "md520" },
     { "brand": "L&T", "name": "SX2000", "label": "L&T SX2000", "match": "sx2000" },
     { "brand": "Lenze", "name": "i550 cabinet", "label": "Lenze i550", "match": "i550" },
-    { "brand": "Mitsubishi Electric", "name": "FR-E800", "label": "Mitsubishi FR-E800", "match": "fr-e800" },
     { "brand": "Panasonic", "name": "VF200 (AVF200)", "label": "Panasonic VF200", "match": "vf200" },
     { "brand": "Schneider Electric", "name": "Altivar Machine ATV320", "label": "Schneider ATV320", "match": "atv320" },
     { "brand": "Shihlin Electric", "name": "SL3", "label": "Shihlin SL3", "match": "sl3" },
