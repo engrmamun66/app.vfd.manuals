@@ -1256,3 +1256,8 @@ body:has(.impersonation-bar) .pv-full .page-img-wrap { max-height: calc(100vh - 
 .more-menu-list button:hover { background: var(--bg-hover); }
 .more-menu-list .danger { color: #b91c1c; }
 @media (max-width: 960px) { .start-card { grid-column: 1 / -1; } }
+
+.tb-settings { display: none; align-items: center; gap: 6px; white-space: nowrap; }
+@media (max-width: 960px) { .tb-settings { display: inline-flex; } }
+@media (max-width: 960px) { .page-toolbar .tb-pdf { display: none !important; } }
+@media (max-width: 960px) { .topbar .page-toolbar { justify-content: space-around; gap: 6px; } }

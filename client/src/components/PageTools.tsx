@@ -32,7 +32,7 @@ export function useSplitAvailable() {
 }
 
 /** Global header toolbar: [Split — only where supported] [Notes] [Save] [Open PDF — always last]. */
-export function PageToolbar() {
+export function PageToolbar({ extra }: { extra?: ReactNode } = {}) {
   const { info } = useContext(PageToolsCtx);
   const adminPage = useLocation().pathname.startsWith('/superadmin'); // no notes / bookmarks on Superadmin Panel pages
   return (
@@ -40,6 +40,7 @@ export function PageToolbar() {
       {!adminPage && <AnnotationDisplayControl />}
       {!adminPage && <SaveBookmarkButton title={info?.title} context={info?.context ?? {}} />}
       <span className="tb-pdf"><OriginalPdfButton modelId={info?.modelId} /></span>
+      {extra}
     </div>
   );
 }
