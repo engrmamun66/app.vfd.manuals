@@ -257,6 +257,15 @@ function ShellInner() {
   }, []);
   useEffect(() => { setNavOpen(false); }, [loc.pathname]);
   const rail = !isMobile && collapsed;
+  // mobile drawer: a leftward swipe closes it
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const swipeStart = (e: React.TouchEvent) => { swipe.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; };
+  const swipeEnd = (e: React.TouchEvent) => {
+    const st = swipe.current; swipe.current = null;
+    if (!st || !isMobile) return;
+    const dx = e.changedTouches[0].clientX - st.x, dy = e.changedTouches[0].clientY - st.y;
+    if (dx < -50 && Math.abs(dx) > Math.abs(dy) * 1.5) setNavOpen(false);
+  };
   const [moreOpen, setMoreOpen] = useState(false); // sidebar "overlay menu" (Settings, Get Pro, Bookmarks, Annotations)
   const [tbOpen, setTbOpen] = useState(false); // mobile header: Annotations / Save / Open PDF row
   useEffect(() => { setMoreOpen(false); }, [loc.pathname]);
@@ -359,8 +368,8 @@ function ShellInner() {
       </div>
     )}
     <div className={`app ${!isMobile && collapsed ? 'collapsed' : ''} ${isMobile && navOpen ? 'nav-open' : ''}`}>
-      {isMobile && navOpen && <div className="nav-backdrop" onClick={() => setNavOpen(false)} aria-hidden="true" />}
-      <aside className="sidebar" aria-label="Main navigation" aria-hidden={isMobile ? !navOpen : undefined}>
+      {isMobile && navOpen && <div className="nav-backdrop" onClick={() => setNavOpen(false)} onTouchStart={swipeStart} onTouchEnd={swipeEnd} aria-hidden="true" />}
+      <aside className="sidebar" onTouchStart={swipeStart} onTouchEnd={swipeEnd} aria-label="Main navigation" aria-hidden={isMobile ? !navOpen : undefined}>
         <div className="nav-sticky">
         <Link to="/" className="brand" title="Go to Dashboard" aria-label="VFD Knowledge Base — go to Dashboard"><span className="brand-flip" aria-hidden="true"><img src="/favicon.svg" alt="" width="34" height="34" className="brand-logo bf-front" /><img src="/neta-logo.jpg" alt="" width="34" height="34" className="brand-logo bf-back" /><i className="bf-side bf-right" /><i className="bf-side bf-left" /></span><div className="brand-txt"><b>VFD Knowledge Base</b><span className="brand-powered" aria-label="Powered by NETA"><span className="bp-text" aria-hidden="true">{Array.from('Powered by NETA').map((c, k) => <em key={k} style={{ animationDelay: `${k * 0.09}s` }}>{c === ' ' ? ' ' : c}</em>)}</span><span className="bp-lines" aria-hidden="true"><i className="bp-line" /><i className="bp-line" /><i className="bp-line" /></span></span></div></Link>
         <div className="nav-filter"><SearchBox icon="filter" placeholder="Filter menu…" value={navQ} onChange={setNavQ} aria-label="Filter menu" onKeyDown={(e) => { if (e.key === 'Escape') setNavQ(''); if (e.key === 'Enter' && firstMatch) { nav(firstMatch); setNavQ(''); } }} />
@@ -390,7 +399,7 @@ function ShellInner() {
               );
               if (to !== '/parameters') return <Nav key={to} to={to} sub={sub}>{label}</Nav>;
               return (
-                <div key={to} className="nav-parent">
+                <div key={to} className="nav-parent" onClickCapture={(e) => { if (isMobile && !catsOpen && (e.target as HTMLElement).closest('a.nav-link')) toggleCats(); /* mobile: opening All Parameters also expands its categories */ }}>
                   <Nav to={to}>{label}</Nav>
                   <button type="button" className="nav-toggle ghost" aria-expanded={catsOpen} aria-label={catsOpen ? 'Collapse parameter categories' : 'Expand parameter categories'} title={catsOpen ? 'Collapse' : 'Expand'} onClick={toggleCats}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: catsOpen ? 'rotate(90deg)' : 'none', transition: 'transform .15s' }}><path d="M9 6l6 6-6 6" /></svg></button>
                 </div>
