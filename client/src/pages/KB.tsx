@@ -54,10 +54,6 @@ export function Dashboard() {
           {!(data.manuals ?? []).length && <tr><td colSpan={4} className="muted">No manuals imported yet.</td></tr>}</tbody>
         {(data.manuals ?? []).length > 0 && <tfoot><tr><th colSpan={2}>Total ({data.manuals.length} manuals)</th><th className="num">{data.manuals.reduce((n: number, d: any) => n + (d.pages ?? 0), 0)}</th><th /></tr></tfoot>}</table></div>
       )}
-      <h2 style={{ marginTop: 20 }}>Recently updated technical records</h2>
-      <div className="table-wrap"><table><thead><tr><th>Type</th><th>Code / Address</th><th>Name</th><th>Model</th><th>Verification</th><th>Updated</th></tr></thead>
-        <tbody>{data.recentlyUpdated.map((r: any) => <tr key={r.type + r.id}><td>{r.type === 'parameter' ? 'Parameter' : 'Register'}</td><td className="code"><Link to={`/${r.type === 'parameter' ? 'parameter' : 'register'}/${r.id}`}>{r.label}</Link></td><td>{r.name}</td><td>{r.brand} {r.model}</td><td><VerifBadge s={r.verification_status} /></td><td className="small-text">{fmtDate(r.updated_at)}</td></tr>)}
-          {!data.recentlyUpdated.length && <tr><td colSpan={6} className="muted">No technical records yet. Import documents, then approve staged records in the Verification Center.</td></tr>}</tbody></table></div>
     </div>
   );
 }

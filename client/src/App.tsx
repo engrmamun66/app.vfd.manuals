@@ -110,6 +110,8 @@ const alnum = (x: string) => x.toLowerCase().replace(/[^a-z0-9]/g, '');
  * A picked model stays in the box as a short chip and the search then runs only inside the manuals of the picked models.
  */
 function GlobalSearch() {
+  const [phone, setPhone] = useState(() => window.matchMedia?.('(max-width: 960px)').matches ?? false);
+  useEffect(() => { const mq = window.matchMedia?.('(max-width: 960px)'); if (!mq) return; const on = () => setPhone(mq.matches); mq.addEventListener('change', on); return () => mq.removeEventListener('change', on); }, []);
   const [q, setQ] = useState('');
   const [picked, setPicked] = useState<ModelRow[]>([]);
   const [open, setOpen] = useState(false);
@@ -192,7 +194,7 @@ function GlobalSearch() {
         <input
           ref={inputRef}
           title={`Search (${mod} + K). Type @ to search inside chosen VFD manuals`}
-          placeholder={picked.length ? 'Search in the selected VFD…' : `Search anything, @ = pick a VFD ( ${mod} + K )`}
+          placeholder={picked.length ? 'Search in the selected VFD…' : phone ? 'Search anything' : `Search anything, @ = pick a VFD ( ${mod} + K )`}
           value={q}
           onChange={(e) => { if (searchLocked) { lockedMsg(); return; } setQ(e.target.value); setOpen(true); }}
           onFocus={() => { if (searchLocked) { inputRef.current?.blur(); lockedMsg(); return; } setOpen(true); }}
@@ -439,7 +441,7 @@ function ShellInner() {
         <TitleLinePdf scrollRef={mainRef} />
         <div className={`topbar ${tbOpen ? 'tb-open' : ''}`}>
           <button className="ghost icon-btn" onClick={toggleSidebar} aria-label={(isMobile ? !navOpen : collapsed) ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={isMobile ? navOpen : !collapsed} title={`${collapsed ? 'Expand sidebar' : 'Collapse sidebar'} (${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} + /)`}>☰</button>
-          {settings?.ui_settings?.compact_ui === true && ((window.history.state?.idx as number | undefined) ?? 0) > 0 && <button type="button" className="small topbar-back" onClick={() => nav(-1)} title="Back to the previous page (keeps its filters)" aria-label="Back">← Back</button>}
+          {settings?.ui_settings?.compact_ui === true && ((window.history.state?.idx as number | undefined) ?? 0) > 0 && <button type="button" className="small topbar-back" onClick={() => nav(-1)} title="Back to the previous page (keeps its filters)" aria-label="Back"><svg className="back-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" /></svg><span className="back-txt">Back</span></button>}
           <GlobalSearch />
           <button type="button" className="ghost icon-btn tb-toggle" aria-expanded={tbOpen} aria-label={tbOpen ? 'Hide page tools' : 'Show page tools'} title={tbOpen ? 'Hide Annotations, Save and Open PDF' : 'Show Annotations, Save and Open PDF'} onClick={() => setTbOpen((o) => !o)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: tbOpen ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }}><path d="M6 9l6 6 6-6" /></svg></button>
           <span className="spacer" />

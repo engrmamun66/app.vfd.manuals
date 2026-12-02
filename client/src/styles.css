@@ -1261,3 +1261,13 @@ body:has(.impersonation-bar) .pv-full .page-img-wrap { max-height: calc(100vh - 
 @media (max-width: 960px) { .tb-settings { display: inline-flex; } }
 @media (max-width: 960px) { .page-toolbar .tb-pdf { display: none !important; } }
 @media (max-width: 960px) { .topbar .page-toolbar { justify-content: space-around; gap: 6px; } }
+
+/* Back button: bold arrow + text on desktop, bold arrow only on mobile */
+.topbar-back { gap: 6px; }
+@media (max-width: 960px) {
+  .topbar .topbar-back { padding: 0 10px; }
+  .topbar-back .back-txt { display: none; }
+  .topbar .search { overflow: hidden; }
+  .topbar .searchbox input { min-width: 0; text-overflow: ellipsis; }
+  .topbar .searchbox input::placeholder { text-overflow: ellipsis; }
+}
