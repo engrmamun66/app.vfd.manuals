@@ -976,4 +976,10 @@ ALTER TABLE models ADD COLUMN new_until TEXT;
     // common-function links (category menus) for models imported without them; existing links are kept
     run: mapFunctions('emerson-unidrive-spm.json', 'hitachi-wj200.json', 'hyundai-n700e.json', 'inovance-md200.json', 'inovance-md520.json', 'l-t-sx2000.json'),
   },
+  {
+    version: 26,
+    name: 'function_maps_vacon_100_industrial',
+    sql: '',
+    run: mapFunctions('vacon-danfoss-vacon-100-industrial.json'),
+  },
 ];

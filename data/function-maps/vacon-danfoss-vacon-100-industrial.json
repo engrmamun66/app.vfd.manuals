@@ -1,0 +1,1105 @@
+{
+ "brand": "Vacon (Danfoss)",
+ "model": "Vacon 100 INDUSTRIAL",
+ "parameters": [
+  {
+   "code": "P1.3",
+   "common_function": "minimum-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.4",
+   "common_function": "maximum-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.5",
+   "common_function": "acceleration-time-1",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.6",
+   "common_function": "deceleration-time-1",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.9",
+   "common_function": "rated-motor-voltage",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.10",
+   "common_function": "rated-motor-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.11",
+   "common_function": "rated-motor-speed",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.12",
+   "common_function": "rated-motor-current",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.13",
+   "common_function": "motor-power-factor",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.14",
+   "common_function": "energy-saving",
+   "equivalence": "Insufficient Documentation",
+   "equivalence_note": "Only name Energy Optimization (Disabled/Enabled) given; no description."
+  },
+  {
+   "code": "P1.15",
+   "common_function": "motor-auto-tuning",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Named Identification; options No action, At standstill, With rotation."
+  },
+  {
+   "code": "P1.17",
+   "common_function": "stop-method",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.18",
+   "common_function": "auto-restart",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Named Automatic Reset (Disabled/Enabled); fault reset, not restart-retry details."
+  },
+  {
+   "code": "P1.21",
+   "common_function": "command-source",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Remote Control Place: I/O control or Fieldbus control."
+  },
+  {
+   "code": "P1.22",
+   "common_function": "frequency-source",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.23",
+   "common_function": "frequency-source",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Reference selection for one control place (keypad/fieldbus/I/O B); options as P1.22."
+  },
+  {
+   "code": "P1.24",
+   "common_function": "frequency-source",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Reference selection for one control place (keypad/fieldbus/I/O B); options as P1.22."
+  },
+  {
+   "code": "P1.32.1",
+   "common_function": "frequency-source",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Reference selection for one control place (keypad/fieldbus/I/O B); options as P1.22."
+  },
+  {
+   "code": "P1.25",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Covers only AI signal range (0..10 V/0..20 mA or 2..10 V/4..20 mA), not gain/bias."
+  },
+  {
+   "code": "P1.26",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Covers only AI signal range (0..10 V/0..20 mA or 2..10 V/4..20 mA), not gain/bias."
+  },
+  {
+   "code": "P1.27",
+   "common_function": "relay-output-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.28",
+   "common_function": "relay-output-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.29",
+   "common_function": "relay-output-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.30",
+   "common_function": "analog-output-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.31.1",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.31.2",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.31.3",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.33.1",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.33.2",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.33.3",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.33.4",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.33.5",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.33.6",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.33.7",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.34.10",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.35.5",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.36.3",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.33.8",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Only the preset frequency selection mode (binary coded / number of inputs)."
+  },
+  {
+   "code": "P1.32.9",
+   "common_function": "fault-reset-command",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.33.10",
+   "common_function": "fault-reset-command",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.34.1",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One PID parameter (gain/integration/derivation/feedback/setpoint) only."
+  },
+  {
+   "code": "P1.34.2",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One PID parameter (gain/integration/derivation/feedback/setpoint) only."
+  },
+  {
+   "code": "P1.34.3",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One PID parameter (gain/integration/derivation/feedback/setpoint) only."
+  },
+  {
+   "code": "P1.34.4",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One PID parameter (gain/integration/derivation/feedback/setpoint) only."
+  },
+  {
+   "code": "P1.34.5",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One PID parameter (gain/integration/derivation/feedback/setpoint) only."
+  },
+  {
+   "code": "P1.34.6",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One PID parameter (gain/integration/derivation/feedback/setpoint) only."
+  },
+  {
+   "code": "P1.34.7",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One sleep/wake-up parameter (frequency limit/delay/level) only."
+  },
+  {
+   "code": "P1.34.8",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One sleep/wake-up parameter (frequency limit/delay/level) only."
+  },
+  {
+   "code": "P1.34.9",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One sleep/wake-up parameter (frequency limit/delay/level) only."
+  },
+  {
+   "code": "P1.35.1",
+   "common_function": "control-mode",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.35.2",
+   "common_function": "torque-boost",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Named Auto Torque Boost (Disabled/Enabled)."
+  },
+  {
+   "code": "P1.35.3",
+   "common_function": "acceleration-time-2",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.35.4",
+   "common_function": "deceleration-time-2",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.35.6",
+   "common_function": "vf-pattern",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P1.35.7",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One point/parameter of the U/f curve only."
+  },
+  {
+   "code": "P1.35.8",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One point/parameter of the U/f curve only."
+  },
+  {
+   "code": "P1.35.9",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One point/parameter of the U/f curve only."
+  },
+  {
+   "code": "P1.35.10",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One point/parameter of the U/f curve only."
+  },
+  {
+   "code": "P1.35.11",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One point/parameter of the U/f curve only."
+  },
+  {
+   "code": "P1.35.14",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One DC braking parameter (current/time at stop/start frequency) only."
+  },
+  {
+   "code": "P1.35.15",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One DC braking parameter (current/time at stop/start frequency) only."
+  },
+  {
+   "code": "P1.35.16",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One DC braking parameter (current/time at stop/start frequency) only."
+  },
+  {
+   "code": "P3.1.1.1",
+   "common_function": "rated-motor-voltage",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.1.1.2",
+   "common_function": "rated-motor-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.1.1.3",
+   "common_function": "rated-motor-speed",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.1.1.4",
+   "common_function": "rated-motor-current",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.1.1.5",
+   "common_function": "motor-power-factor",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.1.1.6",
+   "common_function": "rated-motor-power",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.1.2.1",
+   "common_function": "control-mode",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Options: Frequency control, Speed control, Torque control."
+  },
+  {
+   "code": "P3.1.2.3",
+   "common_function": "carrier-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Named Switching Frequency, 1.5 kHz to max switching frequency."
+  },
+  {
+   "code": "P3.1.2.4",
+   "common_function": "motor-auto-tuning",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Named Identification; options No action, At standstill, With rotation."
+  },
+  {
+   "code": "P3.1.2.10",
+   "common_function": "overvoltage-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Named Overvoltage Control, Disabled/Enabled."
+  },
+  {
+   "code": "P3.1.2.11",
+   "common_function": "undervoltage-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Named Undervoltage Control, Disabled/Enabled."
+  },
+  {
+   "code": "P3.1.2.12",
+   "common_function": "energy-saving",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Named Energy Optimization, Disabled/Enabled."
+  },
+  {
+   "code": "P3.1.3.2",
+   "common_function": "torque-limit",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Motor Torque Limit only (motoring side), 0-300%."
+  },
+  {
+   "code": "P3.1.3.3",
+   "common_function": "torque-limit",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Generator Torque Limit only (generating side), 0-300%."
+  },
+  {
+   "code": "P3.1.4.1",
+   "common_function": "vf-pattern",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "U/f Ratio: Linear, Squared, Programmable."
+  },
+  {
+   "code": "P3.1.4.9",
+   "common_function": "torque-boost",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Named Auto Torque Boost, Disabled/Enabled."
+  },
+  {
+   "code": "P3.1.4.10",
+   "common_function": "torque-boost",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Torque Boost Motor Gain only."
+  },
+  {
+   "code": "P3.1.4.11",
+   "common_function": "torque-boost",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Torque Boost Generator Gain only."
+  },
+  {
+   "code": "P3.2.1",
+   "common_function": "command-source",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Remote Control Place: I/O control or Fieldbus control."
+  },
+  {
+   "code": "P3.2.2",
+   "common_function": "local-remote",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.2.5",
+   "common_function": "stop-method",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Stop Function: Coasting or Ramping."
+  },
+  {
+   "code": "P3.3.1.1",
+   "common_function": "minimum-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.3.1.2",
+   "common_function": "maximum-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.3.1.3",
+   "common_function": "frequency-upper-limit",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Positive Frequency Reference Limit, -320 to 320 Hz."
+  },
+  {
+   "code": "P3.3.1.4",
+   "common_function": "frequency-lower-limit",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Negative Frequency Reference Limit, -320 to 320 Hz."
+  },
+  {
+   "code": "P3.3.1.5",
+   "common_function": "frequency-source",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "I/O Control Reference A Selection; selects among presets, keypad, fieldbus, AI, PID etc."
+  },
+  {
+   "code": "P3.3.1.6",
+   "common_function": "frequency-source",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "I/O Control Reference B Selection; see P3.3.1.5."
+  },
+  {
+   "code": "P3.3.1.7",
+   "common_function": "frequency-source",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Keypad Control Reference Selection."
+  },
+  {
+   "code": "P3.3.1.10",
+   "common_function": "frequency-source",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Fieldbus Control Reference Selection."
+  },
+  {
+   "code": "P3.3.1.8",
+   "common_function": "keypad-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.3.3.1",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Preset Frequency Mode only: Binary coded or Number of inputs."
+  },
+  {
+   "code": "P3.3.3.2",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.3.3.3",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.3.3.4",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.3.3.5",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.3.3.6",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.3.3.7",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.3.3.8",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.3.3.9",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.3.3.10",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Preset Frequency Selection 0: digital input selecting preset step."
+  },
+  {
+   "code": "P3.3.3.11",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Preset Frequency Selection 1: digital input selecting preset step."
+  },
+  {
+   "code": "P3.3.3.12",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Preset Frequency Selection 2: digital input selecting preset step."
+  },
+  {
+   "code": "P3.3.6.4",
+   "common_function": "jog-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.3.6.5",
+   "common_function": "jog-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.3.6.6",
+   "common_function": "jog-accel-decel",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Jogging Ramp, single time 0.1-300 s."
+  },
+  {
+   "code": "P3.4.1.1",
+   "common_function": "s-curve",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Ramp 1 Shape, 0-100%."
+  },
+  {
+   "code": "P3.4.2.1",
+   "common_function": "s-curve",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Ramp 2 Shape, 0-100%."
+  },
+  {
+   "code": "P3.4.1.2",
+   "common_function": "acceleration-time-1",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.4.1.3",
+   "common_function": "deceleration-time-1",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.4.2.2",
+   "common_function": "acceleration-time-2",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.4.2.3",
+   "common_function": "deceleration-time-2",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.4.4.1",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "DC Brake Current."
+  },
+  {
+   "code": "P3.4.4.2",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "DC Braking Time at Stop."
+  },
+  {
+   "code": "P3.4.4.3",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Frequency to Start DC Braking at Ramp Stop."
+  },
+  {
+   "code": "P3.5.1.13",
+   "common_function": "fault-reset-command",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.5.1.14",
+   "common_function": "fault-reset-command",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Digital input resets faults when OPEN instead of CLOSED."
+  },
+  {
+   "code": "P3.5.1.7",
+   "common_function": "command-source",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Digital input that forces the control place to I/O B only."
+  },
+  {
+   "code": "P3.5.1.9",
+   "common_function": "command-source",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Digital input that forces control place to fieldbus only."
+  },
+  {
+   "code": "P3.5.1.10",
+   "common_function": "command-source",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Digital input that forces control place to keypad only."
+  },
+  {
+   "code": "P3.5.1.19",
+   "common_function": "acceleration-time-2",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Digital input selecting Ramp 2 (Acceleration Time 2 and Deceleration Time 2) instead of Ramp 1."
+  },
+  {
+   "code": "P3.5.1.21",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Digital input that selects the preset frequency; not the frequency value itself."
+  },
+  {
+   "code": "P3.5.1.22",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Digital input that selects the preset frequency; not the frequency value itself."
+  },
+  {
+   "code": "P3.5.1.23",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Digital input that selects the preset frequency; not the frequency value itself."
+  },
+  {
+   "code": "P3.5.1.41",
+   "common_function": "jog-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Digital input that enables/activates jogging reference; not the jog frequency value."
+  },
+  {
+   "code": "P3.5.1.42",
+   "common_function": "jog-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Digital input that enables/activates jogging reference; not the jog frequency value."
+  },
+  {
+   "code": "P3.5.1.43",
+   "common_function": "jog-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Digital input that enables/activates jogging reference; not the jog frequency value."
+  },
+  {
+   "code": "P3.5.2.1.4",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Custom minimum/maximum scaling of the analog input signal in %."
+  },
+  {
+   "code": "P3.5.2.1.5",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Custom minimum/maximum scaling of the analog input signal in %."
+  },
+  {
+   "code": "P3.5.2.2.4",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Custom minimum/maximum scaling of the analog input signal in %."
+  },
+  {
+   "code": "P3.5.2.2.5",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Custom minimum/maximum scaling of the analog input signal in %."
+  },
+  {
+   "code": "P3.5.2.3.4",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Custom minimum/maximum scaling of the analog input signal in %."
+  },
+  {
+   "code": "P3.5.2.3.5",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Custom minimum/maximum scaling of the analog input signal in %."
+  },
+  {
+   "code": "P3.5.2.4.4",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Custom minimum/maximum scaling of the analog input signal in %."
+  },
+  {
+   "code": "P3.5.2.4.5",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Custom minimum/maximum scaling of the analog input signal in %."
+  },
+  {
+   "code": "P3.5.2.5.4",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Custom minimum/maximum scaling of the analog input signal in %."
+  },
+  {
+   "code": "P3.5.2.5.5",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Custom minimum/maximum scaling of the analog input signal in %."
+  },
+  {
+   "code": "P3.5.2.6.4",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Custom minimum/maximum scaling of the analog input signal in %."
+  },
+  {
+   "code": "P3.5.2.6.5",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Custom minimum/maximum scaling of the analog input signal in %."
+  },
+  {
+   "code": "P3.5.3.2.1",
+   "common_function": "relay-output-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.5.3.2.4",
+   "common_function": "relay-output-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.5.3.2.7",
+   "common_function": "relay-output-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.5.4.1.1",
+   "common_function": "analog-output-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.7.1",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.7.2",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.7.3",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.7.4",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.7.5",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.7.6",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.9.1.3",
+   "common_function": "phase-loss-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Input phase fault setting: 3-phase or 1-phase supply support; covers input side only"
+  },
+  {
+   "code": "P3.9.1.5",
+   "common_function": "phase-loss-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Response to output phase fault only; same options as P3.9.1.2"
+  },
+  {
+   "code": "P3.9.1.6",
+   "common_function": "comm-loss-action",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Response to fieldbus communication fault: no action, alarm, alarm + preset fault frequency, fault"
+  },
+  {
+   "code": "P3.9.1.12",
+   "common_function": "ground-fault-protection",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Earth fault response; available only in enclosure sizes MR7-MR12"
+  },
+  {
+   "code": "P3.9.2.1",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Motor thermal protection response (no action, alarm, fault)"
+  },
+  {
+   "code": "P3.9.2.3",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Zero speed cooling factor parameter of motor thermal protection"
+  },
+  {
+   "code": "P3.9.2.4",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Motor thermal time constant parameter of motor thermal protection"
+  },
+  {
+   "code": "P3.9.2.5",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Motor thermal loadability parameter of motor thermal protection"
+  },
+  {
+   "code": "P3.9.3.1",
+   "common_function": "stall-prevention",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Motor stall fault response (no action, alarm, fault); stall protection, not prevention"
+  },
+  {
+   "code": "P3.9.3.2",
+   "common_function": "stall-prevention",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Stall current limit parameter of stall protection"
+  },
+  {
+   "code": "P3.9.3.3",
+   "common_function": "stall-prevention",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Stall time limit parameter of stall protection"
+  },
+  {
+   "code": "P3.9.3.4",
+   "common_function": "stall-prevention",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Stall frequency limit parameter of stall protection"
+  },
+  {
+   "code": "P3.9.5.1",
+   "common_function": "emergency-deceleration",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Quick stop mode selection: coasting, quick stop deceleration time, or stop according to stop mode"
+  },
+  {
+   "code": "P3.9.5.3",
+   "common_function": "emergency-deceleration",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.10.1",
+   "common_function": "auto-restart",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P3.10.2",
+   "common_function": "auto-restart",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Selects restart function after automatic reset: flying start or according to P3.2.4"
+  },
+  {
+   "code": "P3.10.3",
+   "common_function": "auto-restart",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Wait time of automatic reset"
+  },
+  {
+   "code": "P3.10.4",
+   "common_function": "auto-restart",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Trial time of automatic reset"
+  },
+  {
+   "code": "P3.10.5",
+   "common_function": "auto-restart",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Number of trials of automatic reset"
+  },
+  {
+   "code": "P3.11.6",
+   "common_function": "parameter-lock",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Set ParamLock"
+  },
+  {
+   "code": "P3.11.7",
+   "common_function": "parameter-lock",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "ParamLock key used with parameter lock"
+  },
+  {
+   "code": "P3.13.1.1",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PID controller tuning term (gain/integration/derivation time) of the PID controller, not the whole PID function"
+  },
+  {
+   "code": "P3.13.1.2",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PID controller tuning term (gain/integration/derivation time) of the PID controller, not the whole PID function"
+  },
+  {
+   "code": "P3.13.1.3",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PID controller tuning term (gain/integration/derivation time) of the PID controller, not the whole PID function"
+  },
+  {
+   "code": "P3.13.5.1",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One sleep/wake-up setting (sleep frequency, delay, wake-up level or mode) of the PID sleep function, SP1/SP2"
+  },
+  {
+   "code": "P3.13.5.2",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One sleep/wake-up setting (sleep frequency, delay, wake-up level or mode) of the PID sleep function, SP1/SP2"
+  },
+  {
+   "code": "P3.13.5.3",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One sleep/wake-up setting (sleep frequency, delay, wake-up level or mode) of the PID sleep function, SP1/SP2"
+  },
+  {
+   "code": "P3.13.5.4",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One sleep/wake-up setting (sleep frequency, delay, wake-up level or mode) of the PID sleep function, SP1/SP2"
+  },
+  {
+   "code": "P3.13.5.5",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One sleep/wake-up setting (sleep frequency, delay, wake-up level or mode) of the PID sleep function, SP1/SP2"
+  },
+  {
+   "code": "P3.13.5.6",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One sleep/wake-up setting (sleep frequency, delay, wake-up level or mode) of the PID sleep function, SP1/SP2"
+  },
+  {
+   "code": "P3.13.5.7",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One sleep/wake-up setting (sleep frequency, delay, wake-up level or mode) of the PID sleep function, SP1/SP2"
+  },
+  {
+   "code": "P3.13.5.8",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One sleep/wake-up setting (sleep frequency, delay, wake-up level or mode) of the PID sleep function, SP1/SP2"
+  },
+  {
+   "code": "P5.6.2.1",
+   "common_function": "dynamic-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Brake Chopper Mode selects brake chopper operation (ID 2526); manual gives no further detail on braking resistor settings."
+  }
+ ],
+ "registers": []
+}
