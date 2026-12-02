@@ -14,7 +14,7 @@ export const popPos = (el: HTMLElement): PopPos => {
 /** Grid of the 20 default icons with "Remove icon". Closes on Escape, outside click and scroll. */
 export function IconPopup({ pos, value, onPick, onClose, anchor }: { pos: PopPos; value: string; onPick: (v: string) => void; onClose: () => void; anchor?: HTMLElement | null }) {
   useEffect(() => {
-    const close = (e: Event) => { const t = e.target as HTMLElement; if (!t.closest?.('.icon-pop') && t !== anchor) onClose(); };
+    const close = (e: Event) => { const t = e.target as HTMLElement; if (!t.closest?.('.icon-pop') && !anchor?.contains(t)) onClose(); };
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     document.addEventListener('mousedown', close); document.addEventListener('keydown', esc); window.addEventListener('scroll', close, true);
     return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc); window.removeEventListener('scroll', close, true); };

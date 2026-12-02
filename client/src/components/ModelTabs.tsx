@@ -39,7 +39,7 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
   };
   const [tip, setTip] = useState<TipState | null>(null);
   const { settings, updateSettings } = useAuth();
-  // double-click on the selected tab: set or remove its icon
+  // click on the selected tab: toggle the icon popup (set or remove its icon)
   const [iconFor, setIconFor] = useState<{ id: number; pos: PopPos; anchor: HTMLElement } | null>(null);
   const setIcon = (id: number, v: string) => {
     const next = { ...((settings?.model_icons ?? {}) as Record<string, string>) };
@@ -133,7 +133,7 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
       const missing = !!record && !isCurrent && !counterpart(m.id);
       const tip = !record ? `${m.brand} ${m.name}` : isCurrent ? `${m.brand} ${m.name} (this record)` : missing ? `${m.brand} ${m.name} — no equivalent record documented, opens the list` : `${m.brand} ${m.name} — open the equivalent record`;
       return (
-        <button key={m.id} data-i={n + 1} role="tab" aria-selected={selected === m.id && !incomingSel} className={`${selected === m.id && !incomingSel ? 'active' : ''} ${isCurrent ? 'current' : ''} ${missing ? 'dim' : ''}`} onClick={() => (modelLocked(m.id) ? openPlans(`${m.brand} ${m.name} is a Pro model.`) : choose(m.id))} onDoubleClick={(e) => { if (selected === m.id && !modelLocked(m.id)) { hide(); setIconFor({ id: m.id, pos: popPos(e.currentTarget), anchor: e.currentTarget }); } }} {...props(modelLocked(m.id) ? `${tip} — Pro` : tip)}>
+        <button key={m.id} data-i={n + 1} role="tab" aria-selected={selected === m.id && !incomingSel} className={`${selected === m.id && !incomingSel ? 'active' : ''} ${isCurrent ? 'current' : ''} ${missing ? 'dim' : ''}`} onClick={(e) => { if (modelLocked(m.id)) return openPlans(`${m.brand} ${m.name} is a Pro model.`); if (selected === m.id && !incomingSel) { hide(); const el = e.currentTarget; const pos = popPos(el); setIconFor((cur) => (cur?.id === m.id ? null : { id: m.id, pos, anchor: el })); return; } setIconFor(null); choose(m.id); }} {...props(modelLocked(m.id) ? `${tip} — Pro` : tip)}>
           {icon(m) && <span className="tab-icon" aria-hidden="true">{icon(m)} </span>}{label(m)}{modelLocked(m.id) && <span className="tab-lock" aria-hidden="true"> 🔒</span>}{m.new_until && m.new_until >= today && <span className="tab-badge new">New</span>}
         </button>
       );
