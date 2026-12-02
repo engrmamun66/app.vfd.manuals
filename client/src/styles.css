@@ -1271,3 +1271,26 @@ body:has(.impersonation-bar) .pv-full .page-img-wrap { max-height: calc(100vh - 
   .topbar .searchbox input { min-width: 0; text-overflow: ellipsis; }
   .topbar .searchbox input::placeholder { text-overflow: ellipsis; }
 }
+/* "All Parameters": expand/collapse arrow sits at the left, in the gutter before the icon */
+.nav-parent .nav-link { padding-right: 16px; }
+.nav-toggle { right: auto; left: 3px; padding: 2px 3px; z-index: 1; }
+.nav-parent .key-badge { right: 8px; }
+.nav-toggle { left: 2px; width: 18px; height: 22px; padding: 0; background: transparent !important; border: 0 !important; box-shadow: none; display: grid; place-items: center; border-radius: 4px; }
+.nav-toggle svg { width: 12px; height: 12px; }
+.nav-toggle:hover { background: var(--sidebar-hover, var(--bg-hover)) !important; }
+/* All Parameters has no icon: the arrow takes its place */
+.nav-parent .nav-link { padding-left: 26px; }
+/* Back: standard chevron on desktop, bold arrow on mobile */
+.topbar-back .back-ico { display: none; }
+@media (max-width: 960px) { .topbar-back .back-chev { display: none; } .topbar-back .back-ico { display: block; } }
+.nav-toggle { left: 12px; }
+.nav-parent .nav-link { padding-left: 36px; }
+.nav-toggle { left: 16px; }
+.nav-parent .nav-link { padding-left: 42px; }
+.nav-toggle { left: 12px; }
+.nav-parent .nav-link { padding-left: 38px; }
+.nav-parent .nav-link { padding-left: 30px; }
+.nav-toggle { left: 15px; }
+.nav-parent .nav-link { padding-left: 33px; }
+.nav-toggle { left: 13px; }
+.nav-parent .nav-link { padding-left: 31px; }

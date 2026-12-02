@@ -52,7 +52,8 @@ export function PageToolbar({ extra }: { extra?: ReactNode } = {}) {
  */
 export function TitleLinePdf({ scrollRef }: { scrollRef: React.RefObject<HTMLElement | null> }) {
   const { info, splitCount } = useContext(PageToolsCtx);
-  const adminPage = useLocation().pathname.startsWith('/superadmin');
+  const path = useLocation().pathname;
+  const adminPage = path.startsWith('/superadmin') || path === '/'; // no manual context on the Dashboard or the Superadmin Panel
   const box = useRef<HTMLDivElement>(null);
   const [top, setTop] = useState<number | null>(null);
   useEffect(() => {
