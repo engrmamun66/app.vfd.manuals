@@ -54,7 +54,7 @@ Many parameters of a model (advanced tuning, manufacturer parameters, monitors, 
 
 Registers: link only to the `reg-*` functions (control word, frequency command, status word, output frequency/current/voltage, DC bus voltage, fault code, parameter access rule), only when the register name in the manual says so.
 
-If the model has more than ~150 unlinked parameters, split `job.json` into chunks of about 120 parameters and give each chunk to one Agent (Sonnet, at most 20 at once). Brief each agent with: these rules, `functions.txt`, its chunk file, the equivalence meanings, the output format below, and that it may read the manual page text read-only (`document_pages`, table `revision_id/page_index/text`, via `better-sqlite3` with `{readonly:true}`) when a description is unclear. Each agent writes `<scratchpad>/map_<n>.json` = `{"parameters":[...],"registers":[...]}` and reports counts. Smaller models: do it yourself in one pass.
+If the model has more than ~150 unlinked parameters, split `job.json` into chunks of about 120 parameters (cut at menu / group boundaries, using `param_group`, so one agent sees related parameters) and give each chunk to one Agent (Sonnet, at most 20 at once). **Write the brief file (`brief.md` in the scratchpad: rules, equivalence meanings, output format, path of `functions.txt`, manual `revision_id`) BEFORE launching any agent**, and give each agent only the paths of `brief.md`, its chunk and its output file. After the agents finish, check that every expected `map_<n>.json` exists and is valid JSON; an agent that reports a missing brief or file must be re-run. Brief each agent with: these rules, `functions.txt`, its chunk file, the equivalence meanings, the output format below, and that it may read the manual page text read-only (`document_pages`, table `revision_id/page_index/text`, via `better-sqlite3` with `{readonly:true}`) when a description is unclear. Each agent writes `<scratchpad>/map_<n>.json` = `{"parameters":[...],"registers":[...]}` and reports counts. Smaller models: do it yourself in one pass.
 
 Output format of an entry:
 ```json
@@ -97,7 +97,7 @@ node -e "const D=require('better-sqlite3');const d=new D('database/vfd-knowledge
 
 ## Step 7 — Server command file
 
-The server must never get the local database. Create `how-to/after-import-vfd/command__<Brand>-<Model>-functions.md` (brand/model with `-` for spaces; do not overwrite an existing file without telling the user), one bash block, one command per line:
+The server must never get the local database. Create `how-to/after-import-vfd/function-mapping-commands/command__<Brand>-<Model>-functions.md` (the folder `function-mapping-commands` holds ALL function-mapping command files; create it if missing; brand/model with `-` for spaces; do not overwrite an existing file without telling the user), one bash block, one command per line:
 
 ````markdown
 # <Brand> <Model>: link common functions (server)
@@ -113,6 +113,14 @@ npm run -s map:functions -- data/function-maps/<file>.json --apply
 
 No restart needed. Refresh the page.
 ````
+
+## Production safety (read before giving the server commands to the user)
+
+- The command only runs UPDATEs on `parameters` / `modbus_registers` (4 columns) and writes audit rows. It never deletes, never touches users, bookmarks, annotations, evidence or verification status, and it is safe to run twice (existing links are skipped, the result is the same).
+- Always run the dry run first on the server; it must print `problemCount: 0`. If `model ... matched 0 models`, the manual is not imported on the server yet: import it first (its `command__<Brand>-<Model>.md`), then run this.
+- Take the backup (`npm run backup`) before `--apply`. Rollback = restore that backup, or re-run with a corrected map file plus `--overwrite`.
+- No build, no restart and no `npm install` is needed. The server only needs `git pull` (the map file and the `map:functions` CLI come with the code).
+- Order on the server: code deploy (`git pull`, `npm run build`, restart) first, when the same push also contains code changes; then the manual import commands; then this function-link command.
 
 ## Step 8 — Report (short)
 

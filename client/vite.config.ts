@@ -8,5 +8,5 @@ const dir = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   root: dir,
   plugins: [react()],
-  build: { outDir: path.resolve(dir, '../dist/client'), emptyOutDir: true },
+  build: { outDir: path.resolve(dir, '../dist/client'), emptyOutDir: true, chunkSizeWarningLimit: 1200 },
 });

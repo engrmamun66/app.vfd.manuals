@@ -1,0 +1,673 @@
+{
+ "brand": "Emerson",
+ "model": "Unidrive SPM",
+ "parameters": [
+  {
+   "code": "0.01",
+   "common_function": "frequency-lower-limit",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Minimum reference clamp, in Hz or rpm depending on mode."
+  },
+  {
+   "code": "1.07",
+   "common_function": "frequency-lower-limit",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Minimum reference clamp, in Hz or rpm depending on mode."
+  },
+  {
+   "code": "0.02",
+   "common_function": "frequency-upper-limit",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Maximum reference clamp, in Hz or rpm depending on mode."
+  },
+  {
+   "code": "1.06",
+   "common_function": "frequency-upper-limit",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Maximum reference clamp, in Hz or rpm depending on mode."
+  },
+  {
+   "code": "0.03",
+   "common_function": "acceleration-time-1",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Acceleration rate in s/100Hz or s/1000rpm, not a time to a fixed frequency."
+  },
+  {
+   "code": "2.11",
+   "common_function": "acceleration-time-1",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Acceleration rate in s/100Hz or s/1000rpm, not a time to a fixed frequency."
+  },
+  {
+   "code": "2.12",
+   "common_function": "acceleration-time-2",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Acceleration rate 2 in s/100Hz or s/1000rpm."
+  },
+  {
+   "code": "0.04",
+   "common_function": "deceleration-time-1",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Deceleration rate in s/100Hz or s/1000rpm, not a time to a fixed frequency."
+  },
+  {
+   "code": "2.21",
+   "common_function": "deceleration-time-1",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Deceleration rate in s/100Hz or s/1000rpm, not a time to a fixed frequency."
+  },
+  {
+   "code": "2.22",
+   "common_function": "deceleration-time-2",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Deceleration rate 2 in s/100Hz or s/1000rpm."
+  },
+  {
+   "code": "2.19",
+   "common_function": "jog-accel-decel",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Covers only one direction (acceleration or deceleration) of the jog ramp."
+  },
+  {
+   "code": "2.29",
+   "common_function": "jog-accel-decel",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Covers only one direction (acceleration or deceleration) of the jog ramp."
+  },
+  {
+   "code": "2.06",
+   "common_function": "s-curve",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "2.07",
+   "common_function": "s-curve",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Only the S ramp acceleration limit setting."
+  },
+  {
+   "code": "0.05",
+   "common_function": "frequency-source",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Reference selector with terminal, preset, keypad and precision options."
+  },
+  {
+   "code": "1.14",
+   "common_function": "frequency-source",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Reference selector with terminal, preset, keypad and precision options."
+  },
+  {
+   "code": "0.23",
+   "common_function": "jog-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "1.05",
+   "common_function": "jog-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "0.24",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Preset reference value; used with preset selection."
+  },
+  {
+   "code": "0.25",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Preset reference value; used with preset selection."
+  },
+  {
+   "code": "1.21",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Preset reference value; used with preset selection."
+  },
+  {
+   "code": "1.22",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Preset reference value; used with preset selection."
+  },
+  {
+   "code": "1.23",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Preset reference value; used with preset selection."
+  },
+  {
+   "code": "1.24",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Preset reference value; used with preset selection."
+  },
+  {
+   "code": "1.25",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Preset reference value; used with preset selection."
+  },
+  {
+   "code": "1.26",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Preset reference value; used with preset selection."
+  },
+  {
+   "code": "1.27",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Preset reference value; used with preset selection."
+  },
+  {
+   "code": "1.28",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Preset reference value; used with preset selection."
+  },
+  {
+   "code": "1.29",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "1.31",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "1.33",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "1.30",
+   "common_function": "skip-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Skip reference band (width) only."
+  },
+  {
+   "code": "1.32",
+   "common_function": "skip-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Skip reference band (width) only."
+  },
+  {
+   "code": "1.34",
+   "common_function": "skip-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Skip reference band (width) only."
+  },
+  {
+   "code": "1.17",
+   "common_function": "keypad-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Keypad control mode reference (read-only indicator)."
+  },
+  {
+   "code": "0.35",
+   "common_function": "comm-protocol",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Serial comms mode selection (AnSI, rtu, Lcd) only."
+  },
+  {
+   "code": "0.36",
+   "common_function": "baud-rate",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "0.37",
+   "common_function": "slave-address",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "0.44",
+   "common_function": "rated-motor-voltage",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "0.46",
+   "common_function": "rated-motor-current",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "0.47",
+   "common_function": "rated-motor-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "0.42",
+   "common_function": "motor-poles",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "0.40",
+   "common_function": "motor-auto-tuning",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Autotune parameter with several test levels."
+  },
+  {
+   "code": "0.41",
+   "common_function": "carrier-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Maximum switching frequency setting."
+  },
+  {
+   "code": "0.34",
+   "common_function": "parameter-lock",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "User security code only."
+  },
+  {
+   "code": "0.48",
+   "common_function": "control-mode",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Operating mode selector (open loop, closed loop vector, servo, regen)."
+  },
+  {
+   "code": "4.15",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Thermal time constant only; covers the thermal model time constant, not the full overload protection setting."
+  },
+  {
+   "code": "4.16",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Named 'Thermal protection mode' (bit 0/1); manual text gives no more detail on the protection behaviour."
+  },
+  {
+   "code": "5.06",
+   "common_function": "rated-motor-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "5.07",
+   "common_function": "rated-motor-current",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "5.08",
+   "common_function": "rated-motor-speed",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "5.09",
+   "common_function": "rated-motor-voltage",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "5.10",
+   "common_function": "motor-power-factor",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "5.11",
+   "common_function": "motor-poles",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "5.12",
+   "common_function": "motor-auto-tuning",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Named 'Autotune'; selects autotune type with a range that differs by control mode (0 to 2, up to 0 to 6)."
+  },
+  {
+   "code": "5.15",
+   "common_function": "torque-boost",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Low frequency voltage boost, set in % of motor rated voltage."
+  },
+  {
+   "code": "5.18",
+   "common_function": "carrier-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Named 'Maximum switching frequency'; selects 3, 4 or 6 kHz maximum rather than a fixed carrier."
+  },
+  {
+   "code": "5.27",
+   "common_function": "slip-compensation",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "6.01",
+   "common_function": "stop-method",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "6.06",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Covers only the injection braking level."
+  },
+  {
+   "code": "6.07",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Covers only the injection braking time."
+  },
+  {
+   "code": "7.07",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Covers only the offset trim of analog input 1."
+  },
+  {
+   "code": "7.08",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Covers only the scaling of analog input 1."
+  },
+  {
+   "code": "7.12",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Covers only the scaling of analog input 2."
+  },
+  {
+   "code": "7.16",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Covers only the scaling of analog input 3."
+  },
+  {
+   "code": "7.30",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Covers only the offset of analog input 1."
+  },
+  {
+   "code": "7.31",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Covers only the offset of analog input 2."
+  },
+  {
+   "code": "7.32",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Covers only the offset of analog input 3."
+  },
+  {
+   "code": "7.19",
+   "common_function": "analog-output-function",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Selects the source parameter for analog output 1 only."
+  },
+  {
+   "code": "7.22",
+   "common_function": "analog-output-function",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Selects the source parameter for analog output 2 only."
+  },
+  {
+   "code": "8.27",
+   "common_function": "relay-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Selects the source parameter that drives the relay."
+  },
+  {
+   "code": "8.29",
+   "common_function": "digital-input-logic",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Positive logic select (positive/negative logic) for digital inputs."
+  },
+  {
+   "code": "8.24",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Sets the destination parameter controlled by the digital input."
+  },
+  {
+   "code": "8.25",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Sets the destination parameter controlled by the digital input."
+  },
+  {
+   "code": "8.26",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Sets the destination parameter controlled by the digital input."
+  },
+  {
+   "code": "10.20",
+   "common_function": "fault-history",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "10.21",
+   "common_function": "fault-history",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "10.22",
+   "common_function": "fault-history",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "10.23",
+   "common_function": "fault-history",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "10.24",
+   "common_function": "fault-history",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "10.25",
+   "common_function": "fault-history",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "10.26",
+   "common_function": "fault-history",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "10.27",
+   "common_function": "fault-history",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "10.28",
+   "common_function": "fault-history",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "10.29",
+   "common_function": "fault-history",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "10.41",
+   "common_function": "fault-history",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Only the time of trip 0 (years.days) in the trip log; not the trip list itself"
+  },
+  {
+   "code": "10.34",
+   "common_function": "auto-restart",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Sets number of auto-reset attempts after a trip; no other restart conditions described"
+  },
+  {
+   "code": "10.35",
+   "common_function": "auto-restart",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Only the delay between auto-reset attempts"
+  },
+  {
+   "code": "10.33",
+   "common_function": "fault-reset-command",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Bit parameter that resets the drive after a trip"
+  },
+  {
+   "code": "10.11",
+   "common_function": "dynamic-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Status bit only: braking IGBT active"
+  },
+  {
+   "code": "10.12",
+   "common_function": "dynamic-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Status bit only: braking resistor alarm"
+  },
+  {
+   "code": "11.23",
+   "common_function": "slave-address",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "11.24",
+   "common_function": "comm-protocol",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Serial mode selection: AnSI, rtU or Lcd"
+  },
+  {
+   "code": "11.25",
+   "common_function": "baud-rate",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "11.26",
+   "common_function": "comm-response-delay",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Minimum comms transmit delay in ms"
+  },
+  {
+   "code": "11.43",
+   "common_function": "parameter-reset",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Load defaults: nonE, Eur or USA"
+  },
+  {
+   "code": "11.30",
+   "common_function": "parameter-lock",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "User security code (0 to 999) only"
+  },
+  {
+   "code": "11.44",
+   "common_function": "parameter-lock",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Security status L1, L2 or Loc only"
+  },
+  {
+   "code": "11.31",
+   "common_function": "control-mode",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "User drive mode: OPEn LP, CL VECt, SErVO, rEGEn"
+  },
+  {
+   "code": "14.08",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Only the enable of the user PID controller."
+  },
+  {
+   "code": "14.10",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Only the proportional gain of the user PID controller."
+  },
+  {
+   "code": "14.11",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Only the integral gain of the user PID controller."
+  },
+  {
+   "code": "14.12",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Only the derivative gain of the user PID controller."
+  },
+  {
+   "code": "21.01",
+   "common_function": "frequency-upper-limit",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Maximum reference clamp (Hz or rpm) of the second motor set."
+  },
+  {
+   "code": "21.02",
+   "common_function": "frequency-lower-limit",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Minimum reference clamp (Hz or rpm) of the second motor set."
+  },
+  {
+   "code": "21.06",
+   "common_function": "rated-motor-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Second-motor parameter set; same quantity as the motor-1 parameter."
+  },
+  {
+   "code": "21.07",
+   "common_function": "rated-motor-current",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Second-motor parameter set; same quantity as the motor-1 parameter."
+  },
+  {
+   "code": "21.08",
+   "common_function": "rated-motor-speed",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Second-motor parameter set; same quantity as the motor-1 parameter."
+  },
+  {
+   "code": "21.09",
+   "common_function": "rated-motor-voltage",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Second-motor parameter set; same quantity as the motor-1 parameter."
+  },
+  {
+   "code": "21.10",
+   "common_function": "motor-power-factor",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Second-motor parameter set; same quantity as the motor-1 parameter."
+  },
+  {
+   "code": "21.11",
+   "common_function": "motor-poles",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Second-motor parameter set; same quantity as the motor-1 parameter."
+  }
+ ],
+ "registers": []
+}

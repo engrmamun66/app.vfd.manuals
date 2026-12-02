@@ -109,7 +109,7 @@ A freshly imported model has `common_function = null` on every parameter, so it 
 4. dry run until `problems` is empty, then `npm run backup` and `npm run -s map:functions -- data/function-maps/<file>.json --apply`;
 5. check that the model has parameters in the category menus (count per category).
 
-Skipping this step is the usual reason a new model looks empty in the category menus. The map file and the server commands (below) are part of the deliverables.
+Skipping this step is the usual reason a new model looks empty in the category menus. The map file and the function-mapping server command file (`how-to/after-import-vfd/function-mapping-commands/`) are part of the deliverables.
 
 ### Update the manual-links list (automatic)
 
@@ -140,15 +140,12 @@ npm run import:manual -- "<pdf path>"
 npm run approve:all
 npm run verify:records -- --apply
 npm run topics:pages -- --apply
-
-npm run -s map:functions -- data/function-maps/<brand-slug>-<model-slug>.json
-npm run -s map:functions -- data/function-maps/<brand-slug>-<model-slug>.json --apply
 ```
 
 No restart needed. Refresh the page.
 ````
 
-The two `map:functions` lines come from the mandatory function-linking step above (dry run, then apply). The map file is committed to git, so `git pull` brings it to the server. In this case do NOT create a separate `...-functions.md` file.
+The function-linking commands do NOT go into this file. They go into their own file `how-to/after-import-vfd/function-mapping-commands/command__<Brand>-<Model>-functions.md` (create the folder if missing), written as described in step 7 of `.claude/skills/map-vfd-functions/SKILL.md` (git pull, backup, dry run, then `--apply`). The map file `data/function-maps/<brand-slug>-<model-slug>.json` is committed to git, so `git pull` brings it to the server. Run order on the server: this file first (imports the manual), then the function-mapping file.
 
 Background and rules: `how-to/after-import-vfd/after-import-vfd.md`. Mention the new file in the report. Do not commit unless the user says so.
 
@@ -160,7 +157,7 @@ Background and rules: `how-to/after-import-vfd/after-import-vfd.md`. Mention the
 - Anything not extractable or uncertain, with page numbers.
 - The server command file created in `how-to/after-import-vfd/` (name).
 - Whether the "Imported?" column of the manual-links list changed (script output).
-- Common-function links: how many parameters / registers were linked and the count per category menu; the map file name.
+- Common-function links: how many parameters / registers were linked and the count per category menu; the map file name and the file in `function-mapping-commands/`.
 - Where to look in the app: All Parameters (model tab + Importance filter), Register Explorer, the manual-topic menus (Faults, Alarms, Warnings, Troubleshooting, Wiring & Terminals, Installation, Safety, Specifications, Communication, Maintenance, Notes), Manuals (Library). Page images get the selectable text layer by themselves (no extra step). A new model is unlocked for free users unless the Super Admin locks it in Premium Settings.
 
 Do not restart the server; the running app shows the new data after a page refresh.
