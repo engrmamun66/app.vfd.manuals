@@ -14,6 +14,8 @@ import { MineIcon, MyCategoriesModal } from './components/MyCategories';
 import { SearchResults, SearchSkeleton } from './components/SearchResults';
 import { SearchPage } from './pages/SearchPage';
 import { PeekProvider } from './components/PeekDrawer';
+import { TutorialsModal, VideoIcon, useTutorials } from './components/Tutorials';
+import { AdminTutorials } from './pages/AdminTutorials';
 import { PageAnnotations } from './components/PageAnnotations';
 import { FeedbackModal } from './components/FeedbackModal';
 import { AdminContent, AdminLogs, AdminSettings, AdminUsers, MySettings } from './pages/Admin';
@@ -307,7 +309,10 @@ function ShellInner() {
     try { localStorage.setItem(admin ? 'last_admin_route' : 'last_app_route', v); } catch { /* ignore */ }
   }, [loc.pathname, loc.search]);
   const [phoneOpen, setPhoneOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false); // sidebar "overlay menu" (Settings, Get Pro, Bookmarks, Annotations)
+  const [tutOpen, setTutOpen] = useState(false);
+  const { list: tutorials, reload: reloadTutorials } = useTutorials('in'); // In-app video tutorials (the menu item shows only when there are some)
+  const [moreOpen, setMoreOpen] = useState(false);
+  useEffect(() => { if (moreOpen) reloadTutorials(); }, [moreOpen]); // eslint-disable-line react-hooks/exhaustive-deps // sidebar "overlay menu" (Settings, Get Pro, Bookmarks, Annotations)
   const [tbOpen, setTbOpen] = useState(false); // mobile header: Annotations / Save / Open PDF row
   useEffect(() => { setMoreOpen(false); }, [loc.pathname]);
   const [railTip, setRailTip] = useState<{ text: string; x: number; y: number } | null>(null);
@@ -472,6 +477,7 @@ function ShellInner() {
             {!isAdmin && !isPro && <button type="button" role="menuitem" tabIndex={moreOpen ? 0 : -1} className="more-item" title={isPro ? 'You have Pro access' : 'See Pro plans'} onClick={() => { setMoreOpen(false); setNavOpen(false); openPlans(); }}><svg className="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5L7 14.5l-5-5 7-1z" /></svg><span>{isPro ? 'Pro' : 'Get Pro'}</span></button>}
             <Link to="/bookmarks" role="menuitem" tabIndex={moreOpen ? 0 : -1} className="more-item" title="Bookmarks"><NavIcon to="/bookmarks" /><span>Bookmarks</span></Link>
             <Link to="/annotations" role="menuitem" tabIndex={moreOpen ? 0 : -1} className="more-item" title="Annotations"><NavIcon to="/annotations" /><span>Annotations</span></Link>
+            {tutorials.length > 0 && <button type="button" role="menuitem" tabIndex={moreOpen ? 0 : -1} className="more-item" title="Video tutorials" onClick={() => { setMoreOpen(false); setNavOpen(false); setTutOpen(true); }}><VideoIcon /><span>Tutorials</span></button>}
             <button type="button" role="menuitem" tabIndex={moreOpen ? 0 : -1} className="more-item" title="Open in phone" onClick={() => { setMoreOpen(false); setNavOpen(false); setPhoneOpen(true); }}><svg className="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2" /><line x1="11" y1="18" x2="13" y2="18" /></svg><span>Open in phone</span></button>
             <Link to="/privacy" role="menuitem" tabIndex={moreOpen ? 0 : -1} className="more-item" title="Privacy Policy"><svg className="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="M9 12l2 2 4-4" /></svg><span>Privacy Policy</span></Link>
           </div>
@@ -490,6 +496,7 @@ function ShellInner() {
         </div>
       </aside>
       {phoneOpen && <OpenInPhoneModal onClose={() => setPhoneOpen(false)} />}
+      {tutOpen && <TutorialsModal list={tutorials} onClose={() => setTutOpen(false)} />}
       <div className="main" ref={mainRef}>
         <TitleLinePdf scrollRef={mainRef} />
         <div className={`topbar ${tbOpen ? 'tb-open' : ''}`}>
@@ -576,6 +583,7 @@ export default function App() {
         <Route path="/superadmin/requests" element={<AdminOnly><FeedbackAdmin /></AdminOnly>} />
         <Route path="/superadmin/logs" element={<AdminOnly><AdminLogs /></AdminOnly>} />
         <Route path="/superadmin/model-tabs" element={<AdminOnly><ModelTabsAdmin /></AdminOnly>} />
+        <Route path="/superadmin/tutorials" element={<AdminOnly><AdminTutorials /></AdminOnly>} />
         <Route path="/superadmin/settings" element={<AdminOnly><AdminSettings /></AdminOnly>} />
         {/* earlier addresses keep working */}
         <Route path="/verification" element={<MovedTo to="/superadmin/verification" />} />

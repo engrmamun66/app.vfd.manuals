@@ -661,3 +661,32 @@ describe('Super Admin: one-time login link', () => {
     expect((await w(admin, 'post', `/admin/users/${adminId}/login-link`).send({})).status).toBe(400);
   });
 });
+
+describe('video tutorials', () => {
+  it('YouTube + upload, In App / Out App / Active control who sees what', async () => {
+    const pub = (qs: string) => request(app).get(`/api/tutorials?scope=${qs}`);
+    expect((await w(alice, 'post', '/admin/tutorials').send({ title: 'x', source: 'youtube', youtube_url: 'https://youtu.be/dQw4w9WgXcQ' })).status).toBe(403);
+    expect((await w(admin, 'post', '/admin/tutorials').send({ title: 'Bad', source: 'youtube', youtube_url: 'https://example.com/v' })).status).toBe(400);
+    const yt = await w(admin, 'post', '/admin/tutorials').send({ title: 'Intro', source: 'youtube', youtube_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=5', in_app: true, out_app: false, active: true });
+    expect(yt.status).toBe(201);
+    expect((await pub('in')).status).toBe(401); // in-app list needs a sign-in
+    expect((await pub('out')).body).toEqual([]); // not shown on the login page
+    expect((await r(alice, '/tutorials?scope=in')).body.map((x: any) => x.youtube_id)).toEqual(['dQw4w9WgXcQ']);
+    expect((await w(admin, 'patch', `/admin/tutorials/${yt.body.id}`).send({ out_app: true })).status).toBe(200);
+    expect((await pub('out')).body).toHaveLength(1); // both checked: both places
+    expect((await w(admin, 'patch', `/admin/tutorials/${yt.body.id}`).send({ active: false })).status).toBe(200);
+    expect((await pub('out')).body).toEqual([]); // inactive: nowhere
+    expect((await r(alice, '/tutorials?scope=in')).body).toEqual([]);
+    // uploaded file: only video types, served with range support to those who may see it
+    expect((await w(admin, 'post', '/admin/tutorials').field('title', 'Doc').field('source', 'upload').attach('file', Buffer.from('<html>'), { filename: 'a.mp4', contentType: 'text/html' })).status).toBe(415);
+    const up = await w(admin, 'post', '/admin/tutorials').field('title', 'Clip').field('source', 'upload').field('in_app', 'true').field('out_app', 'false').attach('file', Buffer.alloc(2048, 1), { filename: 'clip.mp4', contentType: 'video/mp4' });
+    expect(up.status).toBe(201);
+    expect((await request(app).get(`/api/tutorials/${up.body.id}/file`)).status).toBe(401); // in-app only: sign-in needed
+    const f = await r(alice, `/tutorials/${up.body.id}/file`);
+    expect(f.status).toBe(200);
+    await w(admin, 'patch', `/admin/tutorials/${up.body.id}`).send({ out_app: true });
+    expect((await request(app).get(`/api/tutorials/${up.body.id}/file`)).status).toBe(200); // out-app: public
+    expect((await w(admin, 'delete', `/admin/tutorials/${up.body.id}`)).status).toBe(200);
+    expect((await request(app).get(`/api/tutorials/${up.body.id}/file`)).status).toBe(404);
+  });
+});

@@ -13,6 +13,7 @@ import { exportsRouter } from './routes/exports.js';
 import { feedbackRouter } from './routes/feedback.js';
 import { userCategoriesRouter } from './routes/userCategories.js';
 import { premiumAdminRouter, premiumRouter } from './routes/premium.js';
+import { tutorialsAdminRouter, tutorialsPublicRouter } from './routes/tutorials.js';
 
 export function createApp(opts: { dev?: boolean } = {}) {
   const app = express();
@@ -25,9 +26,10 @@ export function createApp(opts: { dev?: boolean } = {}) {
         directives: {
           // dev only: Vite injects an inline React-refresh preamble. Production keeps script-src 'self'.
           'script-src': opts.dev ? ["'self'", "'unsafe-inline'", "'wasm-unsafe-eval'", 'https://accounts.google.com/gsi/client'] : ["'self'", "'wasm-unsafe-eval'", 'https://accounts.google.com/gsi/client'],
-          'frame-src': ["'self'", 'https://accounts.google.com/gsi/'], // Google sign-in button / prompt
+          'frame-src': ["'self'", 'https://accounts.google.com/gsi/', 'https://www.youtube-nocookie.com', 'https://www.youtube.com'], // + embedded YouTube tutorials
+          'media-src': ["'self'", 'blob:'], // Google sign-in button / prompt
           'worker-src': ["'self'", 'blob:'],
-          'img-src': ["'self'", 'data:', 'blob:', 'https://*.googleusercontent.com'],
+          'img-src': ["'self'", 'data:', 'blob:', 'https://*.googleusercontent.com', 'https://img.youtube.com', 'https://i.ytimg.com'],
           'connect-src': ["'self'", 'ws:', 'wss:', 'https://accounts.google.com/gsi/'],
           'style-src': ["'self'", "'unsafe-inline'", 'https://accounts.google.com/gsi/style'],
           'upgrade-insecure-requests': null,
@@ -43,6 +45,7 @@ export function createApp(opts: { dev?: boolean } = {}) {
 
   const api = express.Router();
   api.use('/auth', authRouter);
+  api.use('/tutorials', tutorialsPublicRouter); // the login page needs the out-app list; in-app lists check the session inside
   // everything below requires a valid session + CSRF token on writes (no anonymous access, §35.1)
   api.use(requireAuth(), requireCsrf);
   api.use('/me', meRouter);
@@ -53,6 +56,7 @@ export function createApp(opts: { dev?: boolean } = {}) {
   api.use('/premium-admin', requireSuperAdmin, premiumAdminRouter);
   api.use('/annotations', annotationsRouter);
   api.use('/export', exportsRouter);
+  api.use('/admin/tutorials', requireSuperAdmin, tutorialsAdminRouter);
   api.use('/admin', requireSuperAdmin, adminRouter);
   api.use(kbRouter);
   api.use(docsRouter);

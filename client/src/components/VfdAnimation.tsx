@@ -2,13 +2,13 @@ import './vfd-anim.css';
 
 const ROWS = [230, 255, 280];
 /** VFD U/V/W terminals → terminal-box glands of the motor (no crossings: nested routes) */
-const OUT_PATHS = ['M440 230 H520 V150 H660 V182', 'M440 255 H535 V164 H639 V182', 'M440 280 H550 V178 H618 V182'];
+const OUT_PATHS = ['M440 230 H472 V150 H660 V182', 'M440 255 H490 V164 H639 V182', 'M440 280 H508 V178 H618 V182']; // the vertical runs stay left of the motor (it starts at x = 546)
 
 /**
  * Looping 18.4 s explainer (~8 s wiring, then 10 s of the motor running): a VFD and an HMI appear, power and motor wires are drawn, current flows, the motor spins up
  * and the HMI counts 0 → 50 Hz, then holds 50 Hz; at the end everything fades and the cycle restarts from zero. Pure SVG + CSS (no JS timers).
  */
-export function VfdAnimation() {
+export function VfdAnimation({ hideCaptions = false }: { hideCaptions?: boolean } = {}) {
   return (
     <div className="vfd-anim" role="img" aria-label="Animation: a VFD with an HMI is wired to a three-phase supply and an industrial motor; current flows and the motor runs.">
       <svg viewBox="0 0 800 420" aria-hidden="true">
@@ -91,13 +91,13 @@ export function VfdAnimation() {
         {ROWS.map((y, i) => <path key={`fi${i}`} className="flow flowIn" pathLength={1} d={`M86 ${y} H200`} />)}
         {OUT_PATHS.map((d, i) => <path key={`fo${i}`} className="flow flowOut" pathLength={1} d={d} />)}
       </svg>
-      <div className="vfd-captions" aria-hidden="true">
+      {!hideCaptions && <div className="vfd-captions" aria-hidden="true">
         <span className="cap1">1 · Mount the VFD and the HMI</span>
         <span className="cap2">2 · Wire the 3-phase power input</span>
         <span className="cap3">3 · Wire the motor outputs U / V / W</span>
         <span className="cap4">4 · Power on — current flows</span>
         <span className="cap5">5 · Motor running at 50 Hz</span>
-      </div>
+      </div>}
     </div>
   );
 }

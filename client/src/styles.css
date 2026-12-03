@@ -1419,3 +1419,80 @@ html.embed body:has(.impersonation-bar) .app { height: 100%; }
 .peek-bg.dragging { user-select: none; cursor: col-resize; }
 .peek-bg.dragging .peek-frame { pointer-events: none; }
 @media (max-width: 640px) { .peek-resize { display: none; } .peek { width: 100vw !important; } }
+
+/* Video tutorials: full modal, playlist left, player right */
+.tut-bg { z-index: 140; padding: 0; background: transparent; }
+.tut-modal { z-index: 141; }
+.tut-head { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.tut-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); }
+.tut-list { overflow: auto; border-right: 1px solid var(--line); padding: 8px; display: flex; flex-direction: column; gap: 4px; background: var(--bg-alt); }
+.tut-item { display: flex; gap: 10px; align-items: flex-start; text-align: left; padding: 6px; border: 1px solid transparent; border-radius: 6px; background: transparent; }
+.tut-item:hover { background: var(--bg-hover); }
+.tut-item.on { background: var(--bg); border-color: var(--line-strong); box-shadow: inset 3px 0 0 var(--fg); }
+.tut-thumb { position: relative; flex: none; width: 112px; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: var(--line); display: flex; align-items: center; justify-content: center; color: var(--fg-muted); padding: 0; border: 0; }
+.tut-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tut-thumb i { position: absolute; left: 4px; bottom: 4px; font-style: normal; font-size: .68rem; font-weight: 700; padding: 0 5px; border-radius: 3px; background: rgba(0,0,0,.72); color: #fff; }
+.tut-thumb.sm { width: 72px; cursor: pointer; }
+.tut-meta { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.tut-meta b { font-size: .88rem; line-height: 1.3; }
+.tut-meta span { font-size: .76rem; color: var(--fg-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tut-stage { overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.tut-player { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 6px; overflow: hidden; max-height: calc(100vh - 220px); margin: 0 auto; }
+.tut-frame { width: 100%; height: 100%; border: 0; display: block; background: #000; }
+.tut-info h3 { margin: 0 0 4px; }
+.auth-tutorials { display: none; align-items: center; gap: 6px; margin: 4px 0 10px; font-size: .85rem; } /* phones only: the cards are in the art panel on wider screens */
+label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 400; color: var(--fg); }
+@media (max-width: 800px) {
+  .tut-body { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); overflow: auto; }
+  .tut-stage { order: -1; padding: 10px; }
+  .tut-list { border-right: 0; border-top: 1px solid var(--line); }
+  .tut-player { max-height: none; }
+}
+
+/* login / registration art panel: landscape video cards */
+.tut-cards { display: flex; gap: 14px; max-width: 100%; width: 100%; overflow-x: auto; padding: 6px 4px 12px; scroll-snap-type: x proximity; justify-content: safe center; }
+.tut-card { flex: none; width: 230px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 8px; text-align: left; padding: 0; border: 0; background: transparent; color: #eaeaea; cursor: pointer; }
+.tut-card b { font-size: .86rem; line-height: 1.3; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tut-card-thumb { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #1c1c1c; border: 1px solid #333; color: #888; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.tut-card-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tut-card:hover .tut-card-thumb, .tut-card:focus-visible .tut-card-thumb { transform: translateY(-2px); border-color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.tut-play { position: relative; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; background: rgba(0,0,0,.65); color: #fff; border: 1px solid rgba(255,255,255,.7); }
+@media (max-width: 900px) { .tut-cards { display: none; } .auth-tutorials { display: inline-flex; } }
+/* the card must not take the default button hover look (white box, title unreadable) */
+.tut-card, .tut-card:hover, .tut-card:focus-visible, .tut-card:active { background: transparent !important; color: #eaeaea !important; box-shadow: none; border: 0; }
+.tut-card:hover b, .tut-card:focus-visible b { color: #fff; }
+
+/* "Continue with Google": colourful gradient look; Google's own (invisible) button covers it for the click */
+.g-wrap { position: relative; width: 100%; max-width: 400px; height: 40px; margin: 0 auto; }
+.g-fake { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 6px; color: #fff; font-weight: 700; font-size: .95rem; letter-spacing: .01em; text-shadow: 0 1px 2px rgba(0,0,0,.35);
+  background: linear-gradient(100deg, #4285f4 0%, #1fa463 36%, #f4a300 68%, #ea4335 100%); box-shadow: 0 2px 8px rgba(66,133,244,.35); transition: filter .15s ease, transform .15s ease, box-shadow .15s ease; }
+.g-logo { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: #fff; text-shadow: none; }
+.g-wrap:hover .g-fake { filter: brightness(1.08) saturate(1.1); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(66,133,244,.45); }
+.g-real { position: absolute; inset: 0; opacity: 0.01; overflow: hidden; display: flex; justify-content: center; cursor: pointer; }
+/* Google button: black / white gradient that follows the theme (and the accent colour when one is chosen) */
+.g-fake { color: var(--inv-fg); text-shadow: none; background: linear-gradient(100deg, var(--inv-bg) 0%, color-mix(in srgb, var(--inv-bg) 72%, var(--inv-fg)) 100%); /* one smooth direction, no back-and-forth */ border: 1px solid color-mix(in srgb, var(--inv-bg) 70%, var(--inv-fg)); box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
+.g-wrap:hover .g-fake { filter: brightness(1.12); box-shadow: 0 6px 16px rgba(0, 0, 0, .35); }
+.g-logo { box-shadow: 0 0 0 1px rgba(0, 0, 0, .15); }
+
+/* phones: video cards (smaller) at the bottom of the sign-in / register card instead of the art panel */
+.auth-tut-mobile { display: none; }
+@media (max-width: 900px) {
+  .auth-tut-mobile { display: block; margin: 6px 0 12px; }
+  .auth-tut-title { display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: .85rem; margin-bottom: 6px; color: var(--fg); }
+  .auth-tut-mobile .tut-cards { display: flex; gap: 10px; padding: 4px 2px 8px; }
+  .auth-tut-mobile .tut-card { width: 150px; color: var(--fg) !important; }
+  .auth-tut-mobile .tut-card b { font-size: .76rem; }
+  .auth-tut-mobile .tut-card-thumb { border-radius: 8px; border-color: var(--line-strong); }
+  .auth-tut-mobile .tut-play { width: 32px; height: 32px; }
+  .auth-tut-mobile .tut-play svg { width: 14px; height: 14px; }
+  .auth-tutorials { display: none !important; }
+}
+
+/* phones: the same video cards as on desktop, in the art panel (a little smaller); no extra button in the sign-in card */
+@media (max-width: 900px) {
+  .auth-tut-mobile, .auth-tutorials { display: none !important; }
+  .auth-art .tut-cards { display: flex; gap: 10px; padding: 4px 2px 8px; }
+  .auth-art .tut-card { width: 168px; }
+  .auth-art .tut-card b { font-size: .78rem; }
+  .auth-art .tut-play { width: 34px; height: 34px; }
+}

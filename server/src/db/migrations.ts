@@ -1069,4 +1069,26 @@ ALTER TABLE models ADD COLUMN new_until TEXT;
       used_ip TEXT
     );`,
   },
+  {
+    version: 35,
+    name: 'tutorial_videos',
+    // video tutorials (YouTube link or uploaded file) shown as a playlist: in_app = after sign-in, out_app = login / registration page
+    sql: `CREATE TABLE IF NOT EXISTS tutorial_videos (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      description TEXT,
+      kind TEXT NOT NULL CHECK (kind IN ('youtube','upload')),
+      youtube_id TEXT,
+      file_path TEXT,
+      file_name TEXT,
+      mime TEXT,
+      size_bytes INTEGER,
+      in_app INTEGER NOT NULL DEFAULT 1,
+      out_app INTEGER NOT NULL DEFAULT 0,
+      active INTEGER NOT NULL DEFAULT 1,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+      updated_at TEXT
+    );`,
+  },
 ];

@@ -23,5 +23,5 @@ export const adminSections: NavSection[] = [
   { title: 'Premium', items: [['/superadmin/pricing', 'Pricing'], ['/superadmin/subscriptions', 'Subscriptions'], ['/superadmin/payments', 'Payments'], ['/superadmin/premium', 'Premium Settings']] },
   { title: 'Content', items: [['/superadmin/verification', 'Verification Center'], ['/superadmin/content', 'Content & Order'], ['/superadmin/model-tabs', 'Model Tabs']] },
   { title: 'Users', items: [['/superadmin/users', 'Users & Monitoring'], ['/superadmin/requests', 'User Requests'], ['/superadmin/logs', 'Activity & Audit']] },
-  { title: 'System', items: [['/superadmin/settings', 'Application Settings']] },
+  { title: 'System', items: [['/superadmin/settings', 'Application Settings'], ['/superadmin/tutorials', 'Video Tutorials']] },
 ];

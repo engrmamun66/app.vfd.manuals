@@ -5,15 +5,17 @@ import { useAuth } from '../lib/auth';
 import { ErrorBox, PasswordInput } from '../components/ui';
 import { VfdAnimation } from '../components/VfdAnimation';
 import { GoogleButton } from '../components/GoogleButton';
+import { TutorialCards, useTutorials } from '../components/Tutorials';
 
 function Wrap({ title, children, top, sub, footer }: { title: string; children: React.ReactNode; top?: React.ReactNode; sub?: string; footer?: React.ReactNode }) {
+  const { list: videos } = useTutorials('out'); // Out-app video tutorials: cards instead of the intro text
   return (
     <div className="auth-wrap">
       <aside className="auth-art" aria-label="Product overview">
         <div className="auth-art-brand"><img src="/favicon.svg" alt="" width="38" height="38" /><div><b>VFD Knowledge Base</b><span>Technical Research Explorer</span></div></div>
         {top ?? (title !== 'Sign in' && <Link to="/login" className="btn auth-art-login">Sign in now</Link>)}
-        <VfdAnimation />
-        <p className="auth-art-tag">Parameters, Modbus registers and manual pages for every drive, verified against the original documentation.</p>
+        <VfdAnimation hideCaptions={videos.length > 0} />
+        {videos.length > 0 ? <TutorialCards list={videos} /> : <p className="auth-art-tag">Parameters, Modbus registers and manual pages for every drive, verified against the original documentation.</p>}
       </aside>
       <main className="auth-pane">
         <div className="auth-card">
