@@ -1593,3 +1593,53 @@ label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; fo
 .mt-sticky { transition: box-shadow .2s; }
 .mt-sticky.mt-stuck { box-shadow: 0 8px 14px -8px rgba(0,0,0,.35); }
 .pm-key { margin-left: auto; padding-left: 14px; font: inherit; font-size: 12px; color: var(--fg-muted); }
+
+/* phone: search on its own line; importance, access and the menu button share one line */
+.pm-pop { max-width: calc(100vw - 24px); }
+@media (max-width: 700px) {
+  .params-filters { flex-wrap: wrap; gap: 6px; }
+  .params-filters > :first-child { flex: 1 0 100%; min-width: 0 !important; }
+  .params-filters .star-group { flex: 1 1 0; min-width: 0; display: flex; }
+  .params-filters .star-group button { flex: 1 1 auto; padding-left: 6px; padding-right: 6px; min-width: 0; }
+  .params-filters > span:last-child, .params-filters > .primary { flex: none; margin-left: 0 !important; }
+}
+.lbl-short { display: none; }
+@media (max-width: 700px) {
+  .lbl-full { display: none; }
+  .lbl-short { display: inline; }
+  .params-filters { flex-wrap: wrap; align-items: stretch; }
+  .params-filters .star-group { flex: 1 1 0; }
+  .params-filters .star-group[aria-label="Access"] { flex: 0.8 1 0; }
+}
+/* beats the "every control full width" rule above: stars, access and the menu button stay on one line */
+@media (max-width: 960px) {
+  .lbl-full { display: none; }
+  .lbl-short { display: inline; }
+  .row.params-filters:has(> .searchbox) { flex-wrap: wrap; align-items: stretch; }
+  .row.params-filters:has(> .searchbox) > * { flex: 1 1 0 !important; width: auto !important; max-width: none !important; }
+  .row.params-filters:has(> .searchbox) > .searchbox { flex: 1 0 100% !important; width: 100% !important; }
+  .row.params-filters:has(> .searchbox) > .star-group[aria-label="Access"] { flex: 0.8 1 0 !important; }
+  .row.params-filters:has(> .searchbox) > span:last-child, .row.params-filters:has(> .searchbox) > button.primary { flex: none !important; margin-left: 0 !important; }
+  .row.params-filters:has(> .searchbox) > button.primary { align-self: stretch; }
+}
+/* menu popup: icons and the checkbox share one left edge and size, tighter rows */
+.pm-item { gap: 10px; padding: 7px 10px; }
+.pm-item > svg, .pm-item > input[type="checkbox"] { flex: none; width: 16px; height: 16px; margin: 0; padding: 0; }
+/* importance stars: every star the same size and the same gap */
+.star-group button { gap: 2px; }
+.star-group button svg { flex: none; width: 12px; height: 12px; }
+/* phone filter row: stars never clipped, spare space shared by the groups, menu button at the far right */
+@media (max-width: 960px) {
+  .row.params-filters:has(> .searchbox) > .star-group { flex: 2 0 auto !important; min-width: max-content !important; }
+  .row.params-filters:has(> .searchbox) > .star-group[aria-label="Access"] { flex: 1 0 auto !important; }
+  .row.params-filters:has(> .searchbox) > .star-group button { flex: 1 1 auto; padding-left: 10px; padding-right: 10px; }
+  .row.params-filters:has(> .searchbox) > span:last-child { margin-left: auto !important; }
+}
+/* phone filter row: smaller text, tight padding so everything fits */
+@media (max-width: 960px) {
+  .row.params-filters:has(> .searchbox) { gap: 5px; }
+  .row.params-filters:has(> .searchbox) > .star-group { flex: 1 1 auto !important; min-width: 0 !important; }
+  .row.params-filters:has(> .searchbox) > .star-group button { padding: 3px 5px; font-size: .78rem; min-height: 28px; gap: 1px; }
+  .row.params-filters:has(> .searchbox) > .star-group button svg { width: 10px; height: 10px; }
+  .row.params-filters:has(> span:last-child) .pm-btn { padding: 3px 7px; min-height: 28px; }
+}

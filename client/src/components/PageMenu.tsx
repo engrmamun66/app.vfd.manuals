@@ -54,12 +54,12 @@ export function PageMenu({ hasNote, onCompact, onNote, onSort, simpleOn, onSimpl
           )}
           <button type="button" className="pm-item" role="menuitem" onClick={() => { shut(); onCompact(); }}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M9 4v16" /></svg>
-            Simple view<kbd className="pm-key">{isMac ? '⌥ O' : 'Alt + O'}</kbd>
+            Simple view<kbd className="pm-key">{isMac ? '⌥ C' : 'Alt + C'}</kbd>
           </button>
           {onSimple && (
             <label className="pm-item" role="menuitemcheckbox" aria-checked={!!simpleOn}>
               <input type="checkbox" checked={!!simpleOn} onChange={(e) => onSimple(e.target.checked)} />
-              Set simple view<kbd className="pm-key">{isMac ? '⌥ S' : 'Alt + S'}</kbd>
+              Set simple view<kbd className="pm-key">{isMac ? '⌥ V' : 'Alt + V'}</kbd>
             </label>
           )}
         </div>

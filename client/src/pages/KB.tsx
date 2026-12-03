@@ -134,14 +134,14 @@ export function Parameters({ category, userCategory }: { category?: string; user
   const [sorting, setSorting] = useState(false);
   const [simple, setSimple] = useState(() => { try { return localStorage.getItem('params_simple') === '1'; } catch { return false; } });
   const setSimpleView = (v: boolean) => { setSimple(v); try { localStorage.setItem('params_simple', v ? '1' : '0'); } catch { /* ignore */ } };
-  // Alt + S / Option + S: simple view on / off. Alt + O / Option + O: Simple view modal
+  // Alt/Option + V: simple view on / off. Alt/Option + C: Simple view modal
   const simpleRef = useRef(simple);
   simpleRef.current = simple;
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (!e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.code === 'KeyS') { e.preventDefault(); setSimpleView(!simpleRef.current); }
-      else if (e.code === 'KeyO') { e.preventDefault(); setCompactOpen((o) => !o); } // Simple view modal
+      if (e.code === 'KeyV') { e.preventDefault(); setSimpleView(!simpleRef.current); }
+      else if (e.code === 'KeyC') { e.preventDefault(); setCompactOpen((o) => !o); } // Simple view modal
     };
     document.addEventListener('keydown', k);
     return () => document.removeEventListener('keydown', k);
@@ -218,14 +218,14 @@ export function Parameters({ category, userCategory }: { category?: string; user
         <div className="row">{showExportCsv && <button className="small" onClick={() => download(`/export?scope=parameters&format=csv${category ? '&category=' + category : ''}`)}>Export CSV</button>}{showExportJson && <button className="small" onClick={() => download(`/export?scope=parameters&format=json${category ? '&category=' + category : ''}`)}>Export JSON</button>}</div></div>
       <ModelTabs />
       <SplitView enabled={split} leftTitle="Parameters" rightTitle="Record preview" right={<RecordPreview kind="parameter" id={preview} />} left={<>
-      <div className="row" style={{ marginBottom: 12 }}>
+      <div className="row params-filters" style={{ marginBottom: 12 }}>
         {sorting && <button type="button" className="small primary" style={{ order: 98, marginLeft: 'auto' }} onClick={() => setSorting(false)}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ marginRight: 5, verticalAlign: '-2px' }}><path d="M5 12.5l4.5 4.5L19 7" /></svg>Done</button>}
         {!sorting && <span style={{ order: 99, marginLeft: 'auto' }}><PageMenu hasNote={!!note.html} onCompact={() => setCompactOpen(true)} onNote={() => setNoteOpen(true)} onSort={() => setSorting(true)} simpleOn={simple} onSimple={setSimpleView} /></span>}
         <SearchBox icon="filter" placeholder="Filter this list: code, name, description…" value={q.q ?? ''} onChange={(v) => set('q', v)} style={{ minWidth: 300 }} aria-label="Search parameters" />
         {showStars && <div className="star-group" role="radiogroup" aria-label="Importance">{([['', 'All', 0], ['Important', '3 stars — Important', 3], ['Medium', '2 stars — Medium', 2], ['Optional', '1 star — Optional', 1]] as [string, string, number][]).map(([v, label, n]) => <button key={v} role="radio" aria-checked={(q.importance ?? '') === v} title={label} className={(q.importance ?? '') === v ? 'active' : ''} onClick={() => set('importance', v)}>{n === 0 ? 'All' : Array.from({ length: n }, (_, i) => <StarIcon key={i} />)}</button>)}</div>}
         {!showStars && <select className="ctl" value={q.importance ?? ''} onChange={(e) => set('importance', e.target.value)} aria-label="Importance"><option value="">Any importance</option><option>Important</option><option>Medium</option><option>Optional</option></select>}
         {showEvidence && <select className="ctl" value={q.evidence ?? ''} onChange={(e) => set('evidence', e.target.value)} aria-label="Evidence status"><option value="">Any evidence</option>{['Explicitly Documented', 'Calculated from Documented Data', 'Cross-Referenced', 'Unverified', 'Conflicting'].map((s) => <option key={s}>{s}</option>)}</select>}
-        {accessButtons && <div className="star-group" role="radiogroup" aria-label="Access">{([['', 'All'], ['Read', 'Read'], ['Write', 'Write']] as [string, string][]).map(([v, l]) => <button key={v} role="radio" aria-checked={(q.access ?? '') === v} className={(q.access ?? '') === v ? 'active' : ''} onClick={() => set('access', v)}>{l}</button>)}</div>}
+        {accessButtons && <div className="star-group" role="radiogroup" aria-label="Access">{([['', 'All'], ['Read', 'Read'], ['Write', 'Write']] as [string, string][]).map(([v, l]) => <button key={v} role="radio" aria-checked={(q.access ?? '') === v} aria-label={l} className={(q.access ?? '') === v ? 'active' : ''} onClick={() => set('access', v)}><span className="lbl-full">{l}</span><span className="lbl-short">{l === 'All' ? 'All' : l[0]}</span></button>)}</div>}
         {!accessButtons && <select className="ctl" value={q.access ?? ''} onChange={(e) => set('access', e.target.value)} aria-label="Access type"><option value="">Read / Write</option><option>Read</option><option>Write</option></select>}
         {showVerification && <select className="ctl" value={q.verification ?? ''} onChange={(e) => set('verification', e.target.value)} aria-label="Verification status"><option value="">Any verification</option>{['Verified', 'Unverified', 'Requires Manual Verification', 'Documentation Conflict'].map((s) => <option key={s}>{s}</option>)}</select>}
       </div>
