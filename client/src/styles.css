@@ -1304,3 +1304,11 @@ body:has(.impersonation-bar) .pv-full .page-img-wrap { max-height: calc(100vh - 
 .rail-tip::before { content: ''; position: absolute; left: -6px; top: 50%; transform: translateY(-50%); border: 6px solid transparent; border-left: 0; border-right-color: var(--inv-bg); }
 /* collapsed sidebar: grey background */
 .app.collapsed .sidebar { --sidebar-bg: color-mix(in srgb, var(--fg) 9%, var(--bg)); background: var(--sidebar-bg); }
+
+/* Application settings: sticky save bar */
+.save-bar { position: sticky; bottom: 0; z-index: 20; max-width: 640px; margin-top: 12px; display: flex; align-items: center; gap: 10px; justify-content: flex-end; padding: 10px 14px; background: var(--bg); border: 1px solid var(--line-strong, var(--line)); box-shadow: 0 -4px 16px rgba(0,0,0,.12); border-radius: 8px; }
+.save-bar span { margin-right: auto; font-weight: 600; }
+
+/* "Empty" badge on a vertical tab without content: top-right corner, grey */
+.vtab { position: relative; }
+.vtab-empty { position: absolute; top: 2px; right: 6px; font-size: .62rem; line-height: 1; font-weight: 600; letter-spacing: .03em; padding: 2px 6px; border-radius: 999px; background: #9ca3af; color: #fff; }

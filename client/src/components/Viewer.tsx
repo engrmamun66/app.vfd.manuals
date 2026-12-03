@@ -223,6 +223,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
         <button className="small btn-grey" onClick={() => setZoom(1)}>Reset</button>
       </>
     )}
+    <span className="small-text" style={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }} title="Current page / total pages">{page}/{rev.page_count}</span>
     <span className="viewer-actions">
       {!inModal && quoteMatch !== undefined && quoteMatch !== 'normalized' && <QuoteBadge s={quoteMatch} />}
       <PdfSplitButton revisionId={revisionId} label={rev.title ?? 'manual'} page={page} />

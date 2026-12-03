@@ -39,7 +39,7 @@ export function QuoteBadge({ s }: { s?: string | null }) {
     unchecked: 'Not checked',
   };
   const s2 = s || 'unchecked';
-  if (s2 === 'exact') return null; // a clean match needs no badge
+  if (s2 === 'exact' || s2 === 'not_found') return null; // a clean match needs no badge; "not found" is hidden everywhere
   return <span className={`badge ${s2 === 'exact' || s2 === 'normalized' ? 'strong' : s2 === 'not_found' ? 'warn' : 'dashed'}`}>{map[s2] ?? s2}</span>;
 }
 

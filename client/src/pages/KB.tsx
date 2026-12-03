@@ -240,7 +240,7 @@ function EvidenceList({ evidence, selected, onSelect }: { evidence: any[]; selec
 }
 
 /** Vertical tabs: section names on the left, the chosen section's content on the right. */
-function VTabs({ tabs }: { tabs: { key: string; label: string; count?: number; hint?: string; body: ReactNode }[] }) {
+function VTabs({ tabs }: { tabs: { key: string; label: string; count?: number; empty?: boolean; hint?: string; body: ReactNode }[] }) {
   const [k, setK] = useState(tabs[0]?.key);
   const cur = tabs.find((t) => t.key === k) ?? tabs[0];
   return (
@@ -248,7 +248,7 @@ function VTabs({ tabs }: { tabs: { key: string; label: string; count?: number; h
       <div className="vtabs-list" role="tablist" aria-orientation="vertical">
         {tabs.map((t) => (
           <button key={t.key} role="tab" type="button" aria-selected={cur.key === t.key} className={`vtab ${cur.key === t.key ? 'active' : ''}`} onClick={() => setK(t.key)}>
-            <span>{t.label}</span>{t.count != null && <span className="badge dashed">{t.count}</span>}
+            <span>{t.label}</span>{t.count != null && <span className="badge dashed">{t.count}</span>}{t.empty && <span className="vtab-empty">Empty</span>}
           </button>
         ))}
       </div>
@@ -417,7 +417,7 @@ export function ParameterResearch() {
               <div className="table-wrap"><table><tbody>
                 <Field k="Manufacturer parameter">{d.code}</Field><Field k="Manufacturer name">{d.name ?? <Val v={null} />}</Field>
                 <Field k="Description (English)">{d.description_en ? <Annotatable as="span" contentKey={`param:${d.id}:desc`} text={d.description_en} /> : <Val v={null} />}</Field>
-                <Field k="Unit"><Val v={d.unit} /></Field><Field k="Default value" help="Exactly as printed in the manual. Destination/capacity-dependent defaults keep the manual's wording."><Val v={d.default_value} /></Field>
+                <Field k="Unit"><Val v={d.unit} /></Field><Field k="Default value" help="Exactly as printed in the manual. Destination/capacity-dependent defaults keep the manual's wording."><div style={{ display: 'flex', gap: 24, alignItems: 'flex-start', flexWrap: 'wrap', justifyContent: 'space-between' }}><div><Val v={d.default_value} /></div>{d.options?.length > 0 && (<div style={{ minWidth: 220, flex: '0 1 60%' }}><div className="small-text faint" style={{ fontWeight: 600, marginBottom: 4 }}>Option values</div><table className="exp-table"><tbody>{d.options.map((o: any, k: number) => <tr key={k}><td style={{ width: 60 }}><span className="exp-val code">{o.value}</span></td><td>{o.label}</td></tr>)}</tbody></table></div>)}</div></Field>
                 <Field k="Minimum"><Val v={d.min_value} /></Field><Field k="Maximum"><Val v={d.max_value} /></Field><Field k="Resolution"><Val v={d.resolution} /></Field>
                 <Field k="Access"><Val v={d.access_type} /></Field>
                 <Field k="My categories" help="Your own private categories. Only you can see them."><ParameterMyCategories parameterId={d.id} /></Field>
@@ -431,15 +431,14 @@ export function ParameterResearch() {
           {level === 'explanation' && (
             <div className="stack">
               <VTabs tabs={[
-                { key: 'desc', label: 'Description', hint: 'As documented in the manual', body: d.description_en ? <div className="prose"><Annotatable contentKey={`param:${d.id}:desc`} text={d.description_en} /></div> : <p className="muted">Not documented.</p> },
-                { key: 'cond', label: 'Setting conditions', hint: 'When it can or cannot be changed', body: d.setting_conditions ? <div className="exp-note"><Annotatable contentKey={`param:${d.id}:cond`} text={d.setting_conditions} /></div> : <p className="muted">Not documented.</p> },
-                ...(d.options?.length > 0 ? [{ key: 'opts', label: 'Option values', count: d.options.length, body: <div className="table-wrap"><table className="exp-table"><thead><tr><th style={{ width: 110 }}>Value</th><th>Meaning</th></tr></thead><tbody>{d.options.map((o: any, i: number) => <tr key={i}><td><span className="exp-val code">{o.value}</span></td><td>{o.label}</td></tr>)}</tbody></table></div> }] : []),
-                { key: 'cur', label: 'Curated explanations', body: <Explanations items={d.explanations.filter((x: any) => x.level === 'short' || x.level === 'detailed')} /> },
+                { key: 'desc', label: 'Description', empty: !d.description_en, hint: 'As documented in the manual', body: d.description_en ? <div className="prose"><Annotatable contentKey={`param:${d.id}:desc`} text={d.description_en} /></div> : <p className="muted">Not documented.</p> },
+                { key: 'cond', label: 'Setting conditions', empty: !d.setting_conditions, hint: 'When it can or cannot be changed', body: d.setting_conditions ? <div className="exp-note"><Annotatable contentKey={`param:${d.id}:cond`} text={d.setting_conditions} /></div> : <p className="muted">Not documented.</p> },
+                { key: 'cur', label: 'Curated explanations', empty: !d.explanations.some((x: any) => x.is_current && (x.level === 'short' || x.level === 'detailed')), body: <Explanations items={d.explanations.filter((x: any) => x.level === 'short' || x.level === 'detailed')} /> },
                 { key: 'rel', label: 'Related', hint: 'Same function in this and other models', body: <Related d={d} kind="parameter" /> },
-                { key: 'adv', label: 'Advanced technical', body: <Explanations items={d.explanations.filter((x: any) => x.level === 'advanced' || x.level === 'manufacturer')} /> },
-                { key: 'diff', label: 'Brand / model differences', count: d.otherBrandImplementations.length || undefined, body: d.otherBrandImplementations.length ? <div className="table-wrap"><table><thead><tr><th>Brand / Model</th><th>Code</th><th>Equivalence</th><th>Explanation</th></tr></thead><tbody>{d.otherBrandImplementations.map((s: any) => <tr key={s.id}><td>{s.brand} <ModelName name={s.model} /></td><td className="code"><Link to={`/parameter/${s.id}`}>{s.code}</Link></td><td><EquivBadge s={s.equivalence} /></td><td className="small-text">{s.name}</td></tr>)}</tbody></table></div> : <p className="muted">No other implementation of this function is recorded.</p> },
-                { key: 'comm', label: 'Communication', hint: 'Modbus registers mapped to this function', body: d.registers.length ? <div>{d.registers.map((r: any) => <div key={r.id}><Link to={`/register/${r.id}`} className="code">{r.original_address}</Link> {r.name}</div>)}</div> : <p className="muted">Not documented.</p> },
-                { key: 'ver', label: 'Verification history', body: d.verificationHistory.length ? <ul>{d.verificationHistory.map((v: any) => <li key={v.id} className="small-text">{fmtDate(v.created_at)} — {v.action}: {v.from_status ?? '—'} → {v.to_status} {v.note ? `(${v.note})` : ''}</li>)}</ul> : <p className="muted">No manual verification recorded yet.</p> },
+                { key: 'adv', label: 'Advanced technical', empty: !d.explanations.some((x: any) => x.is_current && (x.level === 'advanced' || x.level === 'manufacturer')), body: <Explanations items={d.explanations.filter((x: any) => x.level === 'advanced' || x.level === 'manufacturer')} /> },
+                { key: 'diff', label: 'Brand / model differences', empty: !d.otherBrandImplementations.length, count: d.otherBrandImplementations.length || undefined, body: d.otherBrandImplementations.length ? <div className="table-wrap"><table><thead><tr><th>Brand / Model</th><th>Code</th><th>Equivalence</th><th>Explanation</th></tr></thead><tbody>{d.otherBrandImplementations.map((s: any) => <tr key={s.id}><td>{s.brand} <ModelName name={s.model} /></td><td className="code"><Link to={`/parameter/${s.id}`}>{s.code}</Link></td><td><EquivBadge s={s.equivalence} /></td><td className="small-text">{s.name}</td></tr>)}</tbody></table></div> : <p className="muted">No other implementation of this function is recorded.</p> },
+                { key: 'comm', label: 'Communication', empty: !d.registers.length, hint: 'Modbus registers mapped to this function', body: d.registers.length ? <div>{d.registers.map((r: any) => <div key={r.id}><Link to={`/register/${r.id}`} className="code">{r.original_address}</Link> {r.name}</div>)}</div> : <p className="muted">Not documented.</p> },
+                { key: 'ver', label: 'Verification history', empty: !d.verificationHistory.length, body: d.verificationHistory.length ? <ul>{d.verificationHistory.map((v: any) => <li key={v.id} className="small-text">{fmtDate(v.created_at)} — {v.action}: {v.from_status ?? '—'} → {v.to_status} {v.note ? `(${v.note})` : ''}</li>)}</ul> : <p className="muted">No manual verification recorded yet.</p> },
               ]} />
             </div>
           )}

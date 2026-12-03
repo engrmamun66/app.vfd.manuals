@@ -284,33 +284,64 @@ export function AdminSettings({ embedded }: { embedded?: boolean } = {}) {
   const { data: backups, reload: reloadB } = useAsync<any[]>(() => get('/admin/backups'), []);
   const [msg, setMsg] = useState<any>(null);
   const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState('general');
+  const [draft, setDraft] = useState<any>(null); // edits are kept here until "Save changes"
+  useEffect(() => { if (s && !draft) setDraft(s); }, [s]); // eslint-disable-line react-hooks/exhaustive-deps
+  const d = draft;
+  const setD = (k: string, v: unknown) => setDraft((x: any) => ({ ...x, [k]: v }));
+  const TAB_KEYS: Record<string, string[]> = {
+    general: ['registration_enabled', 'default_max_pcs', 'default_max_phones', 'app_title'],
+    google: ['google_login_enabled', 'google_client_id'],
+    mail: ['notify_email', 'registration_otp_enabled', 'notify_on_register', 'notify_on_payment', 'notify_on_message', 'notify_on_subscription'],
+    backups: [],
+  };
+  // each tab saves only its own fields
+  const changed = s && d ? (TAB_KEYS[tab] ?? []).filter((k) => JSON.stringify(d[k]) !== JSON.stringify(s[k])) : [];
+  const saveAll = async () => {
+    const body: Record<string, unknown> = {};
+    for (const k of changed) body[k] = k === 'default_max_pcs' || k === 'default_max_phones' ? Number(d[k]) : typeof d[k] === 'string' && k !== 'app_title' ? d[k].trim() : d[k];
+    setBusy(true);
+    try { const r = await patch('/admin/settings', body); setS((x: any) => ({ ...x, ...Object.fromEntries(changed.map((k) => [k, r[k]])) })); setDraft((x: any) => ({ ...x, ...Object.fromEntries(changed.map((k) => [k, r[k]])) })); setMsg(null); toast('Saved'); } catch (e) { setMsg(e); } finally { setBusy(false); }
+  };
+  const discard = () => setDraft((x: any) => ({ ...x, ...Object.fromEntries(changed.map((k) => [k, s[k]])) }));
   return (
     <div className={embedded ? '' : 'page'}>
       {!embedded && <Crumbs items={[{ label: 'Admin' }, { label: 'Application Settings' }]} />}
       {!embedded && <h1>Application Settings</h1>}
+      <div className="tabs" role="tablist" style={{ maxWidth: 640, marginBottom: 12 }}>
+        {([['general', 'General'], ['google', 'Google sign-in'], ['mail', 'E-mail'], ['backups', 'Backups']] as [string, string][]).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={`tab ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)}>{l}</button>)}
+      </div>
       <ErrorBox e={msg instanceof Error ? msg : null} />
-      {s && (
+      {tab === 'general' && s && d && (
         <div className="card" style={{ maxWidth: 640 }}>
-          <label style={{ display: 'flex', gap: 8, alignItems: 'center', color: 'var(--fg)', fontWeight: 400 }}><input type="checkbox" checked={!!s.registration_enabled} onChange={async (e) => { const v = e.target.checked; setS((x: any) => ({ ...x, registration_enabled: v })); try { await patch('/admin/settings', { registration_enabled: v }); } finally { reload(); } }} /> Allow new user registration (currently: <b>{s.registration_enabled ? 'enabled' : 'disabled'}</b>)</label>
+          <label style={{ display: 'flex', gap: 8, alignItems: 'center', color: 'var(--fg)', fontWeight: 400 }}><input type="checkbox" checked={!!d.registration_enabled} onChange={(e) => setD('registration_enabled', e.target.checked)} /> Allow new user registration (currently: <b>{s.registration_enabled ? 'enabled' : 'disabled'}</b>)</label>
           <p className="small-text muted">When disabled, new registrations are rejected; existing users can still sign in. New registrations always receive the Normal User role.</p>
           <div className="field"><label>Devices per account at the same time (default for all users)</label>
-            <div className="row"><label>PCs <input type="number" min={1} max={20} defaultValue={s.default_max_pcs ?? 1} style={{ width: 70 }} onBlur={(e) => Number(e.target.value) !== s.default_max_pcs && patch('/admin/settings', { default_max_pcs: Number(e.target.value) }).then(reload).catch(setMsg)} /></label>
-              <label>Phones <input type="number" min={1} max={20} defaultValue={s.default_max_phones ?? 1} style={{ width: 70 }} onBlur={(e) => Number(e.target.value) !== s.default_max_phones && patch('/admin/settings', { default_max_phones: Number(e.target.value) }).then(reload).catch(setMsg)} /></label></div>
+            <div className="row"><label>PCs <input type="number" min={1} max={20} value={d.default_max_pcs ?? ''} style={{ width: 70 }} onChange={(e) => setD('default_max_pcs', e.target.value)} /></label>
+              <label>Phones <input type="number" min={1} max={20} value={d.default_max_phones ?? ''} style={{ width: 70 }} onChange={(e) => setD('default_max_phones', e.target.value)} /></label></div>
             <p className="small-text muted" style={{ margin: 0 }}>A new sign-in beyond the limit signs out the oldest session of that device type. A limit set on a user's Devices tab wins. Super Admin has no limit.</p></div>
-          <div className="field"><label>Application title</label><input defaultValue={s.app_title} onBlur={(e) => e.target.value !== s.app_title && patch('/admin/settings', { app_title: e.target.value }).then(reload)} /></div>
+          <div className="field"><label>Application title</label><input value={d.app_title ?? ''} onChange={(e) => setD('app_title', e.target.value)} /></div>
         </div>)}
-      {s && (
+      {tab === 'google' && s && d && (
         <div className="card stack" style={{ maxWidth: 640, marginTop: 12 }}>
           <h3 style={{ margin: 0 }}>Sign in with Google</h3>
-          <label style={{ display: 'flex', gap: 8, alignItems: 'center', color: 'var(--fg)', fontWeight: 400 }}><input type="checkbox" checked={!!s.google_login_enabled} onChange={async (e) => { const v = e.target.checked; try { await patch('/admin/settings', { google_login_enabled: v }); setS((x: any) => ({ ...x, google_login_enabled: v })); setMsg(null); } catch (err) { setMsg(err); } }} /> Allow users to sign in / sign up with Google</label>
-          <div className="field"><label htmlFor="g-cid">Google OAuth client ID</label><input id="g-cid" style={{ width: '100%' }} placeholder="1234567890-abc….apps.googleusercontent.com" defaultValue={s.google_client_id} onBlur={(e) => e.target.value.trim() !== (s.google_client_id ?? '') && patch('/admin/settings', { google_client_id: e.target.value.trim() }).then(reload).catch(setMsg)} /></div>
+          <label style={{ display: 'flex', gap: 8, alignItems: 'center', color: 'var(--fg)', fontWeight: 400 }}><input type="checkbox" checked={!!d.google_login_enabled} onChange={(e) => setD('google_login_enabled', e.target.checked)} /> Allow users to sign in / sign up with Google</label>
+          <div className="field"><label htmlFor="g-cid">Google OAuth client ID</label><input id="g-cid" style={{ width: '100%' }} placeholder="1234567890-abc….apps.googleusercontent.com" value={d.google_client_id ?? ''} onChange={(e) => setD('google_client_id', e.target.value)} /></div>
           <p className="small-text muted" style={{ margin: 0 }}>
             Create a <b>Web application</b> OAuth client in Google Cloud Console (APIs &amp; Services → Credentials) and add <b>{window.location.origin}</b> under “Authorized JavaScript origins”. No client secret is needed.
             A Google user with the same e-mail address as an existing account is linked to it. A new e-mail address creates a Normal User (when registration is open) with the free full-access period.
           </p>
         </div>)}
-      {s && <MailSettings s={s} setS={setS} setMsg={setMsg} />}
-      <h2 style={{ marginTop: 20 }}>Database backups</h2>
+      {tab === 'mail' && s && d && <MailSettings s={d} setD={setD} setMsg={setMsg} />}
+      {changed.length > 0 && (
+        <div className="save-bar" role="region" aria-label="Unsaved changes">
+          <span>{changed.length} unsaved change{changed.length > 1 ? 's' : ''} in this tab</span>
+          <button type="button" onClick={discard} disabled={busy}>Discard</button>
+          <button type="button" className="primary" onClick={saveAll} disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button>
+        </div>
+      )}
+      {tab === 'backups' && (<>
+      <h2 style={{ marginTop: 0 }}>Database backups</h2>
       <div className="row"><button className="primary" disabled={busy} onClick={async () => { setBusy(true); try { setMsg(await post('/admin/backups')); reloadB(); } catch (e) { setMsg(e); } finally { setBusy(false); } }}>Create verified backup now</button>
         <button onClick={() => download('/export?scope=taxonomy&format=json')}>Export taxonomy JSON</button></div>
       {msg && !(msg instanceof Error) && <div className="ok-box small-text mono">{JSON.stringify(msg)}</div>}
@@ -318,6 +349,7 @@ export function AdminSettings({ embedded }: { embedded?: boolean } = {}) {
         {backups?.map((b) => <tr key={b.id}><td>{b.id}</td><td className="mono small-text">{b.file_rel_path}</td><td>{b.operation}</td><td>{fmtBytes(b.size_bytes ?? 0)}</td><td>{b.verified ? '✓' : '✗'}</td><td className="small-text">{fmtDate(b.created_at)}</td><td><a className="btn small" href={`/api/admin/backups/${b.id}/download`}>Download</a></td></tr>)}
         {backups && !backups.length && <tr><td colSpan={7} className="empty">No backups yet.</td></tr>}</tbody></table></div>
       <p className="small-text muted prose">Restore: stop the app, replace <code>database/vfd-knowledge.db</code> with a backup file (delete any <code>-wal</code>/<code>-shm</code> files), start the app. Backups are taken automatically before each import and before schema migrations.</p>
+      </>)}
     </div>
   );
 }
@@ -350,10 +382,10 @@ export function MySettings({ embedded }: { embedded?: boolean } = {}) {
 }
 
 /** E-mail notifications to the administrator: who gets them and for which events. The SMTP server itself is set in .env. */
-function MailSettings({ s, setS, setMsg }: { s: any; setS: (f: (x: any) => any) => void; setMsg: (m: any) => void }) {
+function MailSettings({ s, setD, setMsg }: { s: any; setD: (k: string, v: unknown) => void; setMsg: (m: any) => void }) {
   const { data: mail, reload } = useAsync(() => get('/admin/mail'), []);
   const [busy, setBusy] = useState(false);
-  const save = async (k: string, v: unknown) => { try { await patch('/admin/settings', { [k]: v }); setS((x: any) => ({ ...x, [k]: v })); setMsg(null); reload(); } catch (e) { setMsg(e); } };
+  const save = setD;
   const test = async () => {
     setBusy(true);
     try { const r = await post('/admin/mail/test', {}); setMsg({ ok: true, note: `Test e-mail sent to ${r.to}.` }); } catch (e) { setMsg(e); } finally { setBusy(false); }
@@ -364,7 +396,7 @@ function MailSettings({ s, setS, setMsg }: { s: any; setS: (f: (x: any) => any) 
       {mail && (mail.configured
         ? <div className="ok-box small-text">SMTP is set: <b>{mail.host}:{mail.port}</b>, sending as <b>{mail.from}</b>.</div>
         : <div className="err small-text">SMTP is <b>not configured</b>. Add <code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_USER</code>, <code>SMTP_PASS</code> and <code>SMTP_FROM</code> to the <code>.env</code> file and restart the server.</div>)}
-      <div className="field"><label htmlFor="n-mail">Send notifications to</label><input id="n-mail" type="email" style={{ width: '100%' }} placeholder="you@example.com" defaultValue={s.notify_email} onBlur={(e) => e.target.value.trim() !== (s.notify_email ?? '') && save('notify_email', e.target.value.trim())} /></div>
+      <div className="field"><label htmlFor="n-mail">Send notifications to</label><input id="n-mail" type="email" style={{ width: '100%' }} placeholder="you@example.com" value={s.notify_email ?? ''} onChange={(e) => save('notify_email', e.target.value)} /></div>
       <label style={{ display: 'flex', gap: 8, alignItems: 'center', color: 'var(--fg)', fontWeight: 400 }}><input type="checkbox" checked={s.registration_otp_enabled !== false} onChange={(e) => save('registration_otp_enabled', e.target.checked)} /> Confirm new registrations with an e-mail code (OTP) — form sign-ups only, needs SMTP</label>
       {([['notify_on_register', 'A user registers'], ['notify_on_payment', 'A user submits a payment'], ['notify_on_message', 'A user sends a message (request / complaint)'], ['notify_on_subscription', 'A user changes the subscription type (monthly ↔ yearly)']] as const).map(([k, l]) => (
         <label key={k} style={{ display: 'flex', gap: 8, alignItems: 'center', color: 'var(--fg)', fontWeight: 400 }}><input type="checkbox" checked={s[k] !== false} onChange={(e) => save(k, e.target.checked)} /> Mail me when {l.charAt(0).toLowerCase() + l.slice(1)}</label>
