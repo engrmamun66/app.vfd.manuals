@@ -1103,4 +1103,16 @@ ALTER TABLE models ADD COLUMN new_until TEXT;
       PRIMARY KEY (user_id, path)
     );`,
   },
+  {
+    version: 37,
+    name: 'user_param_order',
+    // a user's own row order on a list page (scope = page + model); rows without a position follow the default order
+    sql: `CREATE TABLE IF NOT EXISTS user_param_order (
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      scope TEXT NOT NULL,
+      parameter_id INTEGER NOT NULL REFERENCES parameters(id) ON DELETE CASCADE,
+      pos INTEGER NOT NULL,
+      PRIMARY KEY (user_id, scope, parameter_id)
+    );`,
+  },
 ];

@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { get, patch, post, put, fmtDate } from '../lib/api';
+import { toast } from '../components/toast';
 import { useAuth } from '../lib/auth';
 import { ModelTabs } from '../components/ModelTabs';
 import { OriginalPdfButton } from '../components/OriginalPdfButton';
@@ -118,7 +119,7 @@ export function Parameters({ category, userCategory }: { category?: string; user
   const { showVerification, showVerificationCol, showEvidence, showExportCsv, showExportJson, showStars, accessButtons } = useUiSettings();
   const { data: tax } = useAsync(() => get('/taxonomy'), []);
   const mineCats = useMyCategories();
-  const { data, error, loading, setData, reload } = useAsync(() => get('/parameters', { ...q, verification: showVerification ? q.verification : undefined, evidence: showEvidence ? q.evidence : undefined, model: selected, category: category ?? q.category, ucat: userCategory ?? q.ucat, page, limit: 50 }), [sp.toString(), category, userCategory, selected, showVerification, showEvidence]);
+  const { data, error, loading, setData, reload } = useAsync(() => get('/parameters', { ...q, verification: showVerification ? q.verification : undefined, evidence: showEvidence ? q.evidence : undefined, model: selected, category: category ?? q.category, ucat: userCategory ?? q.ucat, order_scope: `${window.location.pathname}|${selected ?? ''}`, page, limit: 50 }), [sp.toString(), category, userCategory, selected, showVerification, showEvidence]);
   const set = (k: string, v: string) => {
     const n = new URLSearchParams(sp);
     if (v) n.set(k, v); else n.delete(k);
@@ -130,8 +131,47 @@ export function Parameters({ category, userCategory }: { category?: string; user
   const [preview, setPreview] = useState<number | null>(null);
   const [compactOpen, setCompactOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
+  const [sorting, setSorting] = useState(false);
+  useEffect(() => {
+    if (!sorting) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setSorting(false); };
+    document.addEventListener('keydown', esc);
+    return () => document.removeEventListener('keydown', esc);
+  }, [sorting]);
   const pagePath = useLocation().pathname;
   const note = usePageNote(pagePath);
+  // sort animation (FLIP): remember where each row was, then slide it from there to its new place
+  const rowEls = useRef(new Map<number, HTMLElement>());
+  const firstTops = useRef<{ tops: Map<number, number>; moved: number } | null>(null);
+  useLayoutEffect(() => {
+    const f = firstTops.current;
+    if (!f) return;
+    firstTops.current = null;
+    rowEls.current.forEach((el, id) => {
+      const before = f.tops.get(id);
+      if (before === undefined) return;
+      const dy = before - el.getBoundingClientRect().top;
+      if (!dy) return;
+      el.style.transition = 'none';
+      el.style.transform = `translateY(${dy}px)`;
+      void el.offsetHeight;
+      el.style.transition = 'transform .32s cubic-bezier(.2,.8,.2,1), background-color .9s';
+      el.style.transform = '';
+      if (id === f.moved) { el.classList.add('row-moved'); setTimeout(() => el.classList.remove('row-moved'), 900); }
+    });
+  }, [data?.rows]);
+  const moveRow = (i: number, d: number) => {
+    if (!data) return;
+    const tops = new Map<number, number>();
+    rowEls.current.forEach((el, id) => tops.set(id, el.getBoundingClientRect().top));
+    firstTops.current = { tops, moved: data.rows[i].id };
+    const rows = [...data.rows];
+    const j = i + d;
+    if (j < 0 || j >= rows.length) return;
+    [rows[i], rows[j]] = [rows[j], rows[i]];
+    setData({ ...data, rows });
+    put('/me/param-order', { scope: `${window.location.pathname}|${selected ?? ''}`, offset: (data.page - 1) * data.limit, ids: rows.map((r: any) => r.id) }).catch(() => toast('Could not save the order', 'error'));
+  };
   const myName = userCategory ? mineCats.categories.find((c) => c.id === userCategory)?.name ?? (mineCats.loaded ? 'Category not found' : '…') : null;
   const catName = myName ?? (category && tax ? tax.find((c: any) => c.slug === category)?.name : null);
   return (
@@ -142,7 +182,8 @@ export function Parameters({ category, userCategory }: { category?: string; user
       <ModelTabs />
       <SplitView enabled={split} leftTitle="Parameters" rightTitle="Record preview" right={<RecordPreview kind="parameter" id={preview} />} left={<>
       <div className="row" style={{ marginBottom: 12 }}>
-        <span style={{ order: 99, marginLeft: 'auto' }}><PageMenu hasNote={!!note.html} onCompact={() => setCompactOpen(true)} onNote={() => setNoteOpen(true)} /></span>
+        {sorting && <button type="button" className="small primary" style={{ order: 98, marginLeft: 'auto' }} onClick={() => setSorting(false)}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ marginRight: 5, verticalAlign: '-2px' }}><path d="M5 12.5l4.5 4.5L19 7" /></svg>Done</button>}
+        {!sorting && <span style={{ order: 99, marginLeft: 'auto' }}><PageMenu hasNote={!!note.html} onCompact={() => setCompactOpen(true)} onNote={() => setNoteOpen(true)} onSort={() => setSorting(true)} /></span>}
         <SearchBox icon="filter" placeholder="Filter this list: code, name, description…" value={q.q ?? ''} onChange={(v) => set('q', v)} style={{ minWidth: 300 }} aria-label="Search parameters" />
         {showStars && <div className="star-group" role="radiogroup" aria-label="Importance">{([['', 'All', 0], ['Important', '3 stars — Important', 3], ['Medium', '2 stars — Medium', 2], ['Optional', '1 star — Optional', 1]] as [string, string, number][]).map(([v, label, n]) => <button key={v} role="radio" aria-checked={(q.importance ?? '') === v} title={label} className={(q.importance ?? '') === v ? 'active' : ''} onClick={() => set('importance', v)}>{n === 0 ? 'All' : Array.from({ length: n }, (_, i) => <StarIcon key={i} />)}</button>)}</div>}
         {!showStars && <select className="ctl" value={q.importance ?? ''} onChange={(e) => set('importance', e.target.value)} aria-label="Importance"><option value="">Any importance</option><option>Important</option><option>Medium</option><option>Optional</option></select>}
@@ -158,9 +199,10 @@ export function Parameters({ category, userCategory }: { category?: string; user
       {loading && !data ? <Loading /> : (
         <>
           <div className="table-wrap"><table>
-            <thead><tr><th>Brand / Model</th><th>Code</th><th>Name</th><th>Common function</th><th>Unit</th><th>Default</th><th>Range</th><th>Importance</th>{showVerificationCol && <th>Verification</th>}<th>Action</th></tr></thead>
-            <tbody>{data?.rows.map((p: any) => (
-              <tr key={p.id} className={split && preview === p.id ? 'sel' : ''} style={{ cursor: 'pointer' }} onClick={(e) => { if (split) { if (!(e.target as HTMLElement).closest('a')) setPreview(p.id); } else peekClick(e, `/parameter/${p.id}`, `${p.code}${p.name ? ' — ' + p.name : ''}`); }}>
+            <thead><tr>{sorting && <th aria-label="Move" style={{ width: 64 }}>Move</th>}<th>Brand / Model</th><th>Code</th><th>Name</th><th>Common function</th><th>Unit</th><th>Default</th><th>Range</th><th>Importance</th>{showVerificationCol && <th>Verification</th>}<th>Action</th></tr></thead>
+            <tbody>{data?.rows.map((p: any, ri: number) => (
+              <tr key={p.id} ref={(el) => { if (el) rowEls.current.set(p.id, el); else rowEls.current.delete(p.id); }} className={split && preview === p.id ? 'sel' : ''} style={{ cursor: sorting ? 'default' : 'pointer' }} onClick={(e) => { if (sorting) return; if (split) { if (!(e.target as HTMLElement).closest('a')) setPreview(p.id); } else peekClick(e, `/parameter/${p.id}`, `${p.code}${p.name ? ' — ' + p.name : ''}`); }}>
+                {sorting && <td className="sort-cell"><button type="button" className="small icon-only" disabled={ri === 0} aria-label="Move up" title="Move up" onClick={() => moveRow(ri, -1)}>▲</button><button type="button" className="small icon-only" disabled={ri >= (data?.rows.length ?? 0) - 1} aria-label="Move down" title="Move down" onClick={() => moveRow(ri, 1)}>▼</button></td>}
                 <td>{p.brand}<div className="small-text muted"><ModelName name={p.model} brand={p.brand} /></div></td>
                 <td className="code"><Link to={`/parameter/${p.id}`} onClick={(e) => { if (split) { e.preventDefault(); setPreview(p.id); } }}>{p.code}</Link></td>
                 <td>{p.name ?? <Val v={null} />}</td>
@@ -171,7 +213,7 @@ export function Parameters({ category, userCategory }: { category?: string; user
                 {showVerificationCol && <td><VerifBadge s={p.verification_status} /></td>}
                 <td onClick={(e) => e.stopPropagation()}><div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}><ManualButton rowId={`p${p.id}`} manual={p.manual} /><CategoryPicker parameterId={p.id} value={p.my_category_ids ?? []} onChange={(ids) => { if (userCategory && !ids.includes(userCategory)) reload(); else data && setData({ ...data, rows: data.rows.map((r: any) => (r.id === p.id ? { ...r, my_category_ids: ids } : r)) }); }} /></div></td>
               </tr>))}
-              {!data?.rows.length && <tr><td colSpan={showVerificationCol ? 10 : 9} className="empty">No parameters match. Parameters appear after staged import records are approved in the Verification Center.</td></tr>}</tbody></table></div>
+              {!data?.rows.length && <tr><td colSpan={(showVerificationCol ? 10 : 9) + (sorting ? 1 : 0)} className="empty">No parameters match. Parameters appear after staged import records are approved in the Verification Center.</td></tr>}</tbody></table></div>
           {data && <Pager page={data.page} limit={data.limit} total={data.total} onPage={(p) => { const n = new URLSearchParams(sp); n.set('page', String(p)); setSp(n); }} />}
         </>)}
       </>} />

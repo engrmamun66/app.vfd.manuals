@@ -303,14 +303,17 @@ kbRouter.get(
     // "Basic Parameters": in every model the frequency source and the run-command source come first
     const basicFirst = req.query.category === 'basic-parameters' ? "CASE WHEN f.slug = 'frequency-source' AND ROW_NUMBER() OVER (PARTITION BY p.model_id, f.slug ORDER BY p.code) = 1 THEN 0 WHEN f.slug = 'command-source' AND ROW_NUMBER() OVER (PARTITION BY p.model_id, f.slug ORDER BY p.code) = 1 THEN 1 ELSE 2 END, " : '';
     const total = (db.prepare(`SELECT COUNT(*) c ${PARAM_FROM} WHERE ${where}`).get(...args) as { c: number }).c;
+    // the user's own order (Sort data): positioned rows first, the rest in the default order
+    const scope = typeof req.query.order_scope === 'string' ? req.query.order_scope.slice(0, 200) : '';
+    const own = !!(scope && req.user);
     const rows = db
       .prepare(
         `SELECT p.id, p.code, p.name, p.unit, p.default_value, p.min_value, p.max_value, p.access_type, p.verification_status, p.evidence_status, p.equivalence, p.is_demo, p.importance, p.param_group, p.options_json,
            m.id model_id, m.name model, b.name brand, b.slug brand_slug, f.slug function_slug, f.name function_name, f.name_bn function_name_bn, c.slug category_slug, c.name category,
            (SELECT json_object('revision_id', sr.revision_id, 'page', sr.page_index, 'quote', sr.extracted_text) FROM evidence_records e JOIN source_references sr ON sr.id=e.source_reference_id WHERE e.entity_type='parameter' AND e.entity_id=p.id ORDER BY CASE e.role WHEN 'original' THEN 0 ELSE 1 END, e.id LIMIT 1) manual_json
-         ${PARAM_FROM} WHERE ${where} ORDER BY ${cdOrder('cdb')}, b.name, ${cdOrder('cdm')}, m.name, ${basicFirst}${cdOrder('cdp')}, CASE p.importance WHEN 'Important' THEN 0 WHEN 'Medium' THEN 1 WHEN 'Optional' THEN 2 ELSE 3 END, p.code LIMIT ? OFFSET ?`,
+         ${PARAM_FROM} ${own ? 'LEFT JOIN user_param_order upo ON upo.user_id = ? AND upo.scope = ? AND upo.parameter_id = p.id' : ''} WHERE ${where} ORDER BY ${own ? 'upo.pos IS NULL, upo.pos, ' : ''}${cdOrder('cdb')}, b.name, ${cdOrder('cdm')}, m.name, ${basicFirst}${cdOrder('cdp')}, CASE p.importance WHEN 'Important' THEN 0 WHEN 'Medium' THEN 1 WHEN 'Optional' THEN 2 ELSE 3 END, p.code LIMIT ? OFFSET ?`,
       )
-      .all(...args, limit, offset) as any[];
+      .all(...(own ? [req.user!.id, scope] : []), ...args, limit, offset) as any[];
     // the caller's own personal categories per row (never other users')
     const mine = new Map<number, number[]>();
     if (rows.length && req.user) {

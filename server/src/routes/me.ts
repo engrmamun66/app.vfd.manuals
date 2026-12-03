@@ -195,3 +195,22 @@ meRouter.put('/page-note', ah(async (req, res) => {
   else db.prepare("INSERT INTO user_page_notes(user_id, path, html, updated_at) VALUES (?,?,?,strftime('%Y-%m-%dT%H:%M:%fZ','now')) ON CONFLICT(user_id, path) DO UPDATE SET html = excluded.html, updated_at = excluded.updated_at").run(req.user!.id, path, html);
   res.json({ ok: true, html: plain ? html : '' });
 }));
+
+// ---------------- Sort data: the user's own row order on a list page ----------------
+meRouter.put('/param-order', ah(async (req, res) => {
+  const scope = String(req.body?.scope ?? '').slice(0, 200);
+  const offset = Math.max(0, Math.floor(Number(req.body?.offset) || 0));
+  const ids = Array.isArray(req.body?.ids) ? req.body.ids.map(Number).filter((n: number) => Number.isInteger(n) && n > 0).slice(0, 500) : [];
+  if (!scope || !ids.length) throw badRequest('scope and ids are required');
+  const db = getDb();
+  const up = db.prepare('INSERT INTO user_param_order(user_id, scope, parameter_id, pos) SELECT ?, ?, id, ? FROM parameters WHERE id = ? ON CONFLICT(user_id, scope, parameter_id) DO UPDATE SET pos = excluded.pos');
+  db.transaction(() => ids.forEach((id: number, i: number) => up.run(req.user!.id, scope, offset + i, id)))();
+  res.json({ ok: true });
+}));
+
+meRouter.delete('/param-order', ah(async (req, res) => {
+  const scope = String(req.query.scope ?? '').slice(0, 200);
+  if (!scope) throw badRequest('scope is required');
+  getDb().prepare('DELETE FROM user_param_order WHERE user_id = ? AND scope = ?').run(req.user!.id, scope);
+  res.json({ ok: true });
+}));
