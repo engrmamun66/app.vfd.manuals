@@ -4,7 +4,7 @@
  *   npm run data:tasks                 # run pending tasks now
  *   npm run data:tasks -- --dry-run    # only list what would happen
  *   npm run data:tasks -- --retry      # run failed tasks again
- *   npm run data:tasks -- --status     # show the ledger (table data_tasks)
+ *   npm run data:tasks -- --status     # not finished tasks (waiting_for_pdf = upload the PDF to that path), done / failed rows, count of already present manuals
  */
 import { bootstrap } from '../bootstrap.js';
 import { getDb } from '../db/index.js';
@@ -14,7 +14,9 @@ const argv = process.argv.slice(2);
 await bootstrap(() => {});
 const db = getDb();
 if (argv.includes('--status')) {
-  console.log(JSON.stringify(db.prepare('SELECT name, status, detail, started_at, finished_at FROM data_tasks ORDER BY name').all(), null, 2));
+  const ledger = db.prepare('SELECT name, status, detail, started_at, finished_at FROM data_tasks ORDER BY name').all() as { name: string; status: string }[];
+  const pending = (await runDataTasks(db, { dryRun: true })).filter((r) => r.status !== 'already_present');
+  console.log(JSON.stringify({ not_finished: pending, ledger: ledger.filter((r) => r.status !== 'already_present'), already_present: ledger.filter((r) => r.status === 'already_present').length }, null, 2));
   process.exit(0);
 }
 const res = await runDataTasks(db, { retryFailed: argv.includes('--retry'), dryRun: argv.includes('--dry-run') });
