@@ -292,6 +292,14 @@ function ShellInner() {
     const dx = e.changedTouches[0].clientX - st.x, dy = e.changedTouches[0].clientY - st.y;
     if (dx < -50 && Math.abs(dx) > Math.abs(dy) * 1.5) setNavOpen(false);
   };
+  // the Superadmin Panel button returns to the last Super Admin page that was open
+  const [lastAdmin, setLastAdmin] = useState<string>(() => { try { const v = localStorage.getItem('last_admin_route') || ''; return isAdminPath(v.split('?')[0]) ? v : ADMIN_HOME; } catch { return ADMIN_HOME; } });
+  useEffect(() => {
+    if (!isAdminPath(loc.pathname)) return;
+    const v = loc.pathname + loc.search;
+    setLastAdmin(v);
+    try { localStorage.setItem('last_admin_route', v); } catch { /* ignore */ }
+  }, [loc.pathname, loc.search]);
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false); // sidebar "overlay menu" (Settings, Get Pro, Bookmarks, Annotations)
   const [tbOpen, setTbOpen] = useState(false); // mobile header: Annotations / Save / Open PDF row
@@ -437,7 +445,7 @@ function ShellInner() {
         <div className="grow" />
         <div className="nav-bottom">
         {isAdmin && (
-          <Link to={inAdmin ? '/' : ADMIN_HOME} className="admin-panel-btn" title={inAdmin ? 'Return to the application' : 'Open the Super Admin panel'}>
+          <Link to={inAdmin ? '/' : lastAdmin} className="admin-panel-btn" title={inAdmin ? 'Return to the application' : 'Open the Super Admin panel'}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{inAdmin ? <path d="M19 12H5M12 19l-7-7 7-7" /> : <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />}</svg>
             {inAdmin ? 'Back to app' : 'Superadmin Panel'}
           </Link>
