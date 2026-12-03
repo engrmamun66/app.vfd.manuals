@@ -1590,3 +1590,5 @@ label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; fo
 .th-sort { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; min-height: 0; margin-left: 6px; padding: 0; vertical-align: middle; border: 0; border-radius: 6px; background: rgba(127,127,127,.16); color: inherit; box-shadow: none; cursor: pointer; }
 .th-sort:hover { background: rgba(127,127,127,.32); }
 .th-sort.on { background: rgba(127,127,127,.34); }
+.mt-sticky { transition: box-shadow .2s; }
+.mt-sticky.mt-stuck { box-shadow: 0 8px 14px -8px rgba(0,0,0,.35); }

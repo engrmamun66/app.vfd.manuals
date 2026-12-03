@@ -88,6 +88,17 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
     ro.observe(bar);
     return () => ro.disconnect();
   }, [sticky]);
+  // stuck = pinned under the top bar while the page is scrolled (gets a shadow)
+  const stickyEl = useRef<HTMLDivElement>(null);
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    if (!sticky) { setStuck(false); return; }
+    const chk = () => { const el = stickyEl.current; if (el) setStuck(el.getBoundingClientRect().top <= stickyTop + 1); };
+    chk();
+    window.addEventListener('scroll', chk, true);
+    window.addEventListener('resize', chk);
+    return () => { window.removeEventListener('scroll', chk, true); window.removeEventListener('resize', chk); };
+  }, [sticky, stickyTop]);
   const incomingOpen = incomingSel ? incoming.find((i) => incomingKey(i) === incomingSel) : undefined;
   const activeIdx = incomingOpen ? models.length + 1 + incoming.indexOf(incomingOpen) : selected === null ? 0 : models.findIndex((m) => m.id === selected) + 1;
   let ordered = rows;
@@ -146,7 +157,7 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
   ];
   return (
     <>
-      <div className={`mt-wrap ${sticky ? 'mt-sticky' : ''} ${incomingOpen ? 'mt-incoming' : ''}`} style={sticky ? { top: stickyTop } : undefined}>
+      <div ref={stickyEl} className={`mt-wrap ${sticky ? 'mt-sticky' : ''} ${stuck ? 'mt-stuck' : ''} ${incomingOpen ? 'mt-incoming' : ''}`} style={sticky ? { top: stickyTop } : undefined}>
       {!multi ? (
         <div className="model-tabs" role="tablist" aria-label="Model filter" onScroll={hide}>{tabs}</div>
       ) : (
