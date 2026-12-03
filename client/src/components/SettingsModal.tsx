@@ -134,15 +134,14 @@ export function ModelAliases({ defaultMode = false }: { defaultMode?: boolean } 
 
 function UiSettings() {
   const { settings, updateSettings, user } = useAuth();
-  const u = (settings?.ui_settings ?? {}) as { show_verification_filter?: boolean; show_evidence_filter?: boolean; show_export_csv?: boolean; show_export_json?: boolean; show_searchable_text?: boolean; show_verification_column?: boolean; importance_filter_style?: 'dropdown' | 'stars'; access_filter_style?: 'dropdown' | 'buttons'; selection_menu_autohide?: boolean; compact_ui?: boolean; multi_tab_view?: boolean; multi_tab_view_mobile?: boolean; tab_tooltip_pos?: 'top' | 'bottom'; sticky_model_tabs?: boolean };
+  const u = (settings?.ui_settings ?? {}) as { show_verification_filter?: boolean; show_evidence_filter?: boolean; show_export_csv?: boolean; show_export_json?: boolean; show_searchable_text?: boolean; show_verification_column?: boolean; importance_filter_style?: 'dropdown' | 'stars'; access_filter_style?: 'dropdown' | 'buttons'; selection_menu_autohide?: boolean; compact_ui?: boolean; multi_tab_view?: boolean; multi_tab_view_mobile?: boolean; tab_tooltip_pos?: 'top' | 'bottom'; sticky_model_tabs?: boolean; use_regex_search?: boolean; show_regex_mobile?: boolean };
   const [err, setErr] = useState<string | null>(null);
   const set = async (k: keyof typeof u, v: boolean | string) => {
     try { setErr(null); await updateSettings({ ui_settings: { ...u, [k]: v } } as any); } catch (e: any) { setErr(e.message); }
   };
-  type RowKey = Exclude<keyof typeof u, 'importance_filter_style' | 'access_filter_style' | 'selection_menu_autohide' | 'show_verification_column' | 'compact_ui' | 'multi_tab_view' | 'multi_tab_view_mobile' | 'tab_tooltip_pos' | 'sticky_model_tabs'>;
+  type RowKey = Exclude<keyof typeof u, 'importance_filter_style' | 'access_filter_style' | 'selection_menu_autohide' | 'show_verification_column' | 'compact_ui' | 'multi_tab_view' | 'multi_tab_view_mobile' | 'tab_tooltip_pos' | 'sticky_model_tabs' | 'use_regex_search' | 'show_regex_mobile'>;
   const rows: [RowKey, string, string][] = [
     ['show_verification_filter', 'Show verification dropdown', 'Adds the "Any verification" filter to the Parameters and Modbus Register lists.'],
-    ...(user?.role === 'super_admin' ? [['show_searchable_text', 'Show "Searchable text" tab (Superadmin only)', 'Adds the plain page-text tab next to "Page image" in manual page views. For functional analysis; normal users never see it.'] as [RowKey, string, string]] : []),
   ];
   return (
     <div style={{ maxWidth: 720 }}>
@@ -176,6 +175,16 @@ function UiSettings() {
             <td><div className="seg" role="radiogroup" aria-label="Model tab tooltip position">
               {([['top', 'Top'], ['bottom', 'Bottom']] as const).map(([k, l]) => <button key={k} role="radio" aria-checked={(u.tab_tooltip_pos ?? 'top') === k} className={(u.tab_tooltip_pos ?? 'top') === k ? 'active' : ''} onClick={() => set('tab_tooltip_pos', k)}>{l}</button>)}
             </div></td>
+          </tr>
+          <tr>
+            <td><b>Use regular expression search</b><div className="small-text muted">Adds a Normal / Regex switch to the header search box. In Regex mode the text you type is a regular expression, for example F0\d{2}.</div></td>
+            <td><span className={`badge ${u.use_regex_search === true ? 'strong' : 'dashed'}`}>{u.use_regex_search === true ? 'On' : 'Off'}</span></td>
+            <td><button role="switch" aria-checked={u.use_regex_search === true} aria-label="Use regular expression search" className={`switch ${u.use_regex_search === true ? 'on' : ''}`} onClick={() => set('use_regex_search', u.use_regex_search !== true)}><span /></button></td>
+          </tr>
+          <tr>
+            <td><b>Show regular expression search in mobile</b><div className="small-text muted">Shows the N / R switch in the header search box on phones. Works only when "Use regular expression search" is on.</div></td>
+            <td><span className={`badge ${u.show_regex_mobile === true ? 'strong' : 'dashed'}`}>{u.show_regex_mobile === true ? 'On' : 'Off'}</span></td>
+            <td><button role="switch" aria-checked={u.show_regex_mobile === true} aria-label="Show regular expression search in mobile" className={`switch ${u.show_regex_mobile === true ? 'on' : ''}`} onClick={() => set('show_regex_mobile', u.show_regex_mobile !== true)}><span /></button></td>
           </tr>
           <tr>
             <td><b>Sticky model tabs</b><div className="small-text muted">The model tabs stay at the top of the page while you scroll down.</div></td>

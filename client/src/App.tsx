@@ -1,7 +1,7 @@
 import { Fragment, Suspense, createContext, lazy, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BrowserRouter, Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { get } from './lib/api';
-import { AuthProvider, useAuth } from './lib/auth';
+import { AuthProvider, useAuth, useUiSettings } from './lib/auth';
 import { escSnippet, AddressConverter, CommSettings } from './pages/ModbusTools';
 import { ChangePassword, Login, LoginLink, Register } from './pages/AuthPages';
 import { Compare, Dashboard, FunctionPage, ModelPage, ParameterResearch, Parameters, RegisterResearch, Registers, ResolveEntity } from './pages/KB';
@@ -121,7 +121,9 @@ function GlobalSearch() {
   // search mode: normal (forgiving word search) or regex (the text is a regular expression); remembered in this browser
   const [mode, setModeState] = useState<'normal' | 'regex'>(() => { try { return localStorage.getItem('gs_mode') === 'regex' ? 'regex' : 'normal'; } catch { return 'normal'; } });
   const setMode = (m: 'normal' | 'regex') => { setModeState(m); try { localStorage.setItem('gs_mode', m); } catch { /* ignore */ } inputRef.current?.focus(); };
-  const regex = mode === 'regex';
+  const { useRegexSearch, showRegexMobile } = useUiSettings();
+  const regexSwitch = useRegexSearch && (!phone || showRegexMobile); // the Normal / Regex switch is a user setting (off by default, and off on phones unless chosen)
+  const regex = regexSwitch && mode === 'regex';
   const [picked, setPicked] = useState<ModelRow[]>([]);
   const [open, setOpen] = useState(false);
   const [sugIdx, setSugIdx] = useState(0);
@@ -204,7 +206,7 @@ function GlobalSearch() {
 
   return (
     <div className="search" style={{ position: 'relative' }} ref={boxRef}>
-      <div className={`gs-box ${hasAny ? 'gs-has-clear' : ''}`} onMouseDown={(e) => { if (e.target !== inputRef.current && !(e.target as Element).closest('button')) { e.preventDefault(); inputRef.current?.focus(); } }}>
+      <div className={`gs-box ${hasAny ? 'gs-has-clear' : ''} ${regexSwitch ? '' : 'gs-no-mode'}`} onMouseDown={(e) => { if (e.target !== inputRef.current && !(e.target as Element).closest('button')) { e.preventDefault(); inputRef.current?.focus(); } }}>
         <svg className="gs-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
         {picked.map((m) => (
           <span key={m.id} className="gs-chip" title={`Searching only in ${m.brand} ${m.name}`}>@{label(m)}<button type="button" aria-label={`Remove ${label(m)} from the search`} onClick={() => { setPicked((p) => p.filter((x) => x.id !== m.id)); inputRef.current?.focus(); }}>✕</button></span>
@@ -222,10 +224,10 @@ function GlobalSearch() {
           aria-expanded={mentioning}
           autoComplete="off"
         />
-        <span className="gs-mode" role="group" aria-label="Search mode">
+        {regexSwitch && <span className="gs-mode" role="group" aria-label="Search mode">
           <button type="button" className={mode === 'normal' ? 'on' : ''} aria-pressed={mode === 'normal'} onClick={() => setMode('normal')} title="Normal search: words, forgiving spelling" aria-label="Normal search">{phone ? 'N' : 'Normal'}</button>
           <button type="button" className={mode === 'regex' ? 'on' : ''} aria-pressed={mode === 'regex'} onClick={() => setMode('regex')} title="Regex search: the text is a regular expression, e.g. F0\d{2} or ^0x21" aria-label="Regex search">{phone ? 'R' : 'Regex'}</button>
-        </span>
+        </span>}
         {hasAny && <button type="button" className="gs-clear ghost" aria-label="Clear search" title="Clear" onClick={() => { setQ(''); setPicked([]); inputRef.current?.focus(); }}>✕</button>}
       </div>
       {open && mentioning && (

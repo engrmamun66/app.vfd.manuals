@@ -1407,3 +1407,6 @@ html.embed body:has(.impersonation-bar) .app { height: 100%; }
   .gs-box.gs-has-clear { padding-right: 88px; }
   .gs-mode button { padding: 2px 8px; }
 }
+
+/* regex switch off: the box needs no room for it */
+.gs-box.gs-no-mode { padding-right: 32px; }
