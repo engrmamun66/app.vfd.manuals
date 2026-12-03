@@ -1091,4 +1091,16 @@ ALTER TABLE models ADD COLUMN new_until TEXT;
       updated_at TEXT
     );`,
   },
+  {
+    version: 36,
+    name: 'user_page_notes',
+    // one rich-text note per user and page (sanitised HTML)
+    sql: `CREATE TABLE IF NOT EXISTS user_page_notes (
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      path TEXT NOT NULL,
+      html TEXT NOT NULL,
+      updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+      PRIMARY KEY (user_id, path)
+    );`,
+  },
 ];

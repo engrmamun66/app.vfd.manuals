@@ -1,0 +1,159 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { get, put } from '../lib/api';
+import { Modal, ErrorBox } from './ui';
+import { toast } from './toast';
+
+/** The user's own rich-text note for a page (path), plus a way to reload it after an edit. */
+export function usePageNote(path: string) {
+  const [html, setHtml] = useState('');
+  const [loaded, setLoaded] = useState(false);
+  const reload = useCallback(() => {
+    get('/me/page-note', { path }).then((r: any) => setHtml(r.html ?? '')).catch(() => setHtml('')).finally(() => setLoaded(true));
+  }, [path]);
+  useEffect(() => { setLoaded(false); reload(); }, [reload]);
+  return { html, loaded, reload, setHtml };
+}
+
+/** Hamburger menu on list pages: opens on hover and on click. */
+export function PageMenu({ compactOpen, hasNote, onCompact, onNote }: { compactOpen: boolean; hasNote: boolean; onCompact: () => void; onNote: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const shut = () => { setOpen(false); setPinned(false); };
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) shut(); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') shut(); };
+    document.addEventListener('mousedown', away);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  const enter = () => { clearTimeout(timer.current); setOpen(true); };
+  const leave = () => { clearTimeout(timer.current); if (!pinned) timer.current = setTimeout(() => setOpen(false), 220); };
+  return (
+    <div ref={box} className="pm" onMouseEnter={enter} onMouseLeave={leave}>
+      <button type="button" className="small icon-only pm-btn" aria-haspopup="menu" aria-expanded={open} aria-label="Page menu" title="Page menu" onClick={() => { if (pinned) shut(); else { setPinned(true); setOpen(true); } }}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+      </button>
+      {open && (
+        <div className="pm-pop" role="menu">
+          <label className="pm-item" role="menuitemcheckbox" aria-checked={compactOpen} onClick={(e) => { e.preventDefault(); shut(); onCompact(); }}>
+            <input type="checkbox" checked={compactOpen} readOnly /> Compact view
+          </label>
+          <button type="button" className="pm-item" role="menuitem" onClick={() => { shut(); onNote(); }}>
+            {hasNote ? 'Edit Page note' : 'Add Page note'}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The note, collapsed, above the table. */
+export function PageNoteBar({ html, onEdit }: { html: string; onEdit: () => void }) {
+  if (!html) return null;
+  return (
+    <details className="pn-bar">
+      <summary><b>Page note</b><span className="spacer" /><button type="button" className="small" onClick={(e) => { e.preventDefault(); onEdit(); }}>Edit</button></summary>
+      <div className="pn-body" dangerouslySetInnerHTML={{ __html: html }} />
+    </details>
+  );
+}
+
+const SWATCH = ['#000000', '#c62828', '#ef6c00', '#2e7d32', '#1565c0', '#6a1b9a', '#757575'];
+const MARKS = ['#fff59d', '#c8e6c9', '#bbdefb', '#f8bbd0', '#ffe0b2', '#e1bee7'];
+
+/** Modal with a small rich-text editor (no images). */
+export function PageNoteModal({ path, title, initial, onClose, onSaved }: { path: string; title: string; initial: string; onClose: () => void; onSaved: (html: string) => void }) {
+  const ed = useRef<HTMLDivElement>(null);
+  const [err, setErr] = useState<any>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { if (ed.current) { ed.current.innerHTML = initial; ed.current.focus(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const cmd = (c: string, v?: string) => { ed.current?.focus(); document.execCommand('styleWithCSS', false, 'true'); document.execCommand(c, false, v); };
+  const link = () => {
+    const u = window.prompt('Link address (https://…)');
+    if (u && /^(https?:\/\/|mailto:)/i.test(u.trim())) cmd('createLink', u.trim());
+  };
+  const save = async () => {
+    setBusy(true);
+    setErr(null);
+    try {
+      const r: any = await put('/me/page-note', { path, html: ed.current?.innerHTML ?? '' });
+      toast(r.html ? 'Page note saved' : 'Page note removed');
+      onSaved(r.html ?? '');
+      onClose();
+    } catch (e) { setErr(e); } finally { setBusy(false); }
+  };
+  const B = ({ c, v, label, children }: { c: string; v?: string; label: string; children: React.ReactNode }) => (
+    <button type="button" className="small pn-tool" title={label} aria-label={label} onMouseDown={(e) => e.preventDefault()} onClick={() => cmd(c, v)}>{children}</button>
+  );
+  return (
+    <Modal title={`Page note — ${title}`} onClose={onClose} wide tall>
+      <div className="pn-tools" role="toolbar" aria-label="Formatting">
+        <B c="bold" label="Bold"><b>B</b></B>
+        <B c="italic" label="Italic"><i>I</i></B>
+        <B c="underline" label="Underline"><u>U</u></B>
+        <B c="strikeThrough" label="Strikethrough"><s>S</s></B>
+        <span className="pn-sep" />
+        <B c="formatBlock" v="h2" label="Heading">H</B>
+        <B c="formatBlock" v="p" label="Paragraph">¶</B>
+        <B c="insertUnorderedList" label="Bullet list">• List</B>
+        <B c="insertOrderedList" label="Numbered list">1. List</B>
+        <B c="formatBlock" v="blockquote" label="Quote">❝</B>
+        <span className="pn-sep" />
+        <B c="justifyLeft" label="Align left">⇤</B>
+        <B c="justifyCenter" label="Align center">↔</B>
+        <span className="pn-sep" />
+        <span className="pn-sw" title="Text color">A{SWATCH.map((c) => <button key={c} type="button" aria-label={`Text color ${c}`} style={{ background: c }} onMouseDown={(e) => e.preventDefault()} onClick={() => cmd('foreColor', c)} />)}</span>
+        <span className="pn-sw" title="Highlight">▮{MARKS.map((c) => <button key={c} type="button" aria-label={`Highlight ${c}`} style={{ background: c }} onMouseDown={(e) => e.preventDefault()} onClick={() => cmd('hiliteColor', c)} />)}</span>
+        <span className="pn-sep" />
+        <button type="button" className="small pn-tool" title="Link" aria-label="Link" onMouseDown={(e) => e.preventDefault()} onClick={link}>🔗</button>
+        <B c="removeFormat" label="Clear formatting">Tx</B>
+      </div>
+      <div
+        ref={ed}
+        className="pn-editor"
+        contentEditable
+        suppressContentEditableWarning
+        role="textbox"
+        aria-multiline="true"
+        aria-label="Page note"
+        data-ph="Write your note for this page…"
+        onPaste={(e) => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); }}
+        onDrop={(e) => e.preventDefault()}
+      />
+      <p className="small-text muted" style={{ margin: '6px 0 0' }}>Only you can see this note. Images are not supported yet.</p>
+      <ErrorBox e={err} />
+      <div className="row" style={{ justifyContent: 'flex-end', marginTop: 10 }}>
+        <button type="button" onClick={onClose}>Cancel</button>
+        <button type="button" className="primary" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save note'}</button>
+      </div>
+    </Modal>
+  );
+}
+
+export interface CompactRow { id: number; code: string; default_value: string | null; options?: { value: string; label: string }[] | null }
+
+/** Very compact list: code, default value and option values only. */
+export function CompactModal({ rows, onClose }: { rows: CompactRow[]; onClose: () => void }) {
+  return (
+    <Modal title="Compact view" onClose={onClose} wide tall>
+      <div className="table-wrap" style={{ maxHeight: 'calc(100vh - 130px)', overflow: 'auto' }}>
+        <table className="cv-table">
+          <thead><tr><th>Code</th><th>Default value</th><th>Option values</th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id}>
+                <td className="code">{r.code}</td>
+                <td>{r.default_value ?? <span className="faint">—</span>}</td>
+                <td>{r.options?.length ? r.options.map((o, i) => <div key={i} className="cv-opt"><span className="cv-val code">{o.value}</span><span>{o.label}</span></div>) : <span className="faint">—</span>}</td>
+              </tr>
+            ))}
+            {!rows.length && <tr><td colSpan={3} className="empty">No parameters on this page.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </Modal>
+  );
+}

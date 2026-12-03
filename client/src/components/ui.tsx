@@ -154,7 +154,7 @@ function AutoHeight({ children }: { children: ReactNode }) {
   );
 }
 
-export function Modal({ title, onClose: onClosed, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+export function Modal({ title, onClose: onClosed, children, wide, tall }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean; tall?: boolean }) {
   const [closing, onClose] = useAnimatedClose(onClosed);
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -163,7 +163,7 @@ export function Modal({ title, onClose: onClosed, children, wide }: { title: str
   }, [onClose]);
   return (
     <div className={`modal-bg ${closing ? 'closing' : ''}`} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={`modal ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
+      <div className={`modal ${wide ? 'wide' : ''} ${tall ? 'tall' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
         <div className="row between" style={{ marginBottom: 10 }}>
           <h2 style={{ margin: 0 }}>{title}</h2>
           <button className="ghost small" onClick={onClose} aria-label="Close">✕</button>

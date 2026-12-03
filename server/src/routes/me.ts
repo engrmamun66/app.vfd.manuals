@@ -128,3 +128,70 @@ meRouter.get(
     res.json({ ...u, quota: lim.quotaBytes, remaining: Math.max(0, lim.quotaBytes - u.total), percent: lim.quotaBytes ? +((u.total / lim.quotaBytes) * 100).toFixed(2) : 0, maxFileBytes: lim.maxFileBytes });
   }),
 );
+
+// ---------------- page notes: one rich-text note per user and page ----------------
+const NOTE_TAGS = new Set(['p', 'div', 'br', 'b', 'strong', 'i', 'em', 'u', 's', 'strike', 'span', 'font', 'h1', 'h2', 'h3', 'ul', 'ol', 'li', 'blockquote', 'code', 'pre', 'a', 'hr']);
+const esc = (t: string) => t.replace(/&(?!(?:amp|lt|gt|quot|nbsp|#\d+);)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const cssColor = /^(#[0-9a-f]{3,8}|rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*(,\s*[\d.]+\s*)?\)|[a-z]{3,20})$/i;
+
+/** Keeps a small allow-list of tags and style properties; images, scripts, events and unknown tags never survive. */
+export function sanitizeNote(input: string): string {
+  const out: string[] = [];
+  let last = 0;
+  const re = /<\/?([a-zA-Z][a-zA-Z0-9]*)((?:\s+[^<>]*?)?)\s*\/?>/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(input))) {
+    out.push(esc(input.slice(last, m.index)));
+    last = m.index + m[0].length;
+    const tag = m[1].toLowerCase();
+    if (!NOTE_TAGS.has(tag)) continue;
+    if (m[0].startsWith('</')) { out.push(`</${tag}>`); continue; }
+    const attrs: string[] = [];
+    const style = /\sstyle\s*=\s*"([^"]*)"/i.exec(m[2])?.[1] ?? /\sstyle\s*=\s*'([^']*)'/i.exec(m[2])?.[1];
+    if (style) {
+      const keep: string[] = [];
+      for (const d of style.split(';')) {
+        const [k, ...r] = d.split(':');
+        const key = k?.trim().toLowerCase();
+        const val = r.join(':').trim();
+        if ((key === 'color' || key === 'background-color') && cssColor.test(val)) keep.push(`${key}:${val}`);
+        else if (key === 'text-align' && /^(left|right|center|justify)$/.test(val)) keep.push(`${key}:${val}`);
+        else if (key === 'font-weight' && /^(bold|normal|[1-9]00)$/.test(val)) keep.push(`${key}:${val}`);
+        else if (key === 'font-style' && /^(italic|normal)$/.test(val)) keep.push(`${key}:${val}`);
+        else if (key === 'text-decoration' && /^(underline|line-through|none|underline line-through|line-through underline)$/.test(val)) keep.push(`${key}:${val}`);
+        else if (key === 'font-size' && /^\d{1,2}(px|pt|em|rem)$/.test(val)) keep.push(`${key}:${val}`);
+      }
+      if (keep.length) attrs.push(` style="${keep.join(';')}"`);
+    }
+    if (tag === 'font') { const c = /\scolor\s*=\s*"([^"]*)"/i.exec(m[2])?.[1]; if (c && cssColor.test(c)) attrs.push(` color="${c}"`); }
+    if (tag === 'a') {
+      const h = /\shref\s*=\s*"([^"]*)"/i.exec(m[2])?.[1]?.replace(/&amp;/g, '&');
+      if (h && /^(https?:\/\/|mailto:|\/)/i.test(h)) attrs.push(` href="${h.replace(/"/g, '&quot;').replace(/&/g, '&amp;')}" target="_blank" rel="noopener noreferrer"`);
+    }
+    out.push(`<${tag}${attrs.join('')}${tag === 'br' || tag === 'hr' ? ' /' : ''}>`);
+  }
+  out.push(esc(input.slice(last)));
+  return out.join('');
+}
+
+const notePath = (v: unknown) => {
+  const p = String(v ?? '');
+  if (!p.startsWith('/') || p.length > 300) throw badRequest('invalid path');
+  return p;
+};
+
+meRouter.get('/page-note', ah(async (req, res) => {
+  const r = getDb().prepare('SELECT html, updated_at FROM user_page_notes WHERE user_id = ? AND path = ?').get(req.user!.id, notePath(req.query.path)) as any;
+  res.json({ html: r?.html ?? '', updated_at: r?.updated_at ?? null });
+}));
+
+meRouter.put('/page-note', ah(async (req, res) => {
+  const path = notePath(req.body?.path);
+  const html = sanitizeNote(String(req.body?.html ?? ''));
+  if (html.length > 60000) throw badRequest('The note is too long.');
+  const plain = html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
+  const db = getDb();
+  if (!plain) db.prepare('DELETE FROM user_page_notes WHERE user_id = ? AND path = ?').run(req.user!.id, path);
+  else db.prepare("INSERT INTO user_page_notes(user_id, path, html, updated_at) VALUES (?,?,?,strftime('%Y-%m-%dT%H:%M:%fZ','now')) ON CONFLICT(user_id, path) DO UPDATE SET html = excluded.html, updated_at = excluded.updated_at").run(req.user!.id, path, html);
+  res.json({ ok: true, html: plain ? html : '' });
+}));

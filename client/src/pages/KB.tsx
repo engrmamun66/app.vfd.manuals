@@ -8,6 +8,7 @@ import { StarIcon } from '../components/icons';
 import { ImportanceBadge } from './Knowledge';
 import { useModels } from '../lib/models';
 import { useUiSettings } from '../lib/auth';
+import { CompactModal, PageMenu, PageNoteBar, PageNoteModal, usePageNote } from '../components/PageMenu';
 import { Crumbs, ModelName, Tip, truncate, ErrorBox, EquivBadge, EvBadge, InfoIcon, Loading, Pager, QuoteBadge, SearchBox, Val, VerifBadge, download, useAsync } from '../components/ui';
 import { useRowPeek } from '../components/PeekDrawer';
 import { pdfUrl } from '../components/OriginalPdfButton';
@@ -127,6 +128,10 @@ export function Parameters({ category, userCategory }: { category?: string; user
   const { settings } = useAuth();
   const split = !!settings?.split_view?.enabled;
   const [preview, setPreview] = useState<number | null>(null);
+  const [compactOpen, setCompactOpen] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(false);
+  const pagePath = useLocation().pathname;
+  const note = usePageNote(pagePath);
   const myName = userCategory ? mineCats.categories.find((c) => c.id === userCategory)?.name ?? (mineCats.loaded ? 'Category not found' : '…') : null;
   const catName = myName ?? (category && tax ? tax.find((c: any) => c.slug === category)?.name : null);
   return (
@@ -137,6 +142,7 @@ export function Parameters({ category, userCategory }: { category?: string; user
       <ModelTabs />
       <SplitView enabled={split} leftTitle="Parameters" rightTitle="Record preview" right={<RecordPreview kind="parameter" id={preview} />} left={<>
       <div className="row" style={{ marginBottom: 12 }}>
+        <span style={{ order: 99, marginLeft: 'auto' }}><PageMenu compactOpen={compactOpen} hasNote={!!note.html} onCompact={() => setCompactOpen(true)} onNote={() => setNoteOpen(true)} /></span>
         <SearchBox icon="filter" placeholder="Filter this list: code, name, description…" value={q.q ?? ''} onChange={(v) => set('q', v)} style={{ minWidth: 300 }} aria-label="Search parameters" />
         {showStars && <div className="star-group" role="radiogroup" aria-label="Importance">{([['', 'All', 0], ['Important', '3 stars — Important', 3], ['Medium', '2 stars — Medium', 2], ['Optional', '1 star — Optional', 1]] as [string, string, number][]).map(([v, label, n]) => <button key={v} role="radio" aria-checked={(q.importance ?? '') === v} title={label} className={(q.importance ?? '') === v ? 'active' : ''} onClick={() => set('importance', v)}>{n === 0 ? 'All' : Array.from({ length: n }, (_, i) => <StarIcon key={i} />)}</button>)}</div>}
         {!showStars && <select className="ctl" value={q.importance ?? ''} onChange={(e) => set('importance', e.target.value)} aria-label="Importance"><option value="">Any importance</option><option>Important</option><option>Medium</option><option>Optional</option></select>}
@@ -146,6 +152,9 @@ export function Parameters({ category, userCategory }: { category?: string; user
         {showVerification && <select className="ctl" value={q.verification ?? ''} onChange={(e) => set('verification', e.target.value)} aria-label="Verification status"><option value="">Any verification</option>{['Verified', 'Unverified', 'Requires Manual Verification', 'Documentation Conflict'].map((s) => <option key={s}>{s}</option>)}</select>}
       </div>
       <ErrorBox e={error} />
+      <PageNoteBar html={note.html} onEdit={() => setNoteOpen(true)} />
+      {compactOpen && <CompactModal rows={data?.rows ?? []} onClose={() => setCompactOpen(false)} />}
+      {noteOpen && <PageNoteModal path={pagePath} title={catName ?? 'All Parameters'} initial={note.html} onClose={() => setNoteOpen(false)} onSaved={note.setHtml} />}
       {loading && !data ? <Loading /> : (
         <>
           <div className="table-wrap"><table>

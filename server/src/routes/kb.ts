@@ -305,7 +305,7 @@ kbRouter.get(
     const total = (db.prepare(`SELECT COUNT(*) c ${PARAM_FROM} WHERE ${where}`).get(...args) as { c: number }).c;
     const rows = db
       .prepare(
-        `SELECT p.id, p.code, p.name, p.unit, p.default_value, p.min_value, p.max_value, p.access_type, p.verification_status, p.evidence_status, p.equivalence, p.is_demo, p.importance, p.param_group,
+        `SELECT p.id, p.code, p.name, p.unit, p.default_value, p.min_value, p.max_value, p.access_type, p.verification_status, p.evidence_status, p.equivalence, p.is_demo, p.importance, p.param_group, p.options_json,
            m.id model_id, m.name model, b.name brand, b.slug brand_slug, f.slug function_slug, f.name function_name, f.name_bn function_name_bn, c.slug category_slug, c.name category,
            (SELECT json_object('revision_id', sr.revision_id, 'page', sr.page_index, 'quote', sr.extracted_text) FROM evidence_records e JOIN source_references sr ON sr.id=e.source_reference_id WHERE e.entity_type='parameter' AND e.entity_id=p.id ORDER BY CASE e.role WHEN 'original' THEN 0 ELSE 1 END, e.id LIMIT 1) manual_json
          ${PARAM_FROM} WHERE ${where} ORDER BY ${cdOrder('cdb')}, b.name, ${cdOrder('cdm')}, m.name, ${basicFirst}${cdOrder('cdp')}, CASE p.importance WHEN 'Important' THEN 0 WHEN 'Medium' THEN 1 WHEN 'Optional' THEN 2 ELSE 3 END, p.code LIMIT ? OFFSET ?`,
@@ -318,7 +318,7 @@ kbRouter.get(
       for (const m of db.prepare(`SELECT puc.parameter_id pid, puc.user_category_id cid FROM parameter_user_categories puc JOIN user_categories uc ON uc.id = puc.user_category_id WHERE uc.user_id = ? AND puc.parameter_id IN (${ph})`).all(req.user.id, ...rows.map((r) => r.id)) as any[])
         (mine.get(m.pid) ?? mine.set(m.pid, []).get(m.pid)!).push(m.cid);
     }
-    res.json({ total, page, limit, rows: rows.map((r) => ({ ...r, manual: parseJson(r.manual_json, null), manual_json: undefined, my_category_ids: mine.get(r.id) ?? [] })) });
+    res.json({ total, page, limit, rows: rows.map((r) => ({ ...r, manual: parseJson(r.manual_json, null), manual_json: undefined, options: parseJson(r.options_json, null), options_json: undefined, my_category_ids: mine.get(r.id) ?? [] })) });
   }),
 );
 
