@@ -134,6 +134,18 @@ export function Parameters({ category, userCategory }: { category?: string; user
   const [sorting, setSorting] = useState(false);
   const [simple, setSimple] = useState(() => { try { return localStorage.getItem('params_simple') === '1'; } catch { return false; } });
   const setSimpleView = (v: boolean) => { setSimple(v); try { localStorage.setItem('params_simple', v ? '1' : '0'); } catch { /* ignore */ } };
+  // Alt + S / Option + S: simple view on / off. Alt + O / Option + O: Simple view modal
+  const simpleRef = useRef(simple);
+  simpleRef.current = simple;
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.code === 'KeyS') { e.preventDefault(); setSimpleView(!simpleRef.current); }
+      else if (e.code === 'KeyO') { e.preventDefault(); setCompactOpen((o) => !o); } // Simple view modal
+    };
+    document.addEventListener('keydown', k);
+    return () => document.removeEventListener('keydown', k);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [sortCol, setSortCol] = useState<{ key: string; dir: 1 | -1 } | null>(null);
   useEffect(() => {
     if (!sorting) return;

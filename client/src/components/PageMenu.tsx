@@ -14,6 +14,8 @@ export function usePageNote(path: string) {
   return { html, loaded, reload, setHtml };
 }
 
+const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
+
 /** Hamburger menu on list pages: opens on hover and on click. */
 export function PageMenu({ hasNote, onCompact, onNote, onSort, simpleOn, onSimple }: { hasNote: boolean; onCompact: () => void; onNote: () => void; onSort?: () => void; simpleOn?: boolean; onSimple?: (v: boolean) => void }) {
   const [open, setOpen] = useState(false);
@@ -38,16 +40,6 @@ export function PageMenu({ hasNote, onCompact, onNote, onSort, simpleOn, onSimpl
       </button>
       {open && (
         <div className="pm-pop" role="menu">
-          <button type="button" className="pm-item" role="menuitem" onClick={() => { shut(); onCompact(); }}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M9 4v16" /></svg>
-            Simple view
-          </button>
-          {onSimple && (
-            <label className="pm-item" role="menuitemcheckbox" aria-checked={!!simpleOn}>
-              <input type="checkbox" checked={!!simpleOn} onChange={(e) => onSimple(e.target.checked)} />
-              Set simple view
-            </label>
-          )}
           <button type="button" className="pm-item" role="menuitem" onClick={() => { shut(); onNote(); }}>
             {hasNote
               ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
@@ -59,6 +51,16 @@ export function PageMenu({ hasNote, onCompact, onNote, onSort, simpleOn, onSimpl
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 4v16M7 4L3.5 7.5M7 4l3.5 3.5M17 20V4m0 16l-3.5-3.5M17 20l3.5-3.5" /></svg>
               Sort data
             </button>
+          )}
+          <button type="button" className="pm-item" role="menuitem" onClick={() => { shut(); onCompact(); }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M9 4v16" /></svg>
+            Simple view<kbd className="pm-key">{isMac ? '⌥ O' : 'Alt + O'}</kbd>
+          </button>
+          {onSimple && (
+            <label className="pm-item" role="menuitemcheckbox" aria-checked={!!simpleOn}>
+              <input type="checkbox" checked={!!simpleOn} onChange={(e) => onSimple(e.target.checked)} />
+              Set simple view<kbd className="pm-key">{isMac ? '⌥ S' : 'Alt + S'}</kbd>
+            </label>
           )}
         </div>
       )}

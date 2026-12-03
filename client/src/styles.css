@@ -1544,7 +1544,7 @@ label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; fo
 
 /* Page menu (hamburger): hover + click popup */
 .pm { position: relative; }
-.pm-pop { position: absolute; right: 0; top: calc(100% + 4px); z-index: 60; min-width: 190px; padding: 4px; background: var(--bg-elev, var(--bg)); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.18); display: flex; flex-direction: column; }
+.pm-pop { position: absolute; right: 0; top: calc(100% + 4px); z-index: 60; min-width: 230px; padding: 4px; background: var(--bg-elev, var(--bg)); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.18); display: flex; flex-direction: column; }
 .pm-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 0; background: none; border-radius: 6px; text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%; min-height: 0; box-shadow: none; }
 .pm-item:hover { background: var(--bg-hover, rgba(127,127,127,.14)); }
 /* Page note (collapsed bar above the table) + editor */
@@ -1592,3 +1592,4 @@ label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; fo
 .th-sort.on { background: rgba(127,127,127,.34); }
 .mt-sticky { transition: box-shadow .2s; }
 .mt-sticky.mt-stuck { box-shadow: 0 8px 14px -8px rgba(0,0,0,.35); }
+.pm-key { margin-left: auto; padding-left: 14px; font: inherit; font-size: 12px; color: var(--fg-muted); }
