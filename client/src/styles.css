@@ -1400,3 +1400,10 @@ html.embed body:has(.impersonation-bar) .app { height: 100%; }
 .gs-box.gs-has-clear { padding-right: 128px; }
 .gs-box.gs-has-clear .gs-mode { right: 34px; }
 @media (max-width: 960px) { .gs-box { padding-right: 96px; } .gs-box.gs-has-clear { padding-right: 128px; } }
+
+/* phone: the mode buttons are short (N / R), so the box needs less room on the right */
+@media (max-width: 960px) {
+  .gs-box { padding-right: 56px; }
+  .gs-box.gs-has-clear { padding-right: 88px; }
+  .gs-mode button { padding: 2px 8px; }
+}

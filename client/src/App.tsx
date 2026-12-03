@@ -223,8 +223,8 @@ function GlobalSearch() {
           autoComplete="off"
         />
         <span className="gs-mode" role="group" aria-label="Search mode">
-          <button type="button" className={mode === 'normal' ? 'on' : ''} aria-pressed={mode === 'normal'} onClick={() => setMode('normal')} title="Normal search: words, forgiving spelling">Normal</button>
-          <button type="button" className={mode === 'regex' ? 'on' : ''} aria-pressed={mode === 'regex'} onClick={() => setMode('regex')} title="Regex search: the text is a regular expression, e.g. F0\d{2} or ^0x21">Regex</button>
+          <button type="button" className={mode === 'normal' ? 'on' : ''} aria-pressed={mode === 'normal'} onClick={() => setMode('normal')} title="Normal search: words, forgiving spelling" aria-label="Normal search">{phone ? 'N' : 'Normal'}</button>
+          <button type="button" className={mode === 'regex' ? 'on' : ''} aria-pressed={mode === 'regex'} onClick={() => setMode('regex')} title="Regex search: the text is a regular expression, e.g. F0\d{2} or ^0x21" aria-label="Regex search">{phone ? 'R' : 'Regex'}</button>
         </span>
         {hasAny && <button type="button" className="gs-clear ghost" aria-label="Clear search" title="Clear" onClick={() => { setQ(''); setPicked([]); inputRef.current?.focus(); }}>✕</button>}
       </div>
