@@ -132,6 +132,7 @@ export function Parameters({ category, userCategory }: { category?: string; user
   const [compactOpen, setCompactOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const [sorting, setSorting] = useState(false);
+  const [sortCol, setSortCol] = useState<{ key: string; dir: 1 | -1 } | null>(null);
   useEffect(() => {
     if (!sorting) return;
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setSorting(false); };
@@ -160,6 +161,22 @@ export function Parameters({ category, userCategory }: { category?: string; user
       if (id === f.moved) { el.classList.add('row-moved'); setTimeout(() => el.classList.remove('row-moved'), 900); }
     });
   }, [data?.rows]);
+  // click a column's icon: sort this page by it (ascending, then descending) and keep that as the user's order
+  const sortBy = async (key: 'code' | 'name' | 'function_name') => {
+    if (!data) return;
+    const dir: 1 | -1 = sortCol?.key === key && sortCol.dir === 1 ? -1 : 1;
+    setSortCol({ key, dir });
+    try {
+      const tops = new Map<number, number>();
+      rowEls.current.forEach((el, id) => tops.set(id, el.getBoundingClientRect().top));
+      await post('/parameters/sort-order', {
+        scope: `${window.location.pathname}|${selected ?? ''}`, key, dir,
+        query: { model: selected, category: category ?? q.category, ucat: userCategory ?? q.ucat }, // the whole page data, not just what the filters show now
+      });
+      firstTops.current = { tops, moved: -1 };
+      reload();
+    } catch { toast('Could not sort', 'error'); }
+  };
   const moveRow = (i: number, d: number) => {
     if (!data) return;
     const tops = new Map<number, number>();
@@ -168,10 +185,16 @@ export function Parameters({ category, userCategory }: { category?: string; user
     const rows = [...data.rows];
     const j = i + d;
     if (j < 0 || j >= rows.length) return;
+    setSortCol(null);
     [rows[i], rows[j]] = [rows[j], rows[i]];
     setData({ ...data, rows });
     put('/me/param-order', { scope: `${window.location.pathname}|${selected ?? ''}`, offset: (data.page - 1) * data.limit, ids: rows.map((r: any) => r.id) }).catch(() => toast('Could not save the order', 'error'));
   };
+  const sortBtn = (key: 'code' | 'name' | 'function_name') => sorting && (
+    <button type="button" className={`th-sort ${sortCol?.key === key ? 'on' : ''}`} aria-label={`Sort by ${key === 'function_name' ? 'common function' : key}: ${sortCol?.key === key && sortCol.dir === 1 ? 'descending' : 'ascending'}`} title={sortCol?.key === key && sortCol.dir === 1 ? 'Descending' : 'Ascending'} onClick={() => sortBy(key)}>
+      <svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M6 1L10 6H2z" fill="currentColor" opacity={sortCol?.key === key && sortCol.dir === -1 ? 0.25 : 1} /><path d="M6 13L2 8h8z" fill="currentColor" opacity={sortCol?.key === key && sortCol.dir === 1 ? 0.25 : 1} /></svg>
+    </button>
+  );
   const myName = userCategory ? mineCats.categories.find((c) => c.id === userCategory)?.name ?? (mineCats.loaded ? 'Category not found' : '…') : null;
   const catName = myName ?? (category && tax ? tax.find((c: any) => c.slug === category)?.name : null);
   return (
@@ -199,7 +222,7 @@ export function Parameters({ category, userCategory }: { category?: string; user
       {loading && !data ? <Loading /> : (
         <>
           <div className="table-wrap"><table>
-            <thead><tr>{sorting && <th aria-label="Move" style={{ width: 64 }}>Move</th>}<th>Brand / Model</th><th>Code</th><th>Name</th><th>Common function</th><th>Unit</th><th>Default</th><th>Range</th><th>Importance</th>{showVerificationCol && <th>Verification</th>}<th>Action</th></tr></thead>
+            <thead><tr>{sorting && <th aria-label="Move" style={{ width: 64 }}>Move</th>}<th>Brand / Model</th><th>Code{sortBtn('code')}</th><th>Name{sortBtn('name')}</th><th>Common function{sortBtn('function_name')}</th><th>Unit</th><th>Default</th><th>Range</th><th>Importance</th>{showVerificationCol && <th>Verification</th>}<th>Action</th></tr></thead>
             <tbody>{data?.rows.map((p: any, ri: number) => (
               <tr key={p.id} ref={(el) => { if (el) rowEls.current.set(p.id, el); else rowEls.current.delete(p.id); }} className={split && preview === p.id ? 'sel' : ''} style={{ cursor: sorting ? 'default' : 'pointer' }} onClick={(e) => { if (sorting) return; if (split) { if (!(e.target as HTMLElement).closest('a')) setPreview(p.id); } else peekClick(e, `/parameter/${p.id}`, `${p.code}${p.name ? ' — ' + p.name : ''}`); }}>
                 {sorting && <td className="sort-cell"><button type="button" className="small icon-only" disabled={ri === 0} aria-label="Move up" title="Move up" onClick={() => moveRow(ri, -1)}>▲</button><button type="button" className="small icon-only" disabled={ri >= (data?.rows.length ?? 0) - 1} aria-label="Move down" title="Move down" onClick={() => moveRow(ri, 1)}>▼</button></td>}

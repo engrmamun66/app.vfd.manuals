@@ -4,7 +4,7 @@ import { config } from '../config.js';
 import { assertFeature } from '../services/premium.js';
 import { buildMatcher, parseRegexQuery, rankRows, regexSnippet } from '../services/search.js';
 import { getDb } from '../db/index.js';
-import { ah, badRequest, intParam, notFound, oneOf, paging, str } from '../lib/http.js';
+import { ah, badRequest, HttpError, intParam, notFound, oneOf, paging, str } from '../lib/http.js';
 import { parseJson } from '../lib/util.js';
 import { requireSuperAdmin } from '../auth/middleware.js';
 import { audit } from '../lib/audit.js';
@@ -322,6 +322,26 @@ kbRouter.get(
         (mine.get(m.pid) ?? mine.set(m.pid, []).get(m.pid)!).push(m.cid);
     }
     res.json({ total, page, limit, rows: rows.map((r) => ({ ...r, manual: parseJson(r.manual_json, null), manual_json: undefined, options: parseJson(r.options_json, null), options_json: undefined, my_category_ids: mine.get(r.id) ?? [] })) });
+  }),
+);
+
+/** "Sort data" by a column: sorts the WHOLE filtered list (every page) and stores it as the user's own order. */
+kbRouter.post(
+  '/parameters/sort-order',
+  ah(async (req, res) => {
+    if (!req.user) throw new HttpError(401, 'Sign in first.');
+    const db = getDb();
+    const scope = String(req.body?.scope ?? '').slice(0, 200);
+    const key = req.body?.key as string;
+    const dir = req.body?.dir === -1 ? -1 : 1;
+    if (!scope || !['code', 'name', 'function_name'].includes(key)) throw badRequest('scope and a valid column are required');
+    const { where, args } = paramFilters(req.body?.query ?? {}, req);
+    const rows = db.prepare(`SELECT p.id, p.code, p.name, f.name function_name ${PARAM_FROM} WHERE ${where} LIMIT 20000`).all(...args) as any[];
+    const empty = (v: unknown) => v === null || v === undefined || v === '';
+    rows.sort((a, b) => (empty(a[key]) ? (empty(b[key]) ? 0 : 1) : empty(b[key]) ? -1 : dir * String(a[key]).localeCompare(String(b[key]), undefined, { numeric: true, sensitivity: 'base' })));
+    const up = db.prepare('INSERT INTO user_param_order(user_id, scope, parameter_id, pos) VALUES (?,?,?,?) ON CONFLICT(user_id, scope, parameter_id) DO UPDATE SET pos = excluded.pos');
+    db.transaction(() => rows.forEach((r, i) => up.run(req.user!.id, scope, r.id, i)))();
+    res.json({ ok: true, count: rows.length });
   }),
 );
 
