@@ -15,7 +15,7 @@ export function usePageNote(path: string) {
 }
 
 /** Hamburger menu on list pages: opens on hover and on click. */
-export function PageMenu({ hasNote, onCompact, onNote, onSort }: { hasNote: boolean; onCompact: () => void; onNote: () => void; onSort?: () => void }) {
+export function PageMenu({ hasNote, onCompact, onNote, onSort, simpleOn, onSimple }: { hasNote: boolean; onCompact: () => void; onNote: () => void; onSort?: () => void; simpleOn?: boolean; onSimple?: (v: boolean) => void }) {
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -42,6 +42,12 @@ export function PageMenu({ hasNote, onCompact, onNote, onSort }: { hasNote: bool
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M9 4v16" /></svg>
             Simple view
           </button>
+          {onSimple && (
+            <label className="pm-item" role="menuitemcheckbox" aria-checked={!!simpleOn}>
+              <input type="checkbox" checked={!!simpleOn} onChange={(e) => onSimple(e.target.checked)} />
+              Set simple view
+            </label>
+          )}
           <button type="button" className="pm-item" role="menuitem" onClick={() => { shut(); onNote(); }}>
             {hasNote
               ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
@@ -146,23 +152,31 @@ export function PageNoteModal({ path, title, initial, onClose, onSaved }: { path
 export interface CompactRow { id: number; code: string; default_value: string | null; options?: { value: string; label: string }[] | null }
 
 /** Very compact list: code, default value and option values only. */
+/** The simple table: code, default value and option values only. */
+export function SimpleTable({ rows, renderCode }: { rows: CompactRow[]; renderCode?: (r: CompactRow) => React.ReactNode }) {
+  return (
+    <table className="cv-table">
+      <thead><tr><th>Code</th><th>Default value</th><th>Option values</th></tr></thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.id}>
+            <td className="code">{renderCode ? renderCode(r) : r.code}</td>
+            <td>{r.default_value ?? <span className="faint">—</span>}</td>
+            <td>{r.options?.length ? r.options.map((o, i) => <div key={i} className="cv-opt"><span className="cv-val code">{o.value}</span><span>{o.label}</span></div>) : <span className="faint">—</span>}</td>
+          </tr>
+        ))}
+        {!rows.length && <tr><td colSpan={3} className="empty">No parameters on this page.</td></tr>}
+      </tbody>
+    </table>
+  );
+}
+
+/** Very compact list: code, default value and option values only. */
 export function CompactModal({ rows, onClose }: { rows: CompactRow[]; onClose: () => void }) {
   return (
     <Modal title="Simple view" onClose={onClose} wide tall>
       <div className="table-wrap" style={{ maxHeight: 'calc(100vh - 130px)', overflow: 'auto' }}>
-        <table className="cv-table">
-          <thead><tr><th>Code</th><th>Default value</th><th>Option values</th></tr></thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.id}>
-                <td className="code">{r.code}</td>
-                <td>{r.default_value ?? <span className="faint">—</span>}</td>
-                <td>{r.options?.length ? r.options.map((o, i) => <div key={i} className="cv-opt"><span className="cv-val code">{o.value}</span><span>{o.label}</span></div>) : <span className="faint">—</span>}</td>
-              </tr>
-            ))}
-            {!rows.length && <tr><td colSpan={3} className="empty">No parameters on this page.</td></tr>}
-          </tbody>
-        </table>
+        <SimpleTable rows={rows} />
       </div>
     </Modal>
   );
