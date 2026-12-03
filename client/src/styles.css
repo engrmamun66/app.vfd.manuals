@@ -1504,3 +1504,40 @@ label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; fo
   .auth-watch:hover, .auth-watch[aria-expanded="true"] { background: #fff; color: #0a0a0a; border-color: #fff; }
   .auth-art:not(.vids-open) .tut-cards { display: none; }
 }
+
+/* manual page modal on a phone: one slim top bar, short button labels, more room for the page */
+@media (max-width: 640px) {
+  .pv-fs-head { padding: 6px 8px; gap: 8px; align-items: center; }
+  .pv-fs-head > button { padding: 3px 10px; font-size: .82rem; }
+  .pv-full .pv-head-bar { gap: 4px 8px; }
+  .pv-full .pv-head-bar > .row.between { flex: 1 1 100%; min-width: 0; }
+  .pv-full .pv-head-bar > .row.between > div { min-width: 0; width: 100%; }
+  .pv-full .pv-head-bar b { display: block; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pv-full .pv-head-bar .small-text { font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pv-full .pv-head-bar > .row { flex-wrap: nowrap; gap: 5px; overflow-x: auto; scrollbar-width: none; }
+  .pv-full .pv-head-bar > .row::-webkit-scrollbar { display: none; }
+  .pv-full .pv-head-bar button, .pv-full .pv-head-bar .btn { padding: 3px 9px; font-size: .8rem; min-height: 30px; white-space: nowrap; }
+  .pv-full .pv-head-bar .small-text { line-height: 1.2; }
+  .pv-full .pv-head-bar .tabs { display: none; }
+  .pv-full .pv-lbl { display: none; }
+  .pv-full .viewer-actions { margin-left: auto; gap: 5px; }
+  .pv-full .viewer-actions .btn-group { display: inline-flex; }
+  .pv-full > div:last-child { padding: 4px 6px !important; }
+  .pv-full .page-img-wrap { max-height: calc(100vh - 118px); }
+  .pv-full .page-img-wrap[aria-busy="true"] { min-height: calc(100vh - 118px) !important; }
+}
+
+.pv-zoom { display: contents; }
+/* phones: no zoom buttons (pinch to zoom the page instead) */
+@media (max-width: 640px) { .pv-zoom { display: none; } }
+/* phone manual modal: Close sits top-right and the PDF buttons right-aligned under it (same right edge, same height) */
+@media (max-width: 640px) {
+  .pv-fs-head { position: relative; display: block; padding: 6px 8px; }
+  .pv-fs-head > button { position: absolute; top: 6px; right: 8px; z-index: 2; height: 30px; min-height: 30px; padding: 0 12px; display: inline-flex; align-items: center; }
+  .pv-full .pv-head-slot { width: 100%; }
+  .pv-full .pv-head-bar > .row.between { padding-right: 92px; box-sizing: border-box; }
+  .pv-full .pv-head-bar > .row { align-items: center; }
+  .pv-full .viewer-actions { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; }
+  .pv-full .viewer-actions .btn-group { display: inline-flex; align-items: stretch; height: 30px; }
+  .pv-full .viewer-actions .btn-group > * { height: 30px; min-height: 30px; padding-top: 0; padding-bottom: 0; display: inline-flex; align-items: center; justify-content: center; }
+}

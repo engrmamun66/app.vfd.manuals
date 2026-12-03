@@ -29,7 +29,7 @@ export function PdfSplitButton({ revisionId, label, page }: { revisionId: number
   return (
     <>
       <span className="btn-group" role="group" aria-label="Original PDF">
-        <button type="button" className="small" onClick={() => setOpen(true)} title={`View the manual at page ${page} here`}>Open original PDF</button>
+        <button type="button" className="small" onClick={() => setOpen(true)} title={`View the manual at page ${page} here`} aria-label="Open original PDF"><span className="pv-lbl">Open original </span>PDF</button>
         <a className="btn small" href={url} target="_blank" rel="noreferrer" aria-label="Open original PDF in a new tab" title="Open in a new tab"><span aria-hidden="true">↗</span></a>
       </span>
       {open && <PdfModal url={url} title={`${label} — page ${page}`} onClose={() => setOpen(false)} />}

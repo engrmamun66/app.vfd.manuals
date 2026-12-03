@@ -208,8 +208,8 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   </>);
   const controlsEl = (
   <div className="row" style={{ marginBottom: 8 }}>
-    <button className="small" disabled={page <= 1} title="Previous page (←)" onClick={() => onPage?.(page - 1)}>← Prev page</button>
-    <button className="small" disabled={page >= rev.page_count} title="Next page (→)" onClick={() => onPage?.(page + 1)}>Next page →</button>
+    <button className="small" disabled={page <= 1} title="Previous page (←)" onClick={() => onPage?.(page - 1)} aria-label="Previous page">← <span className="pv-lbl">Prev page</span></button>
+    <button className="small" disabled={page >= rev.page_count} title="Next page (→)" onClick={() => onPage?.(page + 1)} aria-label="Next page"><span className="pv-lbl">Next page</span> →</button>
     {canText && (
       <span className="tabs" style={{ margin: 0, border: 0 }}>
         <button className={`tab ${tab === 'image' ? 'active' : ''}`} onClick={() => setTab('image')}>Page image</button>
@@ -217,12 +217,12 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
       </span>
     )}
     {tab === 'image' && (
-      <>
+      <span className="pv-zoom">
         <button className="small" onClick={() => setZoom(Math.max(0.5, zoom - 0.25))} aria-label="Zoom out">−</button>
         <span className="small-text">{Math.round(zoom * 100)}%</span>
         <button className="small" onClick={() => setZoom(Math.min(3, zoom + 0.25))} aria-label="Zoom in">+</button>
         <button className="small btn-grey" onClick={() => setZoom(1)}>Reset</button>
-      </>
+      </span>
     )}
     <span className="small-text" style={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }} title="Current page / total pages">{page}/{rev.page_count}</span>
     <span className="viewer-actions">
