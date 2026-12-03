@@ -118,6 +118,10 @@ function GlobalSearch() {
   const [phone, setPhone] = useState(() => window.matchMedia?.('(max-width: 960px)').matches ?? false);
   useEffect(() => { const mq = window.matchMedia?.('(max-width: 960px)'); if (!mq) return; const on = () => setPhone(mq.matches); mq.addEventListener('change', on); return () => mq.removeEventListener('change', on); }, []);
   const [q, setQ] = useState('');
+  // search mode: normal (forgiving word search) or regex (the text is a regular expression); remembered in this browser
+  const [mode, setModeState] = useState<'normal' | 'regex'>(() => { try { return localStorage.getItem('gs_mode') === 'regex' ? 'regex' : 'normal'; } catch { return 'normal'; } });
+  const setMode = (m: 'normal' | 'regex') => { setModeState(m); try { localStorage.setItem('gs_mode', m); } catch { /* ignore */ } inputRef.current?.focus(); };
+  const regex = mode === 'regex';
   const [picked, setPicked] = useState<ModelRow[]>([]);
   const [open, setOpen] = useState(false);
   const [sugIdx, setSugIdx] = useState(0);
@@ -129,7 +133,7 @@ function GlobalSearch() {
 
   // "@partial name" typed at a word start → model suggestions (only while something matches)
   const at = q.lastIndexOf('@');
-  const mention = at >= 0 && (at === 0 || /\s/.test(q[at - 1])) ? q.slice(at + 1) : null;
+  const mention = !regex && at >= 0 && (at === 0 || /\s/.test(q[at - 1])) ? q.slice(at + 1) : null;
   const suggestions = useMemo(() => {
     if (mention === null) return [] as Sug[];
     const toks = mention.toLowerCase().split(/\s+/).filter(Boolean);
@@ -146,7 +150,7 @@ function GlobalSearch() {
 
   const searchText = (mentioning ? q.slice(0, at) : q).trim();
   const scope = picked.map((m) => m.id).join(',');
-  const { data, loading: searching } = useAsync(() => (!searchLocked && searchText ? get('/search', scope ? { q: searchText, models: scope } : { q: searchText, model: selected }) : Promise.resolve(null)), [searchText, scope, selected, searchLocked]);
+  const { data, error: searchError, loading: searching } = useAsync(() => (!searchLocked && searchText ? get('/search', { q: searchText, ...(scope ? { models: scope } : { model: selected }), ...(regex ? { regex: '1' } : {}) }) : Promise.resolve(null)), [searchText, scope, selected, searchLocked, regex]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -191,7 +195,7 @@ function GlobalSearch() {
       if (e.key === 'Tab' || e.key === 'Enter') { e.preventDefault(); pick(suggestions[Math.min(sugIdx, suggestions.length - 1)]); return; }
       if (e.key === 'Escape') { e.preventDefault(); setQ(q.slice(0, at).trimEnd()); return; }
     }
-    if (e.key === 'Enter' && searchText) { e.preventDefault(); setOpen(false); nav(`/search-results?q=${encodeURIComponent(searchText)}${scope ? `&models=${scope}` : ''}`); return; }
+    if (e.key === 'Enter' && searchText) { e.preventDefault(); setOpen(false); nav(`/search-results?q=${encodeURIComponent(searchText)}${scope ? `&models=${scope}` : ''}${regex ? '&regex=1' : ''}`); return; }
     if (e.key === 'Escape') setOpen(false);
     if (e.key === 'Backspace' && !q && picked.length) setPicked((p) => p.slice(0, -1));
   };
@@ -208,7 +212,7 @@ function GlobalSearch() {
         <input
           ref={inputRef}
           title={`Search (${mod} + K). Type @ to search inside chosen VFD manuals`}
-          placeholder={picked.length ? 'Search in the selected VFD…' : phone ? 'Search anything' : `Search anything, @ = pick a VFD ( ${mod} + K )`}
+          placeholder={regex ? 'Regular expression, e.g. F0\\d{2}' : picked.length ? 'Search in the selected VFD…' : phone ? 'Search anything' : `Search anything, @ = pick a VFD ( ${mod} + K )`}
           value={q}
           onChange={(e) => { if (searchLocked) { lockedMsg(); return; } setQ(e.target.value); setOpen(true); }}
           onFocus={() => { if (searchLocked) { inputRef.current?.blur(); lockedMsg(); return; } setOpen(true); }}
@@ -218,6 +222,10 @@ function GlobalSearch() {
           aria-expanded={mentioning}
           autoComplete="off"
         />
+        <span className="gs-mode" role="group" aria-label="Search mode">
+          <button type="button" className={mode === 'normal' ? 'on' : ''} aria-pressed={mode === 'normal'} onClick={() => setMode('normal')} title="Normal search: words, forgiving spelling">Normal</button>
+          <button type="button" className={mode === 'regex' ? 'on' : ''} aria-pressed={mode === 'regex'} onClick={() => setMode('regex')} title="Regex search: the text is a regular expression, e.g. F0\d{2} or ^0x21">Regex</button>
+        </span>
         {hasAny && <button type="button" className="gs-clear ghost" aria-label="Clear search" title="Clear" onClick={() => { setQ(''); setPicked([]); inputRef.current?.focus(); }}>✕</button>}
       </div>
       {open && mentioning && (
@@ -231,6 +239,8 @@ function GlobalSearch() {
           <div className="gs-sug-foot"><kbd>Tab</kbd> select · <kbd>↑</kbd><kbd>↓</kbd> move · <kbd>Esc</kbd> cancel</div>
         </div>
       )}
+      {open && !mentioning && searchText && searchError && !searching && (
+        <div className="popover search-pop" style={{ top: '100%', left: 0 }}><div className="err" role="alert" style={{ margin: 12 }}>{(searchError as any).message || String(searchError)}</div></div>)}
       {open && !mentioning && searchText && searching && !data && (
         <div className="popover search-pop" style={{ top: '100%', left: 0 }}><SearchSkeleton /></div>)}
       {open && !mentioning && data && (

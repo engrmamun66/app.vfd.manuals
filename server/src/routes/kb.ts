@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { Router } from 'express';
 import { config } from '../config.js';
 import { assertFeature } from '../services/premium.js';
-import { buildMatcher, rankRows } from '../services/search.js';
+import { buildMatcher, parseRegexQuery, rankRows, regexSnippet } from '../services/search.js';
 import { getDb } from '../db/index.js';
 import { ah, badRequest, intParam, notFound, oneOf, paging, str } from '../lib/http.js';
 import { parseJson } from '../lib/util.js';
@@ -95,7 +95,7 @@ kbRouter.get(
     const fns = db
       .prepare(
         `SELECT f.*, ${cdOrder('cd')} display_order, COALESCE(cd.visible,1) visible,
-           (SELECT COUNT(*) FROM parameters p WHERE p.common_function_id = f.id) param_count,
+           ((SELECT COUNT(*) FROM parameters p WHERE p.common_function_id = f.id) + (SELECT COUNT(*) FROM parameter_function_links l WHERE l.function_id = f.id)) param_count,
            (SELECT COUNT(*) FROM modbus_registers r WHERE r.common_function_id = f.id) register_count
          FROM common_functions f ${cdJoin('common_function', 'f', 'cd')}
          ${all ? '' : `WHERE ${cdVisible('cd')}`} ORDER BY ${cdOrder('cd')}, f.name`,
@@ -257,13 +257,26 @@ function paramFilters(q: any, req: any) {
     const ids = String(q.model).split(',').map(Number).filter(Number.isInteger);
     if (ids.length) where.push(`p.model_id IN (${ids.map(() => '?').join(',')})`), args.push(...ids);
   }
-  if (q.category) (where.push('(c.slug = ? OR EXISTS (SELECT 1 FROM category_parameters cp JOIN categories cx ON cx.id = cp.category_id WHERE cp.parameter_id = p.id AND cx.slug = ?))'), args.push(String(q.category), String(q.category)));
+  // a parameter belongs to a sidebar menu through its main function's category, the taxonomy list, the extra functions the Super Admin gave it (all users) and the user's own extra functions
+  const uid = req.user?.id ?? 0;
+  if (q.category) {
+    where.push(`(c.slug = ? OR EXISTS (SELECT 1 FROM category_parameters cp JOIN categories cx ON cx.id = cp.category_id WHERE cp.parameter_id = p.id AND cx.slug = ?)
+      OR EXISTS (SELECT 1 FROM parameter_function_links l JOIN common_functions fx ON fx.id = l.function_id JOIN categories cx ON cx.id = fx.category_id WHERE l.parameter_id = p.id AND cx.slug = ?)
+      OR EXISTS (SELECT 1 FROM user_parameter_function_links u JOIN common_functions fx ON fx.id = u.function_id JOIN categories cx ON cx.id = fx.category_id WHERE u.user_id = ? AND u.parameter_id = p.id AND cx.slug = ?)
+      OR EXISTS (SELECT 1 FROM parameter_menu_links ml JOIN categories cx ON cx.id = ml.category_id WHERE ml.parameter_id = p.id AND cx.slug = ?)
+      OR EXISTS (SELECT 1 FROM user_parameter_menu_links um JOIN categories cx ON cx.id = um.category_id WHERE um.user_id = ? AND um.parameter_id = p.id AND cx.slug = ?))`);
+    args.push(String(q.category), String(q.category), String(q.category), uid, String(q.category), String(q.category), uid, String(q.category));
+  }
   if (q.ucat && req.user) {
     // personal category (only the owner's own categories can match)
     where.push('EXISTS (SELECT 1 FROM parameter_user_categories puc JOIN user_categories uc ON uc.id = puc.user_category_id WHERE puc.parameter_id = p.id AND uc.id = ? AND uc.user_id = ?)');
     args.push(Number(q.ucat) || 0, req.user.id);
   }
-  if (q.function) (where.push('f.slug = ?'), args.push(String(q.function)));
+  if (q.function) {
+    where.push(`(f.slug = ? OR EXISTS (SELECT 1 FROM parameter_function_links l JOIN common_functions fx ON fx.id = l.function_id WHERE l.parameter_id = p.id AND fx.slug = ?)
+      OR EXISTS (SELECT 1 FROM user_parameter_function_links u JOIN common_functions fx ON fx.id = u.function_id WHERE u.user_id = ? AND u.parameter_id = p.id AND fx.slug = ?))`);
+    args.push(String(q.function), String(q.function), uid, String(q.function));
+  }
   if (q.verification) (where.push('p.verification_status = ?'), args.push(String(q.verification)));
   if (q.evidence) (where.push('p.evidence_status = ?'), args.push(String(q.evidence)));
   if (q.access) (where.push('p.access_type LIKE ?'), args.push(`%${q.access}%`));
@@ -433,6 +446,10 @@ kbRouter.get(
       evidence: loadEvidence('parameter', id),
       relationships: loadRelationships('parameter', id),
       explanations: db.prepare("SELECT * FROM technical_explanations WHERE entity_type = 'parameter' AND entity_id = ? ORDER BY level, language, version DESC").all(id),
+      links: db.prepare('SELECT l.function_id, f.slug, f.name, l.equivalence, l.note FROM parameter_function_links l JOIN common_functions f ON f.id=l.function_id WHERE l.parameter_id = ? ORDER BY f.name').all(id),
+      menus: db.prepare('SELECT c.id, c.slug, c.name FROM parameter_menu_links ml JOIN categories c ON c.id=ml.category_id WHERE ml.parameter_id = ? ORDER BY c.name').all(id),
+      my_menus: db.prepare('SELECT c.id, c.slug, c.name FROM user_parameter_menu_links um JOIN categories c ON c.id=um.category_id WHERE um.user_id = ? AND um.parameter_id = ? ORDER BY c.name').all(req.user!.id, id),
+      my_links: db.prepare('SELECT l.function_id, f.slug, f.name, l.equivalence, l.note FROM user_parameter_function_links l JOIN common_functions f ON f.id=l.function_id WHERE l.user_id = ? AND l.parameter_id = ? ORDER BY f.name').all(req.user!.id, id),
       otherBrandImplementations: siblings,
       sameModelSameFunction: sameModelSameFn,
       registers: db
@@ -450,6 +467,53 @@ kbRouter.patch(
     const id = intParam(req.params.id, 'id', { required: true })!;
     setVerification('parameter', id, oneOf(req.body.status, 'status', VERIF), req.user!.id, str(req.body.note, 'note', { max: 2000 }));
     res.json({ ok: true });
+  }),
+);
+
+/** The signed-in user's own extra sidebar menus for a parameter (private). Replaces the set. */
+kbRouter.put(
+  '/parameters/:id/my-menus',
+  ah(async (req, res) => {
+    const db = getDb();
+    const id = intParam(req.params.id, 'id', { required: true })!;
+    const prm = db.prepare('SELECT id, category_id FROM parameters WHERE id = ?').get(id) as any;
+    if (!prm) throw notFound();
+    const ids = ([...new Set<number>((Array.isArray(req.body.menus) ? req.body.menus : []).slice(0, 50).map(Number))] as number[]).filter((n) => Number.isInteger(n) && n !== prm.category_id);
+    for (const c of ids) if (!db.prepare('SELECT 1 FROM categories WHERE id = ?').get(c)) throw badRequest('Unknown menu');
+    db.transaction(() => {
+      db.prepare('DELETE FROM user_parameter_menu_links WHERE user_id = ? AND parameter_id = ?').run(req.user!.id, id);
+      const ins = db.prepare('INSERT INTO user_parameter_menu_links(user_id, parameter_id, category_id) VALUES (?,?,?)');
+      for (const c of ids) ins.run(req.user!.id, id, c);
+    })();
+    res.json({ ok: true, count: ids.length });
+  }),
+);
+
+/** The signed-in user's own extra common functions for a parameter (private: only this user sees them). Replaces the set. */
+kbRouter.put(
+  '/parameters/:id/my-links',
+  ah(async (req, res) => {
+    const db = getDb();
+    const id = intParam(req.params.id, 'id', { required: true })!;
+    const prm = db.prepare('SELECT id, common_function_id FROM parameters WHERE id = ?').get(id) as any;
+    if (!prm) throw notFound();
+    const links: { function_id: number; equivalence: string | null; note: string | null }[] = [];
+    const seen = new Set<number>();
+    for (const l of (Array.isArray(req.body.links) ? req.body.links : []).slice(0, 30)) {
+      const fid = Number(l?.function_id);
+      if (!Number.isInteger(fid) || fid === prm.common_function_id || seen.has(fid)) continue;
+      if (!db.prepare('SELECT 1 FROM common_functions WHERE id = ?').get(fid)) throw badRequest('Unknown common function');
+      const eqv = l.equivalence ? String(l.equivalence) : null;
+      if (eqv !== null) oneOf(eqv, 'equivalence', ['Exact Equivalent', 'Functionally Similar', 'Partially Equivalent', 'Not Equivalent', 'Insufficient Documentation']);
+      seen.add(fid);
+      links.push({ function_id: fid, equivalence: eqv, note: l.note ? String(l.note).slice(0, 500) : null });
+    }
+    db.transaction(() => {
+      db.prepare('DELETE FROM user_parameter_function_links WHERE user_id = ? AND parameter_id = ?').run(req.user!.id, id);
+      const ins = db.prepare('INSERT INTO user_parameter_function_links(user_id, parameter_id, function_id, equivalence, note) VALUES (?,?,?,?,?)');
+      for (const l of links) ins.run(req.user!.id, id, l.function_id, l.equivalence, l.note);
+    })();
+    res.json({ ok: true, count: links.length });
   }),
 );
 
@@ -472,14 +536,55 @@ kbRouter.patch(
       if (!cf) throw badRequest('Unknown common function');
       changes.category_id = cf.category_id;
     }
-    if (!Object.keys(changes).length) throw badRequest('No editable fields supplied');
+    // extra common functions, each with its own equivalence: [{ function_id, equivalence, note }] replaces the set
+    let links: { function_id: number; equivalence: string | null; note: string | null }[] | null = null;
+    if (Array.isArray(req.body.links)) {
+      const seen = new Set<number>();
+      const primary = 'common_function_id' in changes ? (changes.common_function_id === null ? null : Number(changes.common_function_id)) : prev.common_function_id;
+      links = [];
+      for (const l of req.body.links.slice(0, 30)) {
+        const fid = Number(l?.function_id);
+        if (!Number.isInteger(fid) || fid === primary || seen.has(fid)) continue;
+        if (!db.prepare('SELECT 1 FROM common_functions WHERE id = ?').get(fid)) throw badRequest('Unknown common function');
+        const eqv = l.equivalence ? String(l.equivalence) : null;
+        if (eqv !== null) oneOf(eqv, 'equivalence', ['Exact Equivalent', 'Functionally Similar', 'Partially Equivalent', 'Not Equivalent', 'Insufficient Documentation']);
+        seen.add(fid);
+        links.push({ function_id: fid, equivalence: eqv, note: l.note ? String(l.note).slice(0, 500) : null });
+      }
+    }
+    // extra sidebar menus (category ids) every user sees for this parameter; the common function stays the same
+    let menus: number[] | null = null;
+    if (Array.isArray(req.body.menus)) {
+      menus = ([...new Set<number>(req.body.menus.slice(0, 50).map(Number))] as number[]).filter((n) => Number.isInteger(n) && n !== prev.category_id);
+      for (const c of menus) if (!db.prepare('SELECT 1 FROM categories WHERE id = ?').get(c)) throw badRequest('Unknown menu');
+    }
+    if (!Object.keys(changes).length && !links && !menus) throw badRequest('No editable fields supplied');
+    if (menus) {
+      const before = db.prepare('SELECT category_id FROM parameter_menu_links WHERE parameter_id = ?').all(id);
+      db.transaction(() => {
+        db.prepare('DELETE FROM parameter_menu_links WHERE parameter_id = ?').run(id);
+        const ins = db.prepare('INSERT INTO parameter_menu_links(parameter_id, category_id) VALUES (?,?)');
+        for (const c of menus!) ins.run(id, c);
+      })();
+      audit({ entityType: 'parameter', entityId: id, operation: 'update_menu_links', previous: { menus: before }, next: { menus }, userId: req.user!.id, source: 'admin' });
+    }
+    if (links) {
+      const before = db.prepare('SELECT function_id, equivalence, note FROM parameter_function_links WHERE parameter_id = ?').all(id);
+      db.transaction(() => {
+        db.prepare('DELETE FROM parameter_function_links WHERE parameter_id = ?').run(id);
+        const ins = db.prepare('INSERT INTO parameter_function_links(parameter_id, function_id, equivalence, note) VALUES (?,?,?,?)');
+        for (const l of links!) ins.run(id, l.function_id, l.equivalence, l.note);
+      })();
+      audit({ entityType: 'parameter', entityId: id, operation: 'update_function_links', previous: { links: before }, next: { links }, userId: req.user!.id, source: 'admin' });
+    }
+    if (Object.keys(changes).length)
     db.prepare(`UPDATE parameters SET ${Object.keys(changes).map((k) => `${k} = ?`).join(', ')}, updated_at = ?, updated_by_user_id = ? WHERE id = ?`).run(
       ...Object.values(changes),
       new Date().toISOString(),
       req.user!.id,
       id,
     );
-    audit({ entityType: 'parameter', entityId: id, operation: 'update_metadata', previous: Object.fromEntries(Object.keys(changes).map((k) => [k, prev[k]])), next: changes, userId: req.user!.id, source: 'admin' });
+    if (Object.keys(changes).length) audit({ entityType: 'parameter', entityId: id, operation: 'update_metadata', previous: Object.fromEntries(Object.keys(changes).map((k) => [k, prev[k]])), next: changes, userId: req.user!.id, source: 'admin' });
     res.json({ ok: true });
   }),
 );
@@ -496,13 +601,16 @@ kbRouter.get(
     const hidden = includeHidden(req);
     const params = db
       .prepare(
-        `SELECT p.id, p.code, p.name, p.unit, p.default_value, p.min_value, p.max_value, p.resolution, p.equivalence, p.equivalence_note, p.verification_status, p.evidence_status,
+        `SELECT p.id, p.code, p.name, p.unit, p.default_value, p.min_value, p.max_value, p.resolution,
+           CASE WHEN p.common_function_id = ? THEN p.equivalence ELSE COALESCE((SELECT l.equivalence FROM parameter_function_links l WHERE l.parameter_id=p.id AND l.function_id=?), (SELECT u.equivalence FROM user_parameter_function_links u WHERE u.user_id=? AND u.parameter_id=p.id AND u.function_id=?)) END equivalence,
+           CASE WHEN p.common_function_id = ? THEN p.equivalence_note ELSE COALESCE((SELECT l.note FROM parameter_function_links l WHERE l.parameter_id=p.id AND l.function_id=?), (SELECT u.note FROM user_parameter_function_links u WHERE u.user_id=? AND u.parameter_id=p.id AND u.function_id=?)) END equivalence_note,
+           p.verification_status, p.evidence_status,
            m.id model_id, m.name model, b.name brand, b.slug brand_slug,
            (SELECT COUNT(*) FROM evidence_records e WHERE e.entity_type='parameter' AND e.entity_id=p.id) evidence_count
-         ${PARAM_FROM} WHERE p.common_function_id = ? ${hidden ? '' : `AND ${cdVisible('cdp')} AND ${cdVisible('cdm')} AND ${cdVisible('cdb')}`}
+         ${PARAM_FROM} WHERE (p.common_function_id = ? OR p.id IN (SELECT parameter_id FROM parameter_function_links WHERE function_id = ?) OR p.id IN (SELECT parameter_id FROM user_parameter_function_links WHERE user_id = ? AND function_id = ?)) ${hidden ? '' : `AND ${cdVisible('cdp')} AND ${cdVisible('cdm')} AND ${cdVisible('cdb')}`}
          ORDER BY ${cdOrder('cdb')}, b.name, m.name, p.code`,
       )
-      .all(f.id);
+      .all(f.id, f.id, req.user!.id, f.id, f.id, f.id, req.user!.id, f.id, f.id, f.id, req.user!.id, f.id);
     const regs = db
       .prepare(
         `SELECT r.id, r.original_address, r.address_format, r.name, r.access, r.scaling, r.unit, r.verification_status, m.id model_id, m.name model, b.name brand
@@ -781,6 +889,42 @@ kbRouter.get(
       .slice(0, 50);
     const MF = ids.length ? `m.id IN (${ids.join(',')})` : '1=1';
     const DF = ids.length ? `d.id IN (SELECT document_id FROM document_models WHERE model_id IN (${ids.join(',')}))` : '1=1';
+    // regular-expression search: the header "Regex" mode sends regex=1 (or the query is written /pattern/flags)
+    let rx: RegExp | null = null;
+    try { rx = parseRegexQuery(q, req.query.regex === '1'); } catch (e) { throw badRequest((e as Error).message); }
+    if (rx) {
+      const re = rx;
+      const test = (...parts: unknown[]) => re.test(parts.filter((x) => x != null && x !== '').join('\n'));
+      const deadline = Date.now() + 4000; // never scan longer than this
+      const fnAll = db.prepare(`SELECT f.id, f.slug, f.name, f.name_bn, f.short_description, c.name category FROM common_functions f JOIN categories c ON c.id=f.category_id ${cdJoin('common_function', 'f', 'cd')} WHERE ${hidden ? '1=1' : cdVisible('cd', 'search')}`).all() as any[];
+      const functions = fnAll.filter((f) => test(f.name, f.slug, f.short_description)).slice(0, 30).map((f) => ({ id: f.id, slug: f.slug, name: f.name, name_bn: f.name_bn, category: f.category }));
+      const parameters = (db.prepare(`SELECT p.id, p.code, p.name, p.description_en, p.verification_status, m.name model, b.name brand, f.name function_name ${PARAM_FROM} WHERE ${hidden ? '1=1' : `${cdVisible('cdp', 'search')} AND ${cdVisible('cdm')} AND ${cdVisible('cdb')}`} AND ${MF}`).all() as any[])
+        .filter((p) => test(p.code, p.name, p.function_name, p.description_en)).slice(0, 100).map((p) => ({ id: p.id, code: p.code, name: p.name, verification_status: p.verification_status, model: p.model, brand: p.brand, function_name: p.function_name }));
+      const registers = (db.prepare(`SELECT r.id, r.original_address, r.name, r.description, r.verification_status, m.name model, b.name brand ${REG_FROM} WHERE ${hidden ? '1=1' : `${cdVisible('cdr', 'search')} AND ${cdVisible('cdm')}`} AND ${MF}`).all() as any[])
+        .filter((r) => test(r.original_address, r.name, r.description)).slice(0, 100).map((r) => ({ id: r.id, original_address: r.original_address, name: r.name, verification_status: r.verification_status, model: r.model, brand: r.brand }));
+      const models = (db.prepare(`SELECT m.id, m.name, b.name brand FROM models m JOIN brands b ON b.id=m.brand_id ${cdJoin('model', 'm', 'cd')} WHERE ${hidden ? '1=1' : cdVisible('cd', 'search')} AND ${MF}`).all() as any[])
+        .filter((x) => test(x.name, x.brand, `${x.brand} ${x.name}`)).slice(0, 30);
+      const items = db.prepare(`SELECT k.id, k.kind, k.code, k.title, k.description, k.cause, k.remedy, k.section, k.page_index, k.revision_id, m.name model, b.name brand
+           FROM knowledge_items k JOIN models m ON m.id=k.model_id JOIN brands b ON b.id=m.brand_id ${cdJoin('model', 'm', 'cdm')} ${cdJoin('brand', 'b', 'cdb')}
+           WHERE ${hidden ? '1=1' : `${cdVisible('cdm')} AND ${cdVisible('cdb')}`} AND ${MF}`).all() as any[];
+      const topicText = (r: any) => [r.code, r.title, r.description, r.cause, r.remedy].filter(Boolean).join('. ');
+      const topics = items.filter((r) => re.test(topicText(r))).slice(0, 100).map((r) => ({ id: r.id, kind: r.kind, code: r.code, title: r.title, model: r.model, brand: r.brand, section: r.section, revision_id: r.revision_id, page_index: r.page_index, snippet: regexSnippet(re, topicText(r)) }));
+      const pages: unknown[] = [];
+      const pageRows = db.prepare(
+        `SELECT pg.id page_id, pg.page_index, pg.printed_page, pg.text_source, pg.text, r.id revision_id, d.id document_id, d.title document_title,
+           (SELECT m2.name FROM document_models dm JOIN models m2 ON m2.id=dm.model_id WHERE dm.document_id=d.id ORDER BY m2.id LIMIT 1) model,
+           (SELECT b2.name FROM document_models dm JOIN models m2 ON m2.id=dm.model_id JOIN brands b2 ON b2.id=m2.brand_id WHERE dm.document_id=d.id ORDER BY m2.id LIMIT 1) brand
+         FROM document_pages pg JOIN document_revisions r ON r.id=pg.revision_id JOIN documents d ON d.id=r.document_id ${cdJoin('document', 'd', 'cd')}
+         WHERE ${DF} AND ${hidden ? '1=1' : cdVisible('cd', 'search')} AND pg.text IS NOT NULL AND r.id=(SELECT MAX(id) FROM document_revisions WHERE document_id=d.id)`,
+      ).iterate() as Iterable<any>;
+      for (const row of pageRows) {
+        if (Date.now() > deadline || pages.length >= 60) break;
+        const text = String(row.text).slice(0, 40000);
+        if (!re.test(text)) continue;
+        pages.push({ page_id: row.page_id, page_index: row.page_index, printed_page: row.printed_page, text_source: row.text_source, revision_id: row.revision_id, document_id: row.document_id, document_title: row.document_title, model: row.model, brand: row.brand, snippet: regexSnippet(re, text, 260) });
+      }
+      return res.json({ q, regex: true, functions, parameters, registers, models, topics, pages });
+    }
     const m = buildMatcher(q);
     const functions = db
       .prepare(

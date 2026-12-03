@@ -1021,4 +1021,37 @@ ALTER TABLE models ADD COLUMN new_until TEXT;
     // 1 = the Super Admin set max_pcs / max_phones for this user; 0 = the global default applies
     sql: `ALTER TABLE users ADD COLUMN device_limit_custom INTEGER NOT NULL DEFAULT 0;`,
   },
+  {
+    version: 32,
+    name: 'user_parameter_function_links',
+    // a user's own (private) extra common functions for a parameter; only that user sees them
+    sql: `CREATE TABLE IF NOT EXISTS user_parameter_function_links (
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      parameter_id INTEGER NOT NULL REFERENCES parameters(id) ON DELETE CASCADE,
+      function_id INTEGER NOT NULL REFERENCES common_functions(id) ON DELETE CASCADE,
+      equivalence TEXT,
+      note TEXT,
+      PRIMARY KEY (user_id, parameter_id, function_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_upfl_function ON user_parameter_function_links(user_id, function_id);`,
+  },
+  {
+    version: 33,
+    name: 'parameter_menu_links',
+    // a parameter shown in another sidebar menu (category) with its own common function unchanged:
+    // parameter_menu_links = chosen by the Super Admin (everybody sees it), user_parameter_menu_links = a user's own (private)
+    sql: `CREATE TABLE IF NOT EXISTS parameter_menu_links (
+      parameter_id INTEGER NOT NULL REFERENCES parameters(id) ON DELETE CASCADE,
+      category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
+      PRIMARY KEY (parameter_id, category_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_pml_category ON parameter_menu_links(category_id);
+    CREATE TABLE IF NOT EXISTS user_parameter_menu_links (
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      parameter_id INTEGER NOT NULL REFERENCES parameters(id) ON DELETE CASCADE,
+      category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
+      PRIMARY KEY (user_id, parameter_id, category_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_upml_category ON user_parameter_menu_links(user_id, category_id);`,
+  },
 ];

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { get, patch, post, fmtDate } from '../lib/api';
+import { get, patch, post, put, fmtDate } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { ModelTabs } from '../components/ModelTabs';
 import { OriginalPdfButton } from '../components/OriginalPdfButton';
@@ -420,9 +420,14 @@ export function ParameterResearch() {
                 <Field k="Unit"><Val v={d.unit} /></Field><Field k="Default value" help="Exactly as printed in the manual. Destination/capacity-dependent defaults keep the manual's wording."><div style={{ display: 'flex', gap: 24, alignItems: 'flex-start', flexWrap: 'wrap', justifyContent: 'space-between' }}><div><Val v={d.default_value} /></div>{d.options?.length > 0 && (<div style={{ minWidth: 220, flex: '0 1 60%' }}><div className="small-text faint" style={{ fontWeight: 600, marginBottom: 4 }}>Option values</div><table className="exp-table"><tbody>{d.options.map((o: any, k: number) => <tr key={k}><td style={{ width: 60 }}><span className="exp-val code">{o.value}</span></td><td>{o.label}</td></tr>)}</tbody></table></div>)}</div></Field>
                 <Field k="Minimum"><Val v={d.min_value} /></Field><Field k="Maximum"><Val v={d.max_value} /></Field><Field k="Resolution"><Val v={d.resolution} /></Field>
                 <Field k="Access"><Val v={d.access_type} /></Field>
+                {d.menus?.length > 0 && <Field k="Also in menus"><div className="row">{d.menus.map((m: any) => <Link key={m.id} to={`/kb/${m.slug}`} className="badge">{m.name}</Link>)}</div></Field>}
+                {d.links?.length > 0 && <Field k="Also used for"><div className="row">{d.links.map((l: any) => <Link key={l.function_id} to={`/function/${l.slug}`} className="badge" title={l.equivalence ?? 'Not classified'}>{l.name}{l.equivalence ? ` · ${l.equivalence}` : ''}</Link>)}</div></Field>}
                 <Field k="My categories" help="Your own private categories. Only you can see them."><ParameterMyCategories parameterId={d.id} /></Field>
               </tbody></table></div>
               {d.equivalence_note && <div className="ok-box"><b>Equivalence note:</b> {d.equivalence_note}</div>}
+              {d.my_menus?.length > 0 && <div className="small-text"><b>My menus:</b> {d.my_menus.map((m: any) => <Link key={m.id} to={`/kb/${m.slug}`} className="badge" style={{ marginLeft: 4 }}>{m.name}</Link>)}</div>}
+              {d.my_links?.length > 0 && <div className="small-text"><b>My functions:</b> {d.my_links.map((l: any) => <Link key={l.function_id} to={`/function/${l.slug}`} className="badge" title={l.equivalence ?? 'Not classified'} style={{ marginLeft: 4 }}>{l.name}{l.equivalence ? ` · ${l.equivalence}` : ''}</Link>)}</div>}
+              <FunctionsEditor key={`fn-${d.id}-${(d.my_menus ?? []).length}-${(d.menus ?? []).length}`} d={d} onSaved={reload} admin={user?.role === 'super_admin'} />
               {user?.role === 'super_admin' && <ParameterEditor d={d} onSaved={reload} />}
               <h3>Source in the manual</h3>
               <EvidenceList evidence={d.evidence} selected={sel} onSelect={setSel} />
@@ -634,20 +639,86 @@ export function Registers() {
 }
 
 /** Super Admin: Bengali description, common-function mapping, equivalence, explanations. Manufacturer values are never edited here. */
-function ParameterEditor({ d, onSaved }: { d: any; onSaved: () => void }) {
+type FnLink = { function_id: string; equivalence: string; note: string };
+const toRows = (l: any[] | undefined): FnLink[] => (l ?? []).map((x) => ({ function_id: String(x.function_id), equivalence: x.equivalence ?? '', note: x.note ?? '' }));
+const toBody = (l: FnLink[]) => l.filter((x) => x.function_id).map((x) => ({ function_id: Number(x.function_id), equivalence: x.equivalence || null, note: x.note || null }));
+
+/**
+ * Sidebar menus of a parameter, one compact block for everybody. The common function stays the one the parameter already has;
+ * only the menu is chosen. "For me": private extra menus. "For everyone" (Super Admin): extra menus every user sees, and the main function.
+ */
+function FunctionsEditor({ d, onSaved, admin }: { d: any; onSaved: () => void; admin: boolean }) {
   const { data: tax } = useAsync(() => get('/taxonomy'), []);
+  const [scope, setScope] = useState<'me' | 'all'>(admin ? 'all' : 'me');
   const [cf, setCf] = useState<string>(d.common_function_id ? String(d.common_function_id) : '');
-  const [eq, setEq] = useState(d.equivalence ?? '');
-  const [note, setNote] = useState(d.equivalence_note ?? '');
-  const [ex, setEx] = useState({ level: 'short', language: 'en', body: '', cite: true });
+  const [eq, setEq] = useState<string>(d.equivalence ?? '');
+  const [note, setNote] = useState<string>(d.equivalence_note ?? '');
+  const [allMenus, setAllMenus] = useState<string[]>((d.menus ?? []).map((m: any) => String(m.id)));
+  const [meMenus, setMeMenus] = useState<string[]>((d.my_menus ?? []).map((m: any) => String(m.id)));
   const [msg, setMsg] = useState<any>(null);
+  const all = scope === 'all';
+  const menus = all ? allMenus : meMenus;
+  const setMenus = all ? setAllMenus : setMeMenus;
+  const ownMenu = tax?.find((c: any) => c.id === d.category_id);
+  const fnName = d.function_name ?? 'not mapped to a common function';
+  const menuOptions = <>{tax?.filter((c: any) => c.id !== d.category_id).map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}</>;
   const save = async () => {
     try {
-      await patch(`/parameters/${d.id}`, { common_function_id: cf ? Number(cf) : null, equivalence: eq || null, equivalence_note: note });
+      const body = menus.filter(Boolean).map(Number);
+      if (all) await patch(`/parameters/${d.id}`, { common_function_id: cf ? Number(cf) : null, equivalence: eq || null, equivalence_note: note, menus: body });
+      else await put(`/parameters/${d.id}/my-menus`, { menus: body });
       setMsg({ ok: 'Saved' });
       onSaved();
     } catch (e) { setMsg(e); }
   };
+  return (
+    <details className="card alt fn-ed">
+      <summary><b>Show in other menus</b> <span className="muted small-text">{admin ? '— for everyone or only for you' : '— only you see these'}</span></summary>
+      {admin && (
+        <div className="fn-scope" role="group" aria-label="Who sees the change">
+          <button type="button" className={all ? 'on' : ''} onClick={() => { setScope('all'); setMsg(null); }}>For everyone</button>
+          <button type="button" className={!all ? 'on' : ''} onClick={() => { setScope('me'); setMsg(null); }}>Only for me</button>
+        </div>
+      )}
+      <div className="fn-rows">
+        <div className="fn-row fn-fixed">
+          {all ? (
+            <>
+              <select aria-label="Common function" value={cf} onChange={(e) => setCf(e.target.value)}><option value="">(unmapped)</option>{tax?.map((c: any) => <optgroup key={c.slug} label={c.name}>{c.functions.map((f: any) => <option key={f.id} value={f.id}>{f.name}</option>)}</optgroup>)}</select>
+              <select aria-label="Equivalence" value={eq} onChange={(e) => setEq(e.target.value)}><option value="">Equivalence…</option>{EQUIV.map((x) => <option key={x}>{x}</option>)}</select>
+            </>
+          ) : (
+            <>
+              <span className="fn-static" title="Common function (unchanged)">{fnName}</span>
+              <span className="fn-static muted">{ownMenu ? `menu: ${ownMenu.name}` : ''}</span>
+            </>
+          )}
+          <span className="fn-main" title="Current common function">current</span>
+        </div>
+        {menus.map((m, i) => (
+          <div key={i} className="fn-row">
+            <select aria-label="Menu" value={m} onChange={(e) => setMenus((a) => a.map((x, k) => (k === i ? e.target.value : x)))}><option value="">Select menu…</option>{menuOptions}</select>
+            <span className="fn-static muted" title="The common function stays the same">{fnName}</span>
+            <button type="button" className="ghost fn-x" aria-label="Remove this menu" title="Remove" onClick={() => setMenus((a) => a.filter((_, k) => k !== i))}>✕</button>
+          </div>
+        ))}
+        {all && <input className="fn-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Equivalence note (optional)" aria-label="Equivalence note" />}
+      </div>
+      <div className="fn-foot">
+        <button type="button" className="small" onClick={() => setMenus((a) => [...a, ''])}>+ Menu</button>
+        <span className="spacer" />
+        {msg?.ok && <span className="ok small-text">{msg.ok}</span>}
+        <button type="button" className="small primary" onClick={save}>{all ? 'Save for everyone' : 'Save for me'}</button>
+      </div>
+      {msg instanceof Error && <ErrorBox e={msg} />}
+    </details>
+  );
+}
+
+const EQUIV = ['Exact Equivalent', 'Functionally Similar', 'Partially Equivalent', 'Not Equivalent', 'Insufficient Documentation'];
+function ParameterEditor({ d, onSaved }: { d: any; onSaved: () => void }) {
+  const [ex, setEx] = useState({ level: 'short', language: 'en', body: '', cite: true });
+  const [msg, setMsg] = useState<any>(null);
   const addExplanation = async () => {
     try {
       await post('/explanations', { entity_type: 'parameter', entity_id: d.id, level: ex.level, language: ex.language, body: ex.body, source_reference_id: ex.cite ? d.evidence[0]?.source_reference_id : undefined });
@@ -657,24 +728,14 @@ function ParameterEditor({ d, onSaved }: { d: any; onSaved: () => void }) {
     } catch (e) { setMsg(e); }
   };
   return (
-    <details className="card alt">
-      <summary><b>Edit metadata (Super Admin)</b> <span className="muted small-text">— manufacturer values are not editable here</span></summary>
-      <div className="stack" style={{ marginTop: 10 }}>
-        <div className="grid2">
-          <div className="field"><label htmlFor="pe-cf">Common function</label>
-            <select id="pe-cf" value={cf} onChange={(e) => setCf(e.target.value)}><option value="">(unmapped)</option>{tax?.map((c: any) => <optgroup key={c.slug} label={c.name}>{c.functions.map((f: any) => <option key={f.id} value={f.id}>{f.name}</option>)}</optgroup>)}</select></div>
-          <div className="field"><label htmlFor="pe-eq">Equivalence</label>
-            <select id="pe-eq" value={eq} onChange={(e) => setEq(e.target.value)}><option value="">(unclassified)</option>{['Exact Equivalent', 'Functionally Similar', 'Partially Equivalent', 'Not Equivalent', 'Insufficient Documentation'].map((x) => <option key={x}>{x}</option>)}</select></div>
-        </div>
-        <div className="field"><label htmlFor="pe-note">Equivalence note</label><input id="pe-note" value={note} onChange={(e) => setNote(e.target.value)} /></div>
-        <button className="primary" onClick={save}>Save metadata</button>
-        <hr />
-        <b>Add technical explanation</b>
-        <div className="row"><select value={ex.level} onChange={(e) => setEx({ ...ex, level: e.target.value })} aria-label="Level">{['short', 'detailed', 'advanced', 'manufacturer'].map((x) => <option key={x}>{x}</option>)}</select>
-          <select value={ex.language} onChange={(e) => setEx({ ...ex, language: e.target.value })} aria-label="Language"><option value="en">English</option></select>
+    <details className="card alt fn-ed">
+      <summary><b>Add technical explanation (Super Admin)</b> <span className="muted small-text">— manufacturer values are not editable here</span></summary>
+      <div className="stack" style={{ marginTop: 8 }}>
+        <div className="row"><select className="small" value={ex.level} onChange={(e) => setEx({ ...ex, level: e.target.value })} aria-label="Level">{['short', 'detailed', 'advanced', 'manufacturer'].map((x) => <option key={x}>{x}</option>)}</select>
+          <select className="small" value={ex.language} onChange={(e) => setEx({ ...ex, language: e.target.value })} aria-label="Language"><option value="en">English</option></select>
           <label style={{ display: 'inline-flex', gap: 5, margin: 0 }}><input type="checkbox" checked={ex.cite} onChange={(e) => setEx({ ...ex, cite: e.target.checked })} /> cites this record’s first source</label></div>
         <textarea value={ex.body} onChange={(e) => setEx({ ...ex, body: e.target.value })} aria-label="Explanation text" placeholder="Only statements supported by the manual. Without a citation it is stored as Unverified." />
-        <button disabled={!ex.body.trim()} onClick={addExplanation}>Add explanation</button>
+        <div><button className="small" disabled={!ex.body.trim()} onClick={addExplanation}>Add explanation</button></div>
         {msg && (msg instanceof Error ? <ErrorBox e={msg} /> : <div className="ok-box" role="status">{msg.ok}</div>)}
       </div>
     </details>

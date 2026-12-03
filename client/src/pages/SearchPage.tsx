@@ -11,6 +11,7 @@ export function SearchPage() {
   const [sp] = useSearchParams();
   const q = (sp.get('q') ?? '').trim();
   const models = sp.get('models') ?? '';
+  const regex = sp.get('regex') === '1';
   const nav = useNavigate();
   const [top, setTop] = useState(0); // the result header sticks right under the top bar
   useEffect(() => {
@@ -25,7 +26,7 @@ export function SearchPage() {
   }, []);
   const { allModels, label } = useModels();
   const { searchLocked, openPlans } = usePremium();
-  const { data, error, loading } = useAsync(() => (!searchLocked && q ? get('/search', models ? { q, models } : { q }) : Promise.resolve(null)), [q, models, searchLocked]);
+  const { data, error, loading } = useAsync(() => (!searchLocked && q ? get('/search', { q, ...(models ? { models } : {}), ...(regex ? { regex: '1' } : {}) }) : Promise.resolve(null)), [q, models, regex, searchLocked]);
   const scope = models.split(',').map((id) => allModels.find((m) => m.id === Number(id))).filter(Boolean).map((m) => label(m!));
   return (
     <div className="page" style={{ ['--sr-top' as any]: `${top}px` }}>

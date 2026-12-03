@@ -293,6 +293,15 @@ describe('Super Admin: monitoring, remote logout, disable/enable', () => {
     for (const u of ['/admin/users', '/admin/presence', '/admin/activity', '/admin/backups', '/staged', '/verification/tasks', '/manuals/scan']) expect((await r(alice, u)).status).toBe(403);
   });
 
+  it('regex search: valid pattern works, invalid / unsafe pattern is rejected', async () => {
+    const ok = await r(admin, `/search?q=${encodeURIComponent('F0\d{2}|0x\d+')}&regex=1`);
+    expect(ok.status).toBe(200);
+    expect(ok.body.regex).toBe(true);
+    expect((await r(admin, `/search?q=${encodeURIComponent('(')}&regex=1`)).status).toBe(400);
+    expect((await r(admin, `/search?q=${encodeURIComponent('(a+)+')}&regex=1`)).status).toBe(400);
+    expect((await r(admin, `/search?q=${encodeURIComponent('/speed/')}`)).body.regex).toBe(true); // /pattern/ form works without the flag
+  });
+
   it('device limit: default 1 PC + 1 phone; a new sign-in signs out the oldest of the same type; Super Admin sets it per user', async () => {
     const pc1 = await createUserVia(admin, 'dev1@example.test');
     const pc2 = await newClient();
@@ -560,5 +569,50 @@ describe('requests and complaints (feedback)', () => {
     expect((await w(admin, 'patch', `/feedback/${fbId}`).send({ status: 'bogus' })).status).toBe(400);
     expect((await w(admin, 'patch', `/feedback/${fbId}`).send({ status: 'resolved', admin_note: 'Fixed, thanks.' })).status).toBe(200);
     expect((await r(alice, '/feedback/mine')).body.rows[0]).toMatchObject({ status: 'resolved', admin_note: 'Fixed, thanks.' });
+  });
+});
+
+describe('extra common functions: for everyone (Super Admin) and private (each user)', () => {
+  it("extra menus: the common function stays; Super Admin menus show for everyone, a user's own only for that user", async () => {
+    const { ensureBrandModel } = await import('../server/src/services/ingestion/DocumentIngestionService.js');
+    const bm = ensureBrandModel(db, 'Zeta', 'Z8');
+    const cats = db.prepare('SELECT id, slug FROM categories ORDER BY id LIMIT 3').all() as any[];
+    const fn = db.prepare('SELECT id FROM common_functions WHERE category_id = ? LIMIT 1').get(cats[0].id) as any;
+    const pid = Number(db.prepare('INSERT INTO parameters(model_id, common_function_id, category_id, code, name) VALUES (?,?,?,?,?)').run(bm.modelId, fn.id, cats[0].id, 'Y01', 'Menu param').lastInsertRowid);
+    const inMenu = async (c: any, cat: string) => (await r(c, `/parameters?category=${cat}&model=${bm.modelId}`)).body.rows.some((x: any) => x.id === pid);
+    expect(await inMenu(alice, cats[1].slug)).toBe(false);
+    expect((await w(alice, 'patch', `/parameters/${pid}`).send({ menus: [cats[1].id] })).status).toBe(403); // global needs Super Admin
+    expect((await w(admin, 'patch', `/parameters/${pid}`).send({ menus: [cats[1].id, cats[0].id] })).status).toBe(200); // own menu is ignored
+    expect((await r(alice, `/parameters/${pid}`)).body.menus.map((m: any) => m.id)).toEqual([cats[1].id]);
+    expect((await r(alice, `/parameters/${pid}`)).body.common_function_id).toBe(fn.id); // function unchanged
+    expect(await inMenu(alice, cats[1].slug)).toBe(true);
+    expect((await w(alice, 'put', `/parameters/${pid}/my-menus`).send({ menus: [cats[2].id] })).status).toBe(200);
+    expect(await inMenu(alice, cats[2].slug)).toBe(true);
+    expect(await inMenu(admin, cats[2].slug)).toBe(false);
+    expect((await w(alice, 'put', `/parameters/${pid}/my-menus`).send({ menus: [99999] })).status).toBe(400);
+  });
+
+  it('Super Admin links apply to all; a user\'s own links are private; normal user cannot set global ones', async () => {
+    const { ensureBrandModel } = await import('../server/src/services/ingestion/DocumentIngestionService.js');
+    const bm = ensureBrandModel(db, 'Zeta', 'Z9');
+    const fns = db.prepare('SELECT f.id, f.slug, c.slug cat FROM common_functions f JOIN categories c ON c.id=f.category_id GROUP BY c.id ORDER BY c.id LIMIT 3').all() as any[]; // three functions of three different menus
+    const pid = Number(db.prepare("INSERT INTO parameters(model_id, common_function_id, code, name) VALUES (?,?,?,?)").run(bm.modelId, fns[0].id, 'Z01', 'Test param').lastInsertRowid);
+    // global (Super Admin only)
+    expect((await w(alice, 'patch', `/parameters/${pid}`).send({ links: [{ function_id: fns[1].id, equivalence: 'Exact Equivalent' }] })).status).toBe(403);
+    expect((await w(admin, 'patch', `/parameters/${pid}`).send({ links: [{ function_id: fns[1].id, equivalence: 'Exact Equivalent' }, { function_id: fns[0].id }] })).status).toBe(200);
+    const g = (await r(alice, `/parameters/${pid}`)).body;
+    expect(g.links.map((l: any) => l.function_id)).toEqual([fns[1].id]); // primary function is not repeated as a link
+    expect((await r(alice, `/functions/${fns[1].slug}`)).body.parameters.some((p: any) => p.id === pid)).toBe(true);
+    const inMenu = async (c: any, cat: string) => (await r(c, `/parameters?category=${cat}&model=${bm.modelId}`)).body.rows.some((x: any) => x.id === pid);
+    expect(await inMenu(alice, fns[1].cat)).toBe(true); // shows up in the sidebar menu of the extra function
+    expect(await inMenu(alice, fns[2].cat)).toBe(false);
+    // private: alice's own link is seen only by alice
+    expect((await w(alice, 'put', `/parameters/${pid}/my-links`).send({ links: [{ function_id: fns[2].id, equivalence: 'Functionally Similar' }] })).status).toBe(200);
+    expect((await r(alice, `/parameters/${pid}`)).body.my_links.map((l: any) => l.function_id)).toEqual([fns[2].id]);
+    expect((await r(admin, `/parameters/${pid}`)).body.my_links).toEqual([]);
+    expect((await r(alice, `/functions/${fns[2].slug}`)).body.parameters.some((p: any) => p.id === pid)).toBe(true);
+    expect((await r(admin, `/functions/${fns[2].slug}`)).body.parameters.some((p: any) => p.id === pid)).toBe(false);
+    expect(await inMenu(alice, fns[2].cat)).toBe(true); // her private menu entry
+    expect(await inMenu(admin, fns[2].cat)).toBe(false);
   });
 });

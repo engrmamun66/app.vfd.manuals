@@ -160,3 +160,35 @@ export function rankRows<T>(rows: T[], m: Matcher, textOf: (r: T) => string): { 
   const min = Math.max(0.4, best - 0.35);
   return scored.filter((x) => x.coverage >= min).sort((a, b) => b.coverage - a.coverage || b.bonus - a.bonus || a.k - b.k);
 }
+
+/**
+ * Regular-expression search. `force` = the header "Regex" mode is on: the whole query is the pattern
+ * (it may also be written /pattern/flags). Without `force` only the /pattern/flags form counts.
+ * Returns null when the query is not a regular expression. Throws an Error with a readable message when the pattern is invalid or unsafe.
+ */
+export function parseRegexQuery(q: string, force = false): RegExp | null {
+  const m = q.match(/^\/(.+)\/([a-z]*)$/s);
+  if (!m && !force) return null;
+  const pattern = m ? m[1] : q;
+  const flagsRaw = m ? m[2] : '';
+  if (pattern.length > 200) throw new Error('The regular expression is too long (max 200 characters).');
+  // patterns that can make the server hang (nested repeats, back-references) are refused
+  if (/(\((?:[^()\\]|\\.)*[+*](?:[^()\\]|\\.)*\))[+*{]/.test(pattern) || /\\[1-9]/.test(pattern)) throw new Error('This regular expression is not allowed (nested repeats or back-references can hang the search). Simplify it.');
+  if (flagsRaw.split('').some((f) => !'gimsuy'.includes(f))) throw new Error('Unknown regular-expression flag. Use i, m, s or u.');
+  const flags = [...new Set(('i' + flagsRaw).split(''))].filter((f) => 'imsu'.includes(f)).join('');
+  try {
+    return new RegExp(pattern, flags);
+  } catch (e) {
+    throw new Error(`Invalid regular expression: ${(e as Error).message.replace(/^Invalid regular expression: /, '')}`);
+  }
+}
+
+/** Snippet around the first match, the match wrapped in [[ ]] (the page turns these into <mark>). */
+export function regexSnippet(rx: RegExp, text: string, width = 200): string {
+  const flat = text.replace(/\s+/g, ' ');
+  const m = new RegExp(rx.source, rx.flags.replace(/[gy]/g, '')).exec(flat);
+  if (!m || !m[0]) return flat.slice(0, width);
+  const start = Math.max(0, m.index - 60);
+  const end = Math.min(flat.length, m.index + m[0].length + width - 60);
+  return `${start > 0 ? '…' : ''}${flat.slice(start, m.index)}[[${m[0].slice(0, 120)}]]${flat.slice(m.index + m[0].length, end)}${end < flat.length ? '…' : ''}`;
+}

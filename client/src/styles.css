@@ -1366,3 +1366,30 @@ html.embed body:has(.impersonation-bar) .app { height: 100%; }
 .sr-skel .sr-group:nth-child(5) { animation-delay: .4s; }
 @media (prefers-reduced-motion: reduce) { .sk, .sk::after, .sr-skel .sr-group, .sr-skel .sr-chips { animation: none; } }
 .sr-skel .sr-chips { position: static; }
+
+/* header search: Normal / Regex mode buttons, small, at the right edge of the box */
+.gs-box { padding-right: 150px; }
+.gs-mode { position: absolute; right: 34px; top: 50%; transform: translateY(-50%); display: inline-flex; border: 1px solid var(--line-strong); border-radius: 6px; overflow: hidden; background: var(--bg); }
+.gs-mode button { border: 0; border-radius: 0; padding: 2px 7px; font-size: .68rem; line-height: 1.5; background: transparent; color: var(--fg-muted); cursor: pointer; }
+.gs-mode button + button { border-left: 1px solid var(--line-strong); }
+.gs-mode button.on { background: var(--fg); color: var(--bg); }
+@media (max-width: 960px) { .gs-box { padding-right: 140px; } }
+
+/* Common functions editor: compact rows */
+.fn-ed > summary { cursor: pointer; }
+.fn-scope { display: inline-flex; margin: 8px 0 2px; border: 1px solid var(--line-strong); border-radius: 6px; overflow: hidden; }
+.fn-scope button { border: 0; border-radius: 0; padding: 2px 10px; font-size: .78rem; background: transparent; color: var(--fg-muted); }
+.fn-scope button + button { border-left: 1px solid var(--line-strong); }
+.fn-scope button.on { background: var(--fg); color: var(--bg); }
+.fn-rows { display: grid; gap: 5px; margin-top: 8px; }
+.fn-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 190px) 40px; gap: 6px; align-items: center; }
+.fn-row select, .fn-note { height: 30px; padding: 0 6px; font-size: .85rem; width: 100%; min-width: 0; }
+.fn-note { padding: 0 8px; }
+.fn-x { padding: 2px 6px; font-size: .8rem; color: var(--fg-muted); }
+.fn-main { font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; color: var(--fg-muted); text-align: center; }
+.fn-foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+@media (max-width: 640px) { .fn-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px; } }
+
+.fn-row.fn-fixed { grid-template-columns: minmax(0, 1fr) minmax(0, 190px) 52px; }
+.fn-static { display: flex; align-items: center; height: 30px; padding: 0 8px; font-size: .85rem; border: 1px dashed var(--line-strong); border-radius: 4px; background: var(--bg-alt); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fn-row:not(.fn-fixed) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px; }
