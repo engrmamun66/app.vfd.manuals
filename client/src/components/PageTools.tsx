@@ -34,12 +34,14 @@ export function useSplitAvailable() {
 /** Global header toolbar: [Split — only where supported] [Notes] [Save] [Open PDF — always last]. */
 export function PageToolbar({ extra }: { extra?: ReactNode } = {}) {
   const { info } = useContext(PageToolsCtx);
-  const adminPage = useLocation().pathname.startsWith('/superadmin'); // no notes / bookmarks on Superadmin Panel pages
+  const pathname = useLocation().pathname;
+  const adminPage = pathname.startsWith('/superadmin'); // no notes / bookmarks on Superadmin Panel pages
+  const searchPage = pathname === '/search-results'; // no single manual here, so no Open PDF
   return (
     <div className="page-toolbar">
       {!adminPage && <AnnotationDisplayControl />}
       {!adminPage && <SaveBookmarkButton title={info?.title} context={info?.context ?? {}} />}
-      <span className="tb-pdf"><OriginalPdfButton modelId={info?.modelId} /></span>
+      {!searchPage && <span className="tb-pdf"><OriginalPdfButton modelId={info?.modelId} /></span>}
       {extra}
     </div>
   );
@@ -53,7 +55,7 @@ export function PageToolbar({ extra }: { extra?: ReactNode } = {}) {
 export function TitleLinePdf({ scrollRef }: { scrollRef: React.RefObject<HTMLElement | null> }) {
   const { info, splitCount } = useContext(PageToolsCtx);
   const path = useLocation().pathname;
-  const adminPage = path.startsWith('/superadmin') || path === '/'; // no manual context on the Dashboard or the Superadmin Panel
+  const adminPage = path.startsWith('/superadmin') || path === '/' || path === '/search-results'; // no manual context on the Dashboard, the Superadmin Panel or the search results
   const box = useRef<HTMLDivElement>(null);
   const [top, setTop] = useState<number | null>(null);
   useEffect(() => {

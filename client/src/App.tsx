@@ -12,6 +12,7 @@ import { ADMIN_HOME, adminSections, isAdminPath, mainSections } from './lib/nav'
 import { MyCategoriesProvider, useMyCategories } from './lib/myCategories';
 import { MineIcon, MyCategoriesModal } from './components/MyCategories';
 import { SearchResults } from './components/SearchResults';
+import { SearchPage } from './pages/SearchPage';
 import { PageAnnotations } from './components/PageAnnotations';
 import { FeedbackModal } from './components/FeedbackModal';
 import { AdminContent, AdminLogs, AdminSettings, AdminUsers, MySettings } from './pages/Admin';
@@ -179,6 +180,7 @@ function GlobalSearch() {
       if (e.key === 'Tab' || e.key === 'Enter') { e.preventDefault(); pick(suggestions[Math.min(sugIdx, suggestions.length - 1)]); return; }
       if (e.key === 'Escape') { e.preventDefault(); setQ(q.slice(0, at).trimEnd()); return; }
     }
+    if (e.key === 'Enter' && searchText) { e.preventDefault(); setOpen(false); nav(`/search-results?q=${encodeURIComponent(searchText)}${scope ? `&models=${scope}` : ''}`); return; }
     if (e.key === 'Escape') setOpen(false);
     if (e.key === 'Backspace' && !q && picked.length) setPicked((p) => p.slice(0, -1));
   };
@@ -520,6 +522,7 @@ export default function App() {
         <Route path="/modbus/converter" element={<AddressConverter />} />
         <Route path="/compare" element={<Compare />} />
         <Route path="/bookmarks" element={<BookmarksPage />} />
+        <Route path="/search-results" element={<SearchPage />} />
         <Route path="/annotations" element={<AnnotationsPage />} />
         <Route path="/library" element={<Library />} />
         <Route path="/library/document/:id" element={<DocumentPage />} />

@@ -1312,3 +1312,18 @@ body:has(.impersonation-bar) .pv-full .page-img-wrap { max-height: calc(100vh - 
 /* "Empty" badge on a vertical tab without content: top-right corner, grey */
 .vtab { position: relative; }
 .vtab-empty { position: absolute; top: 2px; right: 6px; font-size: .62rem; line-height: 1; font-weight: 600; letter-spacing: .03em; padding: 2px 6px; border-radius: 999px; background: #9ca3af; color: #fff; }
+
+/* /search-results page: result header and model chips stay visible under the top bar while scrolling */
+.sr-page .sr-head { top: var(--sr-top, 0px); }
+.sr-page .sr-chips { top: calc(var(--sr-top, 0px) + 45px); }
+
+/* sub-heading inside a model group (Parameters / Modbus registers / Manual topics / Manual text) */
+.sr-sub { display: flex; align-items: center; gap: 6px; padding: 8px 14px 2px; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--fg-muted); border-top: 1px dashed var(--line); margin-top: 4px; }
+.sr-group > .sr-sub:first-of-type, .sr-group-title + .sr-sub { border-top: 0; margin-top: 0; }
+.sr-sub span { font-weight: 600; color: var(--fg); background: var(--bg-alt); border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; letter-spacing: 0; }
+
+/* highlighted model: chip on top + its result area */
+.sr-chip.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.sr-chip.on span { color: inherit; opacity: .8; }
+.sr-group.on > .sr-group-title { color: var(--fg); }
+.sr-group.on { box-shadow: inset 3px 0 0 var(--fg); }

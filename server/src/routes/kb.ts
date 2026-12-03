@@ -858,7 +858,9 @@ kbRouter.get(
       try {
         const cands = db
           .prepare(
-            `SELECT pg.id page_id, pg.page_index, pg.printed_page, pg.text_source, pg.text, r.id revision_id, d.id document_id, d.title document_title
+            `SELECT pg.id page_id, pg.page_index, pg.printed_page, pg.text_source, pg.text, r.id revision_id, d.id document_id, d.title document_title,
+               (SELECT m2.name FROM document_models dm JOIN models m2 ON m2.id=dm.model_id WHERE dm.document_id=d.id ORDER BY m2.id LIMIT 1) model,
+               (SELECT b2.name FROM document_models dm JOIN models m2 ON m2.id=dm.model_id JOIN brands b2 ON b2.id=m2.brand_id WHERE dm.document_id=d.id ORDER BY m2.id LIMIT 1) brand
              FROM document_pages_fts JOIN document_pages pg ON pg.id = document_pages_fts.rowid
              JOIN document_revisions r ON r.id=pg.revision_id JOIN documents d ON d.id=r.document_id ${cdJoin('document', 'd', 'cd')}
              WHERE document_pages_fts MATCH ? AND ${DF} AND ${hidden ? '1=1' : cdVisible('cd', 'search')} ORDER BY rank LIMIT 400`,
@@ -866,7 +868,7 @@ kbRouter.get(
           .all(ftsQ) as any[];
         pages = rankRows(cands, m, (r) => r.text ?? '')
           .slice(0, 40)
-          .map(({ row, coverage }) => ({ page_id: row.page_id, page_index: row.page_index, printed_page: row.printed_page, text_source: row.text_source, revision_id: row.revision_id, document_id: row.document_id, document_title: row.document_title, snippet: m.snippet(row.text ?? ''), match: Math.round(coverage * 100) }));
+          .map(({ row, coverage }) => ({ page_id: row.page_id, page_index: row.page_index, printed_page: row.printed_page, text_source: row.text_source, revision_id: row.revision_id, document_id: row.document_id, document_title: row.document_title, model: row.model, brand: row.brand, snippet: m.snippet(row.text ?? ''), match: Math.round(coverage * 100) }));
       } catch {
         pages = [];
       }
