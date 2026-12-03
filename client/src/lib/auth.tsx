@@ -108,6 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       s.disconnect();
       clearAuth(p?.reason === 'account_disabled' ? 'Your account has been disabled.' : 'You were signed out by an administrator or your session expired.');
     });
+    s.on('app:reload', () => window.location.reload()); // the Super Admin asked every browser to reload
     hb.current = window.setInterval(() => s.emit('heartbeat'), 30_000);
     setSocket(s);
     return () => {

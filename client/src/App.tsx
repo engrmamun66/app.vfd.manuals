@@ -3,7 +3,7 @@ import { BrowserRouter, Link, NavLink, Navigate, Outlet, Route, Routes, useLocat
 import { get } from './lib/api';
 import { AuthProvider, useAuth } from './lib/auth';
 import { escSnippet, AddressConverter, CommSettings } from './pages/ModbusTools';
-import { ChangePassword, Login, Register } from './pages/AuthPages';
+import { ChangePassword, Login, LoginLink, Register } from './pages/AuthPages';
 import { Compare, Dashboard, FunctionPage, ModelPage, ParameterResearch, Parameters, RegisterResearch, Registers, ResolveEntity } from './pages/KB';
 import { KnowledgePage } from './pages/Knowledge';
 import { BookmarksPage } from './pages/Bookmarks';
@@ -204,7 +204,7 @@ function GlobalSearch() {
 
   return (
     <div className="search" style={{ position: 'relative' }} ref={boxRef}>
-      <div className="gs-box" onMouseDown={(e) => { if (e.target !== inputRef.current && !(e.target as Element).closest('button')) { e.preventDefault(); inputRef.current?.focus(); } }}>
+      <div className={`gs-box ${hasAny ? 'gs-has-clear' : ''}`} onMouseDown={(e) => { if (e.target !== inputRef.current && !(e.target as Element).closest('button')) { e.preventDefault(); inputRef.current?.focus(); } }}>
         <svg className="gs-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
         {picked.map((m) => (
           <span key={m.id} className="gs-chip" title={`Searching only in ${m.brand} ${m.name}`}>@{label(m)}<button type="button" aria-label={`Remove ${label(m)} from the search`} onClick={() => { setPicked((p) => p.filter((x) => x.id !== m.id)); inputRef.current?.focus(); }}>✕</button></span>
@@ -294,11 +294,14 @@ function ShellInner() {
   };
   // the Superadmin Panel button returns to the last Super Admin page that was open
   const [lastAdmin, setLastAdmin] = useState<string>(() => { try { const v = localStorage.getItem('last_admin_route') || ''; return isAdminPath(v.split('?')[0]) ? v : ADMIN_HOME; } catch { return ADMIN_HOME; } });
+  // "Back to app" returns to the last normal page that was open
+  const [lastApp, setLastApp] = useState<string>(() => { try { const v = localStorage.getItem('last_app_route') || '/'; return v.startsWith('/') && !isAdminPath(v.split('?')[0]) ? v : '/'; } catch { return '/'; } });
   useEffect(() => {
-    if (!isAdminPath(loc.pathname)) return;
+    if (document.documentElement.classList.contains('embed')) return; // the search side drawer must not change the remembered pages
     const v = loc.pathname + loc.search;
-    setLastAdmin(v);
-    try { localStorage.setItem('last_admin_route', v); } catch { /* ignore */ }
+    const admin = isAdminPath(loc.pathname);
+    if (admin) setLastAdmin(v); else setLastApp(v);
+    try { localStorage.setItem(admin ? 'last_admin_route' : 'last_app_route', v); } catch { /* ignore */ }
   }, [loc.pathname, loc.search]);
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false); // sidebar "overlay menu" (Settings, Get Pro, Bookmarks, Annotations)
@@ -445,7 +448,7 @@ function ShellInner() {
         <div className="grow" />
         <div className="nav-bottom">
         {isAdmin && (
-          <Link to={inAdmin ? '/' : lastAdmin} className="admin-panel-btn" title={inAdmin ? 'Return to the application' : 'Open the Super Admin panel'}>
+          <Link to={inAdmin ? lastApp : lastAdmin} className="admin-panel-btn" title={inAdmin ? 'Return to the application' : 'Open the Super Admin panel'}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{inAdmin ? <path d="M19 12H5M12 19l-7-7 7-7" /> : <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />}</svg>
             {inAdmin ? 'Back to app' : 'Superadmin Panel'}
           </Link>
@@ -534,6 +537,7 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/login-link" element={<LoginLink />} />
       <Route path="/privacy" element={<PrivacyPolicy />} />
       <Route element={<Shell />}>
         <Route path="/" element={<Dashboard />} />

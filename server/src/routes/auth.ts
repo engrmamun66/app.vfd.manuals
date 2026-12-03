@@ -4,7 +4,8 @@ import { getDb } from '../db/index.js';
 import { ah, badRequest, HttpError, intParam, str } from '../lib/http.js';
 import { logActivity } from '../lib/audit.js';
 import { hashPassword, isValidEmail, isValidPhone, normalizeEmail, passwordProblems, verifyPassword } from '../auth/password.js';
-import { clearSessionCookie, createSession, revokeSessions, stopImpersonation } from '../auth/sessions.js';
+import { sha256 } from '../lib/util.js';
+import { clearSessionCookie, createLinkSession, createSession, revokeSessions, stopImpersonation } from '../auth/sessions.js';
 import { requireAuth, requireCsrf, requireJson } from '../auth/middleware.js';
 import { sqliteRateLimit } from '../auth/rateLimit.js';
 import { clientIp } from '../auth/clientIp.js';
@@ -241,6 +242,30 @@ authRouter.post(
     const s = createSession(req, res, u.id);
     logActivity({ userId: u.id, event: 'login', entityType: 'session', entityId: s.sessionId, ip });
     res.json({ user: publicUser(u), csrfToken: s.csrf, settings: getUserSettings(u.id) });
+  }),
+);
+
+/** Public: opens a session from a one-time login link made by the Super Admin. The key works once and for 30 minutes. */
+authRouter.post(
+  '/link-login',
+  loginLimiter,
+  requireJson,
+  ah(async (req, res) => {
+    const db = getDb();
+    const key = String(req.body.key || '');
+    const bad = () => new HttpError(401, 'This login link is invalid, already used or expired.');
+    if (key.length < 20 || key.length > 200) throw bad();
+    const link = db.prepare('SELECT * FROM login_links WHERE key_hash = ?').get(sha256(key)) as any;
+    if (!link || link.used_at || new Date(link.expires_at).getTime() <= Date.now()) throw bad();
+    const u = db.prepare('SELECT * FROM users WHERE id = ?').get(link.user_id) as any;
+    if (!u || u.status !== 'enabled' || u.role === 'super_admin') throw bad();
+    const ip = clientIp(req);
+    // single use: the update only succeeds for the first request
+    if (!db.prepare('UPDATE login_links SET used_at = ?, used_ip = ? WHERE id = ? AND used_at IS NULL').run(new Date().toISOString(), ip, link.id).changes) throw bad();
+    ensureUserDirs(u.id);
+    const s = createLinkSession(req, res, u.id, link.created_by_user_id);
+    logActivity({ userId: u.id, actorUserId: link.created_by_user_id, event: 'login_link_used', entityType: 'session', entityId: s.sessionId, ip });
+    res.json({ ok: true });
   }),
 );
 

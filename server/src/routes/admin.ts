@@ -10,9 +10,9 @@ import { hashPassword, isValidEmail, normalizeEmail, passwordProblems } from '..
 import { createImpersonationSession, deviceLimits, enforceDeviceLimits, IMPERSONATION_TTL_MS, revokeSessions } from '../auth/sessions.js';
 import { getAllAppSettings, setAppSetting, userLimits } from '../services/settings.js';
 import { ensureUserDirs, reconcileStorage, storageUsage } from '../services/storage.js';
-import { presenceSnapshot } from '../services/presence.js';
+import { broadcastReload, presenceSnapshot } from '../services/presence.js';
 import { createBackup, listBackups, verifyBackup } from '../services/backup.js';
-import { parseJson } from '../lib/util.js';
+import { parseJson, randomToken, sha256 } from '../lib/util.js';
 import { notifyRecipient, smtpConfig, sendMail } from '../services/mailer.js';
 
 /** Super Admin only (router mounted behind requireSuperAdmin). */
@@ -279,6 +279,25 @@ adminRouter.post(
   }),
 );
 
+/** One-time login link (30 minutes) to open the app as this user in another browser. Returns the key; the page builds the URL. */
+adminRouter.post(
+  '/users/:id/login-link',
+  ah(async (req, res) => {
+    const db = getDb();
+    const id = intParam(req.params.id, 'id', { required: true })!;
+    const u = db.prepare('SELECT id, email, role, status FROM users WHERE id = ?').get(id) as any;
+    if (!u) throw notFound();
+    if (id === req.user!.id) throw badRequest('You are already signed in as this user.');
+    if (u.role === 'super_admin') throw badRequest('Cannot sign in as another Super Admin.');
+    if (u.status !== 'enabled') throw badRequest('This account is disabled. Enable it first.');
+    const key = randomToken(32);
+    const expires = new Date(Date.now() + 30 * 60_000);
+    db.prepare('INSERT INTO login_links(key_hash, user_id, created_by_user_id, expires_at) VALUES (?,?,?,?)').run(sha256(key), id, req.user!.id, expires.toISOString());
+    logActivity({ userId: id, actorUserId: req.user!.id, event: 'admin_login_link_create', entityType: 'user', entityId: id, meta: { minutes: 30 } });
+    res.json({ key, expiresAt: expires.toISOString(), minutes: 30 });
+  }),
+);
+
 adminRouter.put(
   '/users/:id/limits',
   ah(async (req, res) => {
@@ -310,6 +329,15 @@ adminRouter.post(
     const ids = revokeSessions({ sessionId: sid }, 'admin_remote_logout');
     logActivity({ userId: s.user_id, actorUserId: req.user!.id, event: 'admin_remote_logout', entityType: 'session', entityId: sid, meta: { reason: str(req.body?.reason, 'reason', { max: 500 }), revoked: ids.length } });
     res.json({ revoked: ids.length });
+  }),
+);
+/** Makes every browser of every signed-in user reload the page (not the Super Admin's own session). */
+adminRouter.post(
+  '/users/reload-all',
+  ah(async (req, res) => {
+    const asked = broadcastReload(req.sessionRow!.id);
+    logActivity({ userId: req.user!.id, actorUserId: req.user!.id, event: 'admin_reload_users', meta: { connections: asked } });
+    res.json({ ok: true, connections: asked });
   }),
 );
 adminRouter.post(

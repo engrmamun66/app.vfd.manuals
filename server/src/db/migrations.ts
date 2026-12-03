@@ -1054,4 +1054,19 @@ ALTER TABLE models ADD COLUMN new_until TEXT;
     );
     CREATE INDEX IF NOT EXISTS idx_upml_category ON user_parameter_menu_links(user_id, category_id);`,
   },
+  {
+    version: 34,
+    name: 'login_links',
+    // one-time "login as" links made by the Super Admin (valid 30 minutes); only a hash of the key is stored
+    sql: `CREATE TABLE IF NOT EXISTS login_links (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      key_hash TEXT NOT NULL UNIQUE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      created_by_user_id INTEGER NOT NULL REFERENCES users(id),
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+      expires_at TEXT NOT NULL,
+      used_at TEXT,
+      used_ip TEXT
+    );`,
+  },
 ];

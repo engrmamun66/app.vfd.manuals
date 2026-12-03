@@ -166,6 +166,26 @@ export function createImpersonationSession(req: Request, res: Response, targetId
   return { sessionId: Number(info.lastInsertRowid), csrf };
 }
 
+/**
+ * Session opened from a one-time login link made by the Super Admin (another browser). It is an impersonation session
+ * (the admin is recorded, passwords cannot be changed) without an admin session to return to.
+ */
+export function createLinkSession(req: Request, res: Response, targetId: number, adminUserId: number) {
+  const db = getDb();
+  const token = randomToken(32);
+  const csrf = randomToken(24);
+  const expires = new Date(Date.now() + IMPERSONATION_TTL_MS);
+  const ua = String(req.headers['user-agent'] || '').slice(0, 300);
+  const info = db
+    .prepare(
+      `INSERT INTO user_sessions(token_hash, csrf_token, user_id, expires_at, last_seen_at, user_agent, ip, impersonator_user_id, device_type)
+       VALUES (?,?,?,?,?,?,?,?,?)`,
+    )
+    .run(sha256(token), csrf, targetId, expires.toISOString(), new Date().toISOString(), ua, clientIp(req), adminUserId, deviceType(ua));
+  res.cookie(config.sessionCookie, token, cookieOpts(expires));
+  return { sessionId: Number(info.lastInsertRowid), csrf };
+}
+
 /** Ends an impersonation session and restores the admin's own session cookie. Returns false if this is not an impersonation session or the admin session is gone. */
 export function stopImpersonation(req: Request, res: Response): { ok: boolean; adminUserId?: number; targetUserId?: number } {
   const sr = req.sessionRow;

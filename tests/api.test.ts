@@ -616,3 +616,38 @@ describe('extra common functions: for everyone (Super Admin) and private (each u
     expect(await inMenu(admin, fns[2].cat)).toBe(false);
   });
 });
+
+describe('Super Admin: reload all browsers', () => {
+  it('only the Super Admin can ask all browsers to reload', async () => {
+    expect((await w(alice, 'post', '/admin/users/reload-all').send({})).status).toBe(403);
+    const ok = await w(admin, 'post', '/admin/users/reload-all').send({});
+    expect(ok.status).toBe(200);
+    expect(typeof ok.body.connections).toBe('number');
+  });
+});
+
+describe('Super Admin: one-time login link', () => {
+  it('opens a session as the user once; expired / reused / wrong keys fail; only the Super Admin can make one', async () => {
+    const target = await createUserVia(admin, 'linkuser@example.test');
+    expect((await w(alice, 'post', `/admin/users/${target.id}/login-link`).send({})).status).toBe(403);
+    const made = await w(admin, 'post', `/admin/users/${target.id}/login-link`).send({});
+    expect(made.status).toBe(200);
+    expect(made.body.key.length).toBeGreaterThan(30);
+    expect(db.prepare('SELECT COUNT(*) c FROM login_links WHERE key_hash = ?').get(made.body.key).c).toBe(0); // only a hash is stored
+    const other = await newClient();
+    const ok = await other.agent.post('/api/auth/link-login').send({ key: made.body.key });
+    expect(ok.status).toBe(200);
+    const me = await other.agent.get('/api/auth/me');
+    expect(me.body.user.email).toBe('linkuser@example.test');
+    expect(me.body.impersonation).toBeTruthy(); // marked as opened by the admin
+    expect((await (await newClient()).agent.post('/api/auth/link-login').send({ key: made.body.key })).status).toBe(401); // used already
+    expect((await (await newClient()).agent.post('/api/auth/link-login').send({ key: 'x'.repeat(43) })).status).toBe(401);
+    // expired
+    const old = await w(admin, 'post', `/admin/users/${target.id}/login-link`).send({});
+    db.prepare("UPDATE login_links SET expires_at = '2000-01-01T00:00:00.000Z' WHERE used_at IS NULL").run();
+    expect((await (await newClient()).agent.post('/api/auth/link-login').send({ key: old.body.key })).status).toBe(401);
+    // a Super Admin account cannot be the target
+    const adminId = (await r(admin, '/auth/me')).body.user.id;
+    expect((await w(admin, 'post', `/admin/users/${adminId}/login-link`).send({})).status).toBe(400);
+  });
+});

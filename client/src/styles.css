@@ -1393,3 +1393,10 @@ html.embed body:has(.impersonation-bar) .app { height: 100%; }
 .fn-row.fn-fixed { grid-template-columns: minmax(0, 1fr) minmax(0, 190px) 52px; }
 .fn-static { display: flex; align-items: center; height: 30px; padding: 0 8px; font-size: .85rem; border: 1px dashed var(--line-strong); border-radius: 4px; background: var(--bg-alt); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fn-row:not(.fn-fixed) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px; }
+
+/* mode buttons sit 6px from the right edge; they move left only while the clear (x) button is shown */
+.gs-box { padding-right: 96px; }
+.gs-mode { right: 6px; }
+.gs-box.gs-has-clear { padding-right: 128px; }
+.gs-box.gs-has-clear .gs-mode { right: 34px; }
+@media (max-width: 960px) { .gs-box { padding-right: 96px; } .gs-box.gs-has-clear { padding-right: 128px; } }

@@ -76,6 +76,15 @@ export function AdminUsers() {
     if (!(await confirmDialog(to === 'disabled' ? `Disable ${u.email}? All their sessions end immediately. Their data is kept.` : `Re-enable ${u.email}? Previously revoked sessions are NOT restored.`, { danger: true }))) return;
     try { await patch(`/admin/users/${u.id}`, { status: to }); setMsg(null); toast(to === 'disabled' ? 'Account disabled' : 'Account enabled'); refresh(); } catch (e) { setMsg(e); }
   };
+  const logoutRemotely = async (u: any) => {
+    if (!(await confirmDialog(`Sign ${u.email} out of every device now? They have to sign in again. The account stays enabled.`, { danger: true, confirmLabel: 'Logout remotely' }))) return;
+    try { const r = await post(`/admin/users/${u.id}/revoke-all`, {}); setMsg(null); toast(`${r?.revoked ?? 0} session${r?.revoked === 1 ? '' : 's'} signed out`); refresh(); } catch (e) { setMsg(e); }
+  };
+  const reloadUsers = async () => {
+    if (!(await confirmDialog('Reload the page in every browser of every signed-in user now? Unsaved text they are typing is lost. Your own page stays as it is.', { confirmLabel: 'Reload Users' }))) return;
+    try { const r = await post('/admin/users/reload-all', {}); setMsg(null); toast(`Reload sent to ${r?.connections ?? 0} browser${r?.connections === 1 ? '' : 's'}`); } catch (e) { setMsg(e); }
+  };
+  const [loginAs, setLoginAs] = useState<any>(null);
   const P = sum?.presence;
   const closeMenu = (e: React.SyntheticEvent<HTMLElement>) => e.currentTarget.closest('details')?.removeAttribute('open');
   // the menu list is position: fixed (the table wrapper would clip it): place it under the button, or above when there is no room
@@ -114,6 +123,7 @@ export function AdminUsers() {
         <input placeholder="Search users…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search users" />
         <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status"><option value="">Any status</option><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select>
         <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort"><option value="">Sort: id</option><option value="storage_bytes">Sort: storage used</option><option value="last_login_at">Sort: last login</option><option value="created_at">Sort: registered</option><option value="files">Sort: uploads</option><option value="comments_active">Sort: comments</option></select>
+        <button type="button" className="small" style={{ marginLeft: 'auto' }} onClick={reloadUsers} title="Reload the page in every browser of the signed-in users">Reload Users</button>
       </div>
       <div className="table-wrap"><table className="rtable users-table"><thead><tr><th>User</th><th>Status</th><th>Last login</th><th>Activity</th><th>Storage</th><th></th></tr></thead><tbody>
         {users?.map((u) => {
@@ -128,15 +138,49 @@ export function AdminUsers() {
               <td className="small-text rt-wide" data-label="Storage">{fmtBytes(u.storage_bytes)} / {fmtBytes(u.quota_bytes)}<div className="mini-bar"><i style={{ width: `${Math.min(100, (u.storage_bytes / (u.quota_bytes || 1)) * 100)}%` }} /></div></td>
               <td className="rt-actions"><div className="row" style={{ flexWrap: 'nowrap', gap: 6 }}>
                 <button className="small" onClick={() => setDetail(u.id)}>Details</button>
-                {!self && u.role !== 'super_admin' && u.status === 'enabled' && <button className="small primary" title="Open the app as this user (2 hours). Your admin session stays active." onClick={async () => { if (!(await confirmDialog(`Sign in as ${u.email}? You will see the app exactly as this user. Use "Return to admin" to come back.`))) return; try { await post(`/admin/users/${u.id}/impersonate`, {}); window.location.assign('/'); } catch (e) { alert((e as Error).message); } }}>Login as</button>}
-                {!self && <details className="more-menu" onToggle={placeMenu}><summary className="small" aria-label="More actions">⋯</summary><div className="more-menu-list" onClick={closeMenu}><button type="button" onClick={() => toggle(u)}>{u.status === 'enabled' ? 'Disable account' : 'Enable account'}</button><button type="button" className="danger" onClick={() => removeUser(u)}>Delete account</button></div></details>}
+                {!self && u.role !== 'super_admin' && u.status === 'enabled' && <button className="small primary" title="Open the app as this user (2 hours). Your admin session stays active." onClick={() => setLoginAs(u)}>Login as</button>}
+                {!self && <details className="more-menu" onToggle={placeMenu}><summary className="small" aria-label="More actions">⋯</summary><div className="more-menu-list" onClick={closeMenu}><button type="button" onClick={() => logoutRemotely(u)}>Logout remotely</button><button type="button" onClick={() => toggle(u)}>{u.status === 'enabled' ? 'Disable account' : 'Enable account'}</button><button type="button" className="danger" onClick={() => removeUser(u)}>Delete account</button></div></details>}
               </div></td>
             </tr>);
         })}
         {users && !users.length && <tr><td colSpan={6} className="empty">No users found.</td></tr>}</tbody></table></div>
+      {loginAs && <LoginAsModal u={loginAs} onClose={() => setLoginAs(null)} />}
       {detail && <UserDetail id={detail} onClose={() => { setDetail(null); refresh(); }} />}
       {create && <CreateUser onClose={() => { setCreate(false); refresh(); }} />}
     </div>
+  );
+}
+
+/** "Login as": confirm, plus a one-time link (30 minutes) to open the same user in another browser. */
+function LoginAsModal({ u, onClose }: { u: any; onClose: () => void }) {
+  const [link, setLink] = useState<{ key: string; minutes: number } | null>(null);
+  const [err, setErr] = useState<any>(null);
+  useEffect(() => { post(`/admin/users/${u.id}/login-link`, {}).then(setLink).catch(setErr); }, [u.id]);
+  const url = link ? `${window.location.origin}/login-link?key=${link.key}` : '';
+  const copy = () => {
+    const done = () => toast('Link copied');
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(done, () => toast('Copy failed', 'error'));
+    else toast('Copy failed', 'error');
+  };
+  return (
+    <Modal title="Please confirm" onClose={onClose}>
+      <p style={{ marginTop: 0 }}>Sign in as {u.email}? You will see the app exactly as this user. Use "Return to admin" to come back.</p>
+      <div className="field">
+        <label htmlFor="la-link">Login link for another browser <span className="muted small-text">— works once, valid {link?.minutes ?? 30} minutes</span></label>
+        <div className="row" style={{ flexWrap: 'nowrap', gap: 6 }}>
+          <input id="la-link" readOnly value={url || 'Creating the link…'} onFocus={(e) => e.currentTarget.select()} style={{ flex: 1, minWidth: 0 }} />
+          <button type="button" className="small" onClick={copy} disabled={!url} aria-label="Copy link" title="Copy link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg>
+          </button>
+        </div>
+        <p className="small-text muted" style={{ margin: '4px 0 0' }}>Anyone who opens this link gets into this account, so share it only with yourself.</p>
+      </div>
+      <ErrorBox e={err} />
+      <div className="row" style={{ justifyContent: 'flex-end', marginTop: 12 }}>
+        <button type="button" onClick={onClose}>Cancel</button>
+        <button type="button" className="primary" onClick={async () => { try { await post(`/admin/users/${u.id}/impersonate`, {}); window.location.assign('/'); } catch (e) { setErr(e); } }}>Confirm</button>
+      </div>
+    </Modal>
   );
 }
 

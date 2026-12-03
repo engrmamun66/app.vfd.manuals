@@ -196,3 +196,22 @@ export function ChangePassword({ forced, embedded }: { forced?: boolean; embedde
   );
   return forced ? <Wrap title="Change password">{form}</Wrap> : embedded ? <div style={{ maxWidth: 460 }}>{form}</div> : <div className="page narrow"><h1>Change password</h1>{form}</div>;
 }
+
+/** Opens the app from a one-time login link made by the Super Admin: /login-link?key=… */
+export function LoginLink() {
+  const { refresh } = useAuth();
+  const nav = useNavigate();
+  const [err, setErr] = useState<any>(null);
+  useEffect(() => {
+    const key = new URLSearchParams(window.location.search).get('key') ?? '';
+    // the key is removed from the address bar at once
+    window.history.replaceState(null, '', '/login-link');
+    post('/auth/link-login', { key }).then(async () => { await refresh(); nav('/', { replace: true }); }).catch(setErr);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <Wrap title="Signing in…">
+      <ErrorBox e={err} />
+      {err ? <p className="muted">Ask the administrator for a new link, or <Link to="/login">sign in with your password</Link>.</p> : <p className="muted">Please wait.</p>}
+    </Wrap>
+  );
+}

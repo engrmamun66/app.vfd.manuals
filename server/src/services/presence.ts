@@ -49,6 +49,18 @@ function broadcastToAdmins() {
   io?.to('super_admins').emit('presence:update', presenceSnapshot());
 }
 
+/** Asks every connected browser (except the sender's session) to reload the page. Returns how many connections were asked. */
+export function broadcastReload(exceptSessionId?: number): number {
+  if (!io) return 0;
+  let n = 0;
+  for (const c of conns.values()) {
+    if (c.sessionId === exceptSessionId) continue;
+    io.sockets.sockets.get(c.socketId)?.emit('app:reload');
+    n++;
+  }
+  return n;
+}
+
 function disconnectSessions(sessionIds: number[], reason: string) {
   if (!io) return;
   for (const c of [...conns.values()]) {
