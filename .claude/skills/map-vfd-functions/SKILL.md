@@ -110,7 +110,7 @@ Every data operation goes in as a migration, not as a hand-typed server command.
 
 Rules for the migration:
 - It only reads `data/function-maps/<file>` (committed to git) and runs the same code as `npm run map:functions` (`applyFunctionMapFile` in `server/src/db/data-ops.ts`): 4 columns on `parameters` / `modbus_registers`, audit rows, existing links are kept.
-- A model that is not on the database yet (not imported on that server) is SKIPPED, never an error. So the order on the server is: import the manual first (its `command__<Brand>-<Model>.md`), then deploy the code with this migration. If the manual was imported after the deploy, run `npm run -s map:functions -- data/function-maps/<file>.json` (dry run) and `... --apply` once by hand.
+- A model that is not on the database yet (not imported on that server) is SKIPPED, never an error. The server imports a new manual by itself (data task, see `import-new-vfd-manual`) and applies every `data/function-maps/*.json` right after that import, so the order of PDF upload and deploy does not matter and nothing has to be typed on the server.
 - Do not create a separate server command file for the mapping any more.
 - Test it: `npm run typecheck`; the migration runs on the next start of the local server (the local database already has the links, so it changes nothing there). To test on a copy of an older backup: copy a backup `.db`, call `runMigrations(openDb(copy))` from a throw-away script in the scratchpad and compare counts.
 

@@ -121,33 +121,17 @@ node scripts/update-manual-links-added.cjs
 
 It reads the brands that have documents in `database/vfd-knowledge.db` and rewrites only that column; running it again changes nothing. If the new manual's brand is not a row in that list, tell the user in the report (do not add rows by yourself). Do not commit unless the user says so.
 
-### Server deployment commands file (automatic)
+### Production: no command file (automatic data task + migration)
 
-The production server must never get the local database (it would erase users, bookmarks, annotations). Instead the manual is imported again on the server. After the import succeeded, create `how-to/after-import-vfd/command__<brand>-<model>.md` (brand and model in the name, spaces replaced by `-`, e.g. `command__ABB-ACS355.md`, `command__Mitsubishi-Electric-FR-E800.md`). Do not overwrite an existing file of the same name without telling the user. Put all commands in ONE ```bash code block, one command per line, no serial numbers. Content (use the exact `--brand`, `--model`, `--revision`, `--title` of Step 2 and the PDF path with forward slashes, double-quoted):
+The production server must never get the local database (it would erase users, bookmarks, annotations). The server imports the manual itself, from git + the PDF. **Do not create a `command__*.md` file any more.**
 
-````markdown
-# <Brand> <Model>: server commands
+What the server does (code: `server/src/services/data-tasks.ts`, ledger table `data_tasks`, migration 29):
+1. `git pull` brings `data/curated/<brand>-<model>.json` (this extraction), `data/function-maps/<file>.json` and the migration.
+2. The **only manual step is the PDF**: upload it to the same path as locally, `vfd-manuals/<Brand>/<file>.pdf` (it is git-ignored). The path must equal `document_file` in the curated JSON.
+3. After the next server start (`npm run build`, `pm2 restart vfd`) the server runs, once and in the background, for every curated file whose PDF is present and whose manual is not on its database yet: backup, `manual:new`, `import:manual`, `approve:all`, `verify:records --apply`, `topics:pages --apply` (the same CLIs as before), then applies all `data/function-maps/*.json` (existing links are kept). A manual that is already there is skipped. If the PDF is uploaded later, the next start (or `npm run data:tasks`) imports it. A failed task is recorded in `data_tasks` and is not retried by itself (`npm run data:tasks -- --retry`; `npm run data:tasks -- --status` shows the ledger; `DATA_TASKS=off` disables the runner).
+4. The function links are a migration entry too (step 7 of `.claude/skills/map-vfd-functions/SKILL.md`: add one entry at the end of `server/src/db/migrations.ts` calling `mapFunctions('<brand-slug>-<model-slug>.json')`). On a server that does not have the manual yet the migration skips it, and the data task applies the map right after the import, so the order of PDF upload and deploy does not matter.
 
-Run in the project folder on the server. The PDF must already be at `<pdf path>`.
-
-```bash
-git pull
-npm run backup
-
-npm run manual:new -- "<pdf path>" --brand "<Brand>" --model "<Model>" --revision "<revision>" --title "<title>"
-
-npm run import:manual -- "<pdf path>"
-npm run approve:all
-npm run verify:records -- --apply
-npm run topics:pages -- --apply
-```
-
-No restart needed. Refresh the page.
-````
-
-The function-linking does NOT go into this file. It is a **migration** (step 7 of `.claude/skills/map-vfd-functions/SKILL.md`): add one entry at the end of `server/src/db/migrations.ts` that calls `mapFunctions('<brand-slug>-<model-slug>.json')`; the map file is in git, so the server applies it by itself on the next start (after an automatic backup). A model that is not on the server yet is skipped by the migration, so on the server: run THIS command file first (imports the manual), then deploy the code with the migration (`git pull`, `npm run build`, restart). If the code was deployed first, run the map once by hand: `npm run -s map:functions -- data/function-maps/<file>.json --apply`.
-
-Background and rules: `how-to/after-import-vfd/after-import-vfd.md`. Mention the new file in the report. Do not commit unless the user says so.
+Check before you finish: `npm run data:tasks -- --dry-run` must list this manual as `already_present` locally (it is imported here). Tell the user the one thing to do on the server: upload the PDF, then deploy. Background and rules: `how-to/after-import-vfd/after-import-vfd.md`. Do not commit unless the user says so.
 
 ## Step 6 — Report to the user (short)
 
@@ -155,11 +139,11 @@ Background and rules: `how-to/after-import-vfd/after-import-vfd.md`. Mention the
 - Counts: parameters (Important / Medium / Optional), Modbus registers, knowledge items per kind.
 - How many records are `Verified` vs `Requires Manual Verification` (and why, e.g. scanned pages or glyph-image codes).
 - Anything not extractable or uncertain, with page numbers.
-- The server command file created in `how-to/after-import-vfd/` (name).
+- Production: the PDF path to upload on the server (the server imports it by itself; no command file).
 - Whether the "Imported?" column of the manual-links list changed (script output).
 - Common-function links: how many parameters / registers were linked and the count per category menu; the map file name and the migration version.
 - Where to look in the app: All Parameters (model tab + Importance filter), Register Explorer, the manual-topic menus (Faults, Alarms, Warnings, Troubleshooting, Wiring & Terminals, Installation, Safety, Specifications, Communication, Maintenance, Notes), Manuals (Library). Page images get the selectable text layer by themselves (no extra step). A new model is unlocked for free users unless the Super Admin locks it in Premium Settings.
 
 Do not restart the server; the running app shows the new data after a page refresh.
 
-Undo an import (wrong or incomplete manual): `npm run backup`, then `npm run -s manual:remove -- --model "<Model>" --brand "<Brand>"` (dry run) and `... --apply`. It removes the model, its manual pages and knowledge items, refuses when the model has parameters / registers or when users have bookmarks / annotations on it, and works by name. For production do the removal as a **migration** (add an entry at the end of `server/src/db/migrations.ts` with `run: (db) => { removeModelManual(db, { brand: '<Brand>', model: '<Model>', apply: true, source: 'migration:<n>' }); }`), not as a hand-typed server command: the server runs it on the next start after an automatic backup, and it skips (never fails) when users have bookmarks / annotations on the manual or the model is not there. Also remove the model's entry from `data/incoming-models.json` only if it must not show as Incoming. Also delete the model's curated JSON and its import command file, otherwise a new import is blocked by the old curated file.
+Undo an import (wrong or incomplete manual): `npm run backup`, then `npm run -s manual:remove -- --model "<Model>" --brand "<Brand>"` (dry run) and `... --apply`. It removes the model, its manual pages and knowledge items, refuses when the model has parameters / registers or when users have bookmarks / annotations on it, and works by name. For production do the removal as a **migration** (add an entry at the end of `server/src/db/migrations.ts` with `run: (db) => { removeModelManual(db, { brand: '<Brand>', model: '<Model>', apply: true, source: 'migration:<n>' }); }`), not as a hand-typed server command: the server runs it on the next start after an automatic backup, and it skips (never fails) when users have bookmarks / annotations on the manual or the model is not there. Also remove the model's entry from `data/incoming-models.json` only if it must not show as Incoming. Also delete the model's curated JSON (and its map file), otherwise the server data task imports that manual again as soon as its PDF is on the server, and a new import is blocked by the old curated file.

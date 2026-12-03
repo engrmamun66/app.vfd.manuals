@@ -988,4 +988,22 @@ ALTER TABLE models ADD COLUMN new_until TEXT;
     sql: '',
     run: mapFunctions('veichi-ac300.json'),
   },
+  {
+    version: 28,
+    name: 'function_maps_mitsubishi_fr_e800',
+    sql: '',
+    run: mapFunctions('mitsubishi-electric-fr-e800.json'),
+  },
+  {
+    version: 29,
+    name: 'data_tasks_ledger',
+    // result of the data tasks that run after server start (manual imports from PDF, see services/data-tasks.ts)
+    sql: `CREATE TABLE IF NOT EXISTS data_tasks (
+      name TEXT PRIMARY KEY,
+      status TEXT NOT NULL,
+      detail TEXT,
+      started_at TEXT,
+      finished_at TEXT
+    );`,
+  },
 ];

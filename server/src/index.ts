@@ -6,6 +6,8 @@ import { config } from './config.js';
 import { bootstrap } from './bootstrap.js';
 import { createApp } from './app.js';
 import { attachPresence } from './services/presence.js';
+import { getDb } from './db/index.js';
+import { runDataTasks } from './services/data-tasks.js';
 
 async function main() {
   await bootstrap();
@@ -44,6 +46,8 @@ Stop the other instance, or set a different PORT in .env.`);
   server.listen(config.port, config.host, () => {
     console.log(`\nVFD Knowledge Base running at http://${config.host === '0.0.0.0' ? 'localhost' : config.host}:${config.port}`);
     console.log(`Database: ${config.dbPath}`);
+    // manual imports (PDF present, model not yet on this database) and function maps: no command file needed
+    void runDataTasks(getDb()).catch((e) => console.error('Data tasks failed:', e));
   });
 }
 

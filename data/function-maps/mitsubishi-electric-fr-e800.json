@@ -1,0 +1,811 @@
+{
+ "brand": "Mitsubishi Electric",
+ "model": "FR-E800",
+ "parameters": [
+  {
+   "code": "Pr.0",
+   "common_function": "torque-boost",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.46",
+   "common_function": "torque-boost",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Second torque boost setting (second set of the torque boost parameter)"
+  },
+  {
+   "code": "Pr.3",
+   "common_function": "base-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.47",
+   "common_function": "base-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Second V/F base frequency (second set of base frequency)"
+  },
+  {
+   "code": "Pr.10",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "DC injection brake operation frequency only"
+  },
+  {
+   "code": "Pr.11",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "DC injection brake operation time only"
+  },
+  {
+   "code": "Pr.12",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "DC injection brake operation voltage only"
+  },
+  {
+   "code": "Pr.795",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "DC injection brake operation current level only"
+  },
+  {
+   "code": "Pr.14",
+   "common_function": "vf-pattern",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Load pattern selection chooses the V/F pattern for the load type"
+  },
+  {
+   "code": "Pr.60",
+   "common_function": "energy-saving",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.70",
+   "common_function": "dynamic-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Special regenerative brake duty only"
+  },
+  {
+   "code": "Pr.245",
+   "common_function": "slip-compensation",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Rated slip setting for slip compensation"
+  },
+  {
+   "code": "Pr.246",
+   "common_function": "slip-compensation",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Slip compensation time constant only"
+  },
+  {
+   "code": "Pr.247",
+   "common_function": "slip-compensation",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Constant output range slip compensation selection only"
+  },
+  {
+   "code": "Pr.250",
+   "common_function": "stop-method",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.451",
+   "common_function": "control-mode",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Control method selection for the second motor"
+  },
+  {
+   "code": "Pr.800",
+   "common_function": "control-mode",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.1",
+   "common_function": "maximum-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.2",
+   "common_function": "minimum-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.9 (H000)",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.51 (H010)",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Second electronic thermal O/L relay, for the second motor setting."
+  },
+  {
+   "code": "Pr.22",
+   "common_function": "stall-prevention",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Stall prevention operation level/selection parameter; covers only part of the stall prevention function."
+  },
+  {
+   "code": "Pr.48",
+   "common_function": "stall-prevention",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Stall prevention operation level/selection parameter; covers only part of the stall prevention function."
+  },
+  {
+   "code": "Pr.156",
+   "common_function": "stall-prevention",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Stall prevention operation level/selection parameter; covers only part of the stall prevention function."
+  },
+  {
+   "code": "Pr.31",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.32",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.33",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.34",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.35",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.36",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.552",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.65",
+   "common_function": "auto-restart",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Retry selection: chooses which faults trigger a retry."
+  },
+  {
+   "code": "Pr.67",
+   "common_function": "auto-restart",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.68",
+   "common_function": "auto-restart",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Retry waiting time only."
+  },
+  {
+   "code": "Pr.249",
+   "common_function": "ground-fault-protection",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Earth (ground) fault detection at start only."
+  },
+  {
+   "code": "Pr.251",
+   "common_function": "phase-loss-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Output phase loss protection selection."
+  },
+  {
+   "code": "Pr.872",
+   "common_function": "phase-loss-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Input phase loss protection selection."
+  },
+  {
+   "code": "Pr.4",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.5",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.6",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.24 (D304)",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.25 (D305)",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.26 (D306)",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.27 (D307)",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.232 to Pr.239",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.15",
+   "common_function": "jog-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.16",
+   "common_function": "jog-accel-decel",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.78",
+   "common_function": "reverse-prohibit",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.7",
+   "common_function": "acceleration-time-1",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.8",
+   "common_function": "deceleration-time-1",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.13",
+   "common_function": "starting-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.44",
+   "common_function": "acceleration-time-2",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Named \"Second acceleration/deceleration time\"."
+  },
+  {
+   "code": "Pr.45",
+   "common_function": "deceleration-time-2",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.29",
+   "common_function": "s-curve",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Acceleration/deceleration pattern selection (linear, S-curve etc.)."
+  },
+  {
+   "code": "Pr.1103",
+   "common_function": "emergency-deceleration",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Deceleration time at emergency stop."
+  },
+  {
+   "code": "Pr.9 (C103)",
+   "common_function": "rated-motor-current",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.80",
+   "common_function": "rated-motor-power",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Manual item is named Motor capacity (kW)."
+  },
+  {
+   "code": "Pr.81",
+   "common_function": "motor-poles",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.83",
+   "common_function": "rated-motor-voltage",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.84",
+   "common_function": "rated-motor-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.96",
+   "common_function": "motor-auto-tuning",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Auto tuning setting/status parameter."
+  },
+  {
+   "code": "Pr.95",
+   "common_function": "motor-auto-tuning",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Online auto tuning selection only, not offline tuning."
+  },
+  {
+   "code": "Pr.178",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.179",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.180",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.181",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.182",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.183",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.184",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.267",
+   "common_function": "analog-current-input",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Terminal 4 input selection (input type of terminal 4)."
+  },
+  {
+   "code": "Pr.902 (T200)",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.902 (T201)",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.125 (T202)",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.903 (T203)",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.904 (T400)",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.904 (T401)",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.126 (T402)",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.905 (T403)",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.125",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.126",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.849",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Analog input offset adjustment only."
+  },
+  {
+   "code": "Pr.72",
+   "common_function": "carrier-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Manual item is PWM frequency selection (carrier frequency)."
+  },
+  {
+   "code": "Pr.77",
+   "common_function": "parameter-lock",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Parameter write selection; restricts parameter writing per operation mode."
+  },
+  {
+   "code": "Pr.296",
+   "common_function": "parameter-lock",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Password lock level; covers only the password-based restriction of parameter read/write."
+  },
+  {
+   "code": "Pr.297",
+   "common_function": "parameter-lock",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Password lock/unlock; covers only the password entry part of parameter protection."
+  },
+  {
+   "code": "Pr.54",
+   "common_function": "analog-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "FM terminal function selection; selects the monitored item output on the FM terminal."
+  },
+  {
+   "code": "Pr.158",
+   "common_function": "analog-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "AM terminal function selection; selects the monitored item output on the AM terminal."
+  },
+  {
+   "code": "Pr.190",
+   "common_function": "relay-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Output terminal function selection; assigns an output signal to the terminal."
+  },
+  {
+   "code": "Pr.191",
+   "common_function": "relay-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Output terminal function selection; assigns an output signal to the terminal."
+  },
+  {
+   "code": "Pr.192",
+   "common_function": "relay-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Output terminal function selection; assigns an output signal to the terminal."
+  },
+  {
+   "code": "Pr.197",
+   "common_function": "relay-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Output terminal function selection; assigns an output signal to the terminal."
+  },
+  {
+   "code": "Pr.313",
+   "common_function": "relay-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Output terminal function selection; assigns an output signal to the terminal."
+  },
+  {
+   "code": "Pr.314",
+   "common_function": "relay-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Output terminal function selection; assigns an output signal to the terminal."
+  },
+  {
+   "code": "Pr.315",
+   "common_function": "relay-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Output terminal function selection; assigns an output signal to the terminal."
+  },
+  {
+   "code": "Pr.316",
+   "common_function": "relay-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Output terminal function selection; assigns an output signal to the terminal."
+  },
+  {
+   "code": "Pr.317",
+   "common_function": "relay-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Output terminal function selection; assigns an output signal to the terminal."
+  },
+  {
+   "code": "Pr.318",
+   "common_function": "relay-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Output terminal function selection; assigns an output signal to the terminal."
+  },
+  {
+   "code": "Pr.319",
+   "common_function": "relay-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Output terminal function selection; assigns an output signal to the terminal."
+  },
+  {
+   "code": "Pr.320",
+   "common_function": "relay-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Output terminal function selection; assigns an output signal to the terminal."
+  },
+  {
+   "code": "Pr.321",
+   "common_function": "relay-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Output terminal function selection; assigns an output signal to the terminal."
+  },
+  {
+   "code": "Pr.322",
+   "common_function": "relay-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Output terminal function selection; assigns an output signal to the terminal."
+  },
+  {
+   "code": "Pr.128",
+   "common_function": "pid-control",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.129",
+   "common_function": "pid-control",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.130",
+   "common_function": "pid-control",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.134",
+   "common_function": "pid-control",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.133",
+   "common_function": "pid-control",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.131",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PID upper limit only"
+  },
+  {
+   "code": "Pr.132",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PID lower limit only"
+  },
+  {
+   "code": "Pr.127",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PID control automatic switchover frequency only"
+  },
+  {
+   "code": "Pr.553",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PID deviation limit only"
+  },
+  {
+   "code": "Pr.554",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PID signal operation selection only"
+  },
+  {
+   "code": "Pr.609",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PID set point/deviation input selection only"
+  },
+  {
+   "code": "Pr.610",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PID measured value input selection only"
+  },
+  {
+   "code": "Pr.759",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PID unit selection only"
+  },
+  {
+   "code": "Pr.162",
+   "common_function": "auto-restart",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Automatic restart after instantaneous power failure selection; not fault retry"
+  },
+  {
+   "code": "Pr.57",
+   "common_function": "auto-restart",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Restart coasting time for automatic restart after instantaneous power failure"
+  },
+  {
+   "code": "Pr.58",
+   "common_function": "auto-restart",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Restart cushion time for automatic restart after instantaneous power failure"
+  },
+  {
+   "code": "Pr.575",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Output interruption detection time; part of output interruption (sleep) function"
+  },
+  {
+   "code": "Pr.576",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Output interruption detection level; part of output interruption (sleep) function"
+  },
+  {
+   "code": "Pr.577",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Output interruption cancel level; part of output interruption (sleep) function"
+  },
+  {
+   "code": "Pr.117",
+   "common_function": "slave-address",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.118",
+   "common_function": "baud-rate",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "Pr.119",
+   "common_function": "parity-stop-bits",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Covers data length and stop bit length only, not parity"
+  },
+  {
+   "code": "Pr.119 (N022)",
+   "common_function": "parity-stop-bits",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Data length only"
+  },
+  {
+   "code": "Pr.119 (N023)",
+   "common_function": "parity-stop-bits",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Stop bit length only"
+  },
+  {
+   "code": "Pr.120",
+   "common_function": "parity-stop-bits",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Parity check only"
+  },
+  {
+   "code": "Pr.122",
+   "common_function": "comm-timeout",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PU communication check time interval (signal loss detection interval)"
+  },
+  {
+   "code": "Pr.123",
+   "common_function": "comm-response-delay",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PU communication waiting time setting"
+  },
+  {
+   "code": "Pr.502",
+   "common_function": "comm-loss-action",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Stop mode selection at communication error"
+  },
+  {
+   "code": "Pr.779",
+   "common_function": "comm-loss-action",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Sets only the operation frequency during communication error"
+  },
+  {
+   "code": "Pr.549",
+   "common_function": "comm-protocol",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "PR.CL",
+   "common_function": "parameter-reset",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Named 'Parameter clear'; clears parameters to initial values, not a general factory-reset selection parameter."
+  },
+  {
+   "code": "ALLC",
+   "common_function": "parameter-reset",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Named 'All parameter clear'; clears all parameters to initial values."
+  },
+  {
+   "code": "ER.CL",
+   "common_function": "fault-history",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Only the clearing of the fault history ('Fault history clear'), not the history display."
+  }
+ ],
+ "registers": []
+}

@@ -61,6 +61,15 @@ function check(entityType: 'parameter' | 'modbus_register', row: any, pageText: 
       if (rowStart.test(pageText) && (new RegExp(`\\(\\s*${g[1]}\\s*\\)|→\\s*${g[1]}\\b`, 'i').test(pageText) || /^(TRP|CNF)$/i.test(g[1]) || /Code\s*\n/.test(pageText))) idOk = true;
     }
   }
+  if (!idOk && entityType === 'parameter') {
+    // Mitsubishi parameter lists print "61  F510  Name ..." (Pr. number, function group number) and never the text "Pr.61": "Pr.61 (F510)" / "Pr.61" match the printed function group number, or the Pr. number as the start of a row
+    const pr = /^Pr\.(\d{1,4})(?:\s*\(([A-Z]\d{3}(?:\s*to\s*[A-Z]\d{3})?)\))?$/i.exec(id.trim());
+    if (pr) {
+      const grp = pr[2] ? pr[2].split(/\s*to\s*/i)[0] : null;
+      if (grp) idOk = new RegExp(`(?<![0-9A-Za-z])${grp}(?![0-9A-Za-z])`).test(pageText);
+      else idOk = new RegExp(`(?:^|\\n)\\s*(?:\u2014\\s+)?${pr[1]}\\s+[A-Z]\\d{3}(?![0-9A-Za-z])`).test(pageText);
+    }
+  }
   if (!idOk && entityType === 'modbus_register') {
     // addresses are printed in many notations (0x1000, 1000H, 1000): every address token of a list/range must appear as a whole token
     const toks = id.split(/\s*(?:-|–|;|,|\bto\b)\s*/i).map((t) => t.trim().replace(/^0[xh]/i, '').replace(/h$/i, '')).filter(Boolean);
