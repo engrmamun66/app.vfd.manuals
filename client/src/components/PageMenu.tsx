@@ -15,7 +15,7 @@ export function usePageNote(path: string) {
 }
 
 /** Hamburger menu on list pages: opens on hover and on click. */
-export function PageMenu({ compactOpen, hasNote, onCompact, onNote }: { compactOpen: boolean; hasNote: boolean; onCompact: () => void; onNote: () => void }) {
+export function PageMenu({ hasNote, onCompact, onNote }: { hasNote: boolean; onCompact: () => void; onNote: () => void }) {
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -38,10 +38,14 @@ export function PageMenu({ compactOpen, hasNote, onCompact, onNote }: { compactO
       </button>
       {open && (
         <div className="pm-pop" role="menu">
-          <label className="pm-item" role="menuitemcheckbox" aria-checked={compactOpen} onClick={(e) => { e.preventDefault(); shut(); onCompact(); }}>
-            <input type="checkbox" checked={compactOpen} readOnly /> Compact view
-          </label>
+          <button type="button" className="pm-item" role="menuitem" onClick={() => { shut(); onCompact(); }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M9 4v16" /></svg>
+            Simple view
+          </button>
           <button type="button" className="pm-item" role="menuitem" onClick={() => { shut(); onNote(); }}>
+            {hasNote
+              ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
+              : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6M12 12v6M9 15h6" /></svg>}
             {hasNote ? 'Edit Page note' : 'Add Page note'}
           </button>
         </div>
@@ -138,7 +142,7 @@ export interface CompactRow { id: number; code: string; default_value: string | 
 /** Very compact list: code, default value and option values only. */
 export function CompactModal({ rows, onClose }: { rows: CompactRow[]; onClose: () => void }) {
   return (
-    <Modal title="Compact view" onClose={onClose} wide tall>
+    <Modal onClose={onClose} wide tall>
       <div className="table-wrap" style={{ maxHeight: 'calc(100vh - 130px)', overflow: 'auto' }}>
         <table className="cv-table">
           <thead><tr><th>Code</th><th>Default value</th><th>Option values</th></tr></thead>

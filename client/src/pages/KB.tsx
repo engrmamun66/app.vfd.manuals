@@ -142,7 +142,7 @@ export function Parameters({ category, userCategory }: { category?: string; user
       <ModelTabs />
       <SplitView enabled={split} leftTitle="Parameters" rightTitle="Record preview" right={<RecordPreview kind="parameter" id={preview} />} left={<>
       <div className="row" style={{ marginBottom: 12 }}>
-        <span style={{ order: 99, marginLeft: 'auto' }}><PageMenu compactOpen={compactOpen} hasNote={!!note.html} onCompact={() => setCompactOpen(true)} onNote={() => setNoteOpen(true)} /></span>
+        <span style={{ order: 99, marginLeft: 'auto' }}><PageMenu hasNote={!!note.html} onCompact={() => setCompactOpen(true)} onNote={() => setNoteOpen(true)} /></span>
         <SearchBox icon="filter" placeholder="Filter this list: code, name, description…" value={q.q ?? ''} onChange={(v) => set('q', v)} style={{ minWidth: 300 }} aria-label="Search parameters" />
         {showStars && <div className="star-group" role="radiogroup" aria-label="Importance">{([['', 'All', 0], ['Important', '3 stars — Important', 3], ['Medium', '2 stars — Medium', 2], ['Optional', '1 star — Optional', 1]] as [string, string, number][]).map(([v, label, n]) => <button key={v} role="radio" aria-checked={(q.importance ?? '') === v} title={label} className={(q.importance ?? '') === v ? 'active' : ''} onClick={() => set('importance', v)}>{n === 0 ? 'All' : Array.from({ length: n }, (_, i) => <StarIcon key={i} />)}</button>)}</div>}
         {!showStars && <select className="ctl" value={q.importance ?? ''} onChange={(e) => set('importance', e.target.value)} aria-label="Importance"><option value="">Any importance</option><option>Important</option><option>Medium</option><option>Optional</option></select>}
