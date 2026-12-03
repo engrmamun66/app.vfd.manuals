@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { get } from '../lib/api';
 import { Crumbs, InfoIcon, useAsync, ModelName } from '../components/ui';
+import { useRowPeek } from '../components/PeekDrawer';
 import { ModelTabs } from '../components/ModelTabs';
 import { useModels } from '../lib/models';
 import { useUiSettings } from '../lib/auth';
@@ -64,6 +65,7 @@ export function AddressConverter() {
 }
 
 export function CommSettings() {
+  const { peekClick } = useRowPeek();
   const { showVerificationCol } = useUiSettings();
   const { data } = useAsync(() => get('/parameters', { category: 'modbus-rs485', limit: 500 }), []);
   const { selected } = useModels();
@@ -77,7 +79,7 @@ export function CommSettings() {
       <p className="muted">Slave address, baud rate, parity/stop bits, timeouts and loss behavior — only parameters from approved records.</p>
       <ModelTabs />
       <div className="table-wrap"><table><thead><tr><th>Function</th><th>Brand / Model</th><th>Code</th><th>Name</th><th>Default</th><th>Range</th>{showVerificationCol && <th>Verification</th>}</tr></thead><tbody>
-        {rows.map((p: any) => <tr key={p.id}><td>{p.function_name ?? '—'}</td><td>{p.brand} <span className="muted"><ModelName name={p.model} /></span></td><td className="code"><Link to={`/parameter/${p.id}`}>{p.code}</Link></td><td>{p.name}</td><td>{p.default_value ?? <span className="faint">Not Documented</span>}</td><td>{p.min_value || p.max_value ? `${p.min_value ?? '?'} … ${p.max_value ?? '?'}` : <span className="faint">Not Documented</span>}</td>{showVerificationCol && <td><span className="badge dashed">{p.verification_status}</span></td>}</tr>)}
+        {rows.map((p: any) => <tr key={p.id} style={{ cursor: 'pointer' }} onClick={(e) => peekClick(e, `/parameter/${p.id}`, `${p.code}${p.name ? ' — ' + p.name : ''}`)}><td>{p.function_name ?? '—'}</td><td>{p.brand} <span className="muted"><ModelName name={p.model} /></span></td><td className="code"><Link to={`/parameter/${p.id}`}>{p.code}</Link></td><td>{p.name}</td><td>{p.default_value ?? <span className="faint">Not Documented</span>}</td><td>{p.min_value || p.max_value ? `${p.min_value ?? '?'} … ${p.max_value ?? '?'}` : <span className="faint">Not Documented</span>}</td>{showVerificationCol && <td><span className="badge dashed">{p.verification_status}</span></td>}</tr>)}
         {!rows.length && <tr><td colSpan={showVerificationCol ? 7 : 6} className="empty">No communication parameters approved yet.</td></tr>}
       </tbody></table></div>
     </div>

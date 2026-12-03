@@ -9,6 +9,7 @@ import { ImportanceBadge } from './Knowledge';
 import { useModels } from '../lib/models';
 import { useUiSettings } from '../lib/auth';
 import { Crumbs, ModelName, Tip, truncate, ErrorBox, EquivBadge, EvBadge, InfoIcon, Loading, Pager, QuoteBadge, SearchBox, Val, VerifBadge, download, useAsync } from '../components/ui';
+import { useRowPeek } from '../components/PeekDrawer';
 import { pdfUrl } from '../components/OriginalPdfButton';
 import { usePageInfo } from '../components/PageTools';
 import { ManualButton, PageViewer, SplitView } from '../components/Viewer';
@@ -108,6 +109,7 @@ function DashCharts({ data }: { data: any }) {
 
 // ============ Parameters explorer ============
 export function Parameters({ category, userCategory }: { category?: string; userCategory?: number }) {
+  const { peekClick } = useRowPeek();
   const [sp, setSp] = useSearchParams();
   const q = Object.fromEntries(sp.entries());
   const page = Number(q.page) || 1;
@@ -149,7 +151,7 @@ export function Parameters({ category, userCategory }: { category?: string; user
           <div className="table-wrap"><table>
             <thead><tr><th>Brand / Model</th><th>Code</th><th>Name</th><th>Common function</th><th>Unit</th><th>Default</th><th>Range</th><th>Importance</th>{showVerificationCol && <th>Verification</th>}<th>Action</th></tr></thead>
             <tbody>{data?.rows.map((p: any) => (
-              <tr key={p.id} className={split && preview === p.id ? 'sel' : ''} style={split ? { cursor: 'pointer' } : undefined} onClick={(e) => { if (split && !(e.target as HTMLElement).closest('a')) setPreview(p.id); }}>
+              <tr key={p.id} className={split && preview === p.id ? 'sel' : ''} style={{ cursor: 'pointer' }} onClick={(e) => { if (split) { if (!(e.target as HTMLElement).closest('a')) setPreview(p.id); } else peekClick(e, `/parameter/${p.id}`, `${p.code}${p.name ? ' — ' + p.name : ''}`); }}>
                 <td>{p.brand}<div className="small-text muted"><ModelName name={p.model} brand={p.brand} /></div></td>
                 <td className="code"><Link to={`/parameter/${p.id}`} onClick={(e) => { if (split) { e.preventDefault(); setPreview(p.id); } }}>{p.code}</Link></td>
                 <td>{p.name ?? <Val v={null} />}</td>
@@ -170,6 +172,7 @@ export function Parameters({ category, userCategory }: { category?: string; user
 
 // ============ Common function → brand implementations ============
 export function FunctionPage() {
+  const { peekClick } = useRowPeek();
   const { slug: fslug } = useParams();
   const { data: raw, error, loading } = useAsync(() => get(`/functions/${fslug}`), [fslug]);
   const { selected } = useModels();
@@ -189,7 +192,7 @@ export function FunctionPage() {
       <div className="table-wrap"><table>
         <thead><tr><th>Brand / Model</th><th>Code</th><th>Manufacturer name</th><th>Default</th><th>Range</th><th>Equivalence</th><th>Verification</th><th>Source</th></tr></thead>
         <tbody>{data.parameters.map((p: any) => (
-          <tr key={p.id}>
+          <tr key={p.id} style={{ cursor: 'pointer' }} onClick={(e) => peekClick(e, `/parameter/${p.id}`, `${p.code}${p.name ? ' — ' + p.name : ''}`)}>
             <td>{p.brand}<div className="small-text muted"><ModelName name={p.model} brand={p.brand} /></div></td>
             <td className="code"><Link to={`/parameter/${p.id}`}>{p.code}</Link></td><td>{p.name}</td>
             <td><Val v={p.default_value} unit={p.unit} /></td><td>{p.min_value || p.max_value ? `${p.min_value ?? '?'} … ${p.max_value ?? '?'}` : <Val v={null} />}</td>
@@ -200,7 +203,7 @@ export function FunctionPage() {
           {!data.parameters.length && <tr><td colSpan={8} className="muted">Not Documented — no approved parameter is mapped to this function yet.</td></tr>}</tbody></table></div>
       {data.registers.length > 0 && (<><h2 style={{ marginTop: 20 }}>Modbus registers</h2>
         <div className="table-wrap"><table><thead><tr><th>Brand / Model</th><th>Original address</th><th>Name</th><th>Access</th><th>Scaling</th><th>Verification</th></tr></thead>
-          <tbody>{data.registers.map((r: any) => <tr key={r.id}><td>{r.brand}<div className="small-text muted"><ModelName name={r.model} brand={r.brand} /></div></td><td className="code"><Link to={`/register/${r.id}`}>{r.original_address}</Link></td><td>{r.name}</td><td><Val v={r.access} /></td><td><Val v={r.scaling} /></td><td><VerifBadge s={r.verification_status} /></td></tr>)}</tbody></table></div></>)}
+          <tbody>{data.registers.map((r: any) => <tr key={r.id} style={{ cursor: 'pointer' }} onClick={(e) => peekClick(e, `/register/${r.id}`, `${r.original_address}${r.name ? ' — ' + r.name : ''}`)}><td>{r.brand}<div className="small-text muted"><ModelName name={r.model} brand={r.brand} /></div></td><td className="code"><Link to={`/register/${r.id}`}>{r.original_address}</Link></td><td>{r.name}</td><td><Val v={r.access} /></td><td><Val v={r.scaling} /></td><td><VerifBadge s={r.verification_status} /></td></tr>)}</tbody></table></div></>)}
       {data.modelsWithoutRecord.length > 0 && <p className="muted small-text" style={{ marginTop: 14 }}>No record for this function (shown as <i>Not Documented</i> in comparison): {data.modelsWithoutRecord.map((m: any) => `${m.brand} ${m.name}`).join(', ')}.</p>}
     </div>
   );
@@ -601,6 +604,7 @@ export function Compare() {
 
 // ============ Register explorer ============
 export function Registers() {
+  const { peekClick } = useRowPeek();
   const [sp, setSp] = useSearchParams();
   const q = Object.fromEntries(sp.entries());
   const { selected } = useModels();
@@ -627,7 +631,7 @@ export function Registers() {
       {loading && !data ? <Loading /> : (<>
         <div className="table-wrap"><table><thead><tr><th>Brand / Model</th><th>Original address</th><th>Math. conversion</th><th>Name</th><th>FC</th><th>Access</th><th>Type</th><th>Scaling</th>{showVerificationCol && <th>Verification</th>}<th>Action</th></tr></thead>
           <tbody>{data?.rows.map((r: any) => (
-            <tr key={r.id} className={split && preview === r.id ? 'sel' : ''} style={split ? { cursor: 'pointer' } : undefined} onClick={(e) => { if (split && !(e.target as HTMLElement).closest('a')) setPreview(r.id); }}><td>{r.brand}<div className="small-text muted"><ModelName name={r.model} brand={r.brand} /></div></td>
+            <tr key={r.id} className={split && preview === r.id ? 'sel' : ''} style={{ cursor: 'pointer' }} onClick={(e) => { if (split) { if (!(e.target as HTMLElement).closest('a')) setPreview(r.id); } else peekClick(e, `/register/${r.id}`, `${r.original_address}${r.name ? ' — ' + r.name : ''}`); }}><td>{r.brand}<div className="small-text muted"><ModelName name={r.model} brand={r.brand} /></div></td>
               <td className="code"><Link to={`/register/${r.id}`} onClick={(e) => { if (split) { e.preventDefault(); setPreview(r.id); } }}>{r.original_address}</Link><div className="small-text faint">{r.address_format ?? ''}</div></td>
               <td className="code small-text">{r.conversions.length ? r.conversions.map((c: any) => <div key={c.representation}>{c.representation}: {c.value}</div>) : <span className="faint">—</span>}</td>
               <td>{r.name}{r.function_name && <div className="small-text muted">{r.function_name}</div>}</td><td className="code"><Val v={r.function_codes} /></td><td><Val v={r.access} /></td><td><Val v={r.data_type} /></td><td><Val v={r.scaling} /></td>{showVerificationCol && <td><VerifBadge s={r.verification_status} /></td>}<td><ManualButton rowId={`r${r.id}`} manual={r.manual} /></td></tr>))}

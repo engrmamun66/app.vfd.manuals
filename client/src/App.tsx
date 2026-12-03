@@ -13,6 +13,7 @@ import { MyCategoriesProvider, useMyCategories } from './lib/myCategories';
 import { MineIcon, MyCategoriesModal } from './components/MyCategories';
 import { SearchResults, SearchSkeleton } from './components/SearchResults';
 import { SearchPage } from './pages/SearchPage';
+import { PeekProvider } from './components/PeekDrawer';
 import { PageAnnotations } from './components/PageAnnotations';
 import { FeedbackModal } from './components/FeedbackModal';
 import { AdminContent, AdminLogs, AdminSettings, AdminUsers, MySettings } from './pages/Admin';
@@ -256,7 +257,7 @@ function GlobalSearch() {
 function Shell() {
   const { user } = useAuth();
   if (!user) return <Navigate to="/login" replace />;
-  return <PremiumProvider><ModelsProvider><MyCategoriesProvider><ShellInner /></MyCategoriesProvider></ModelsProvider></PremiumProvider>;
+  return <PremiumProvider><ModelsProvider><MyCategoriesProvider><PeekProvider><ShellInner /></PeekProvider></MyCategoriesProvider></ModelsProvider></PremiumProvider>;
 }
 
 function ShellInner() {
