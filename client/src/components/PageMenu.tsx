@@ -142,7 +142,7 @@ export interface CompactRow { id: number; code: string; default_value: string | 
 /** Very compact list: code, default value and option values only. */
 export function CompactModal({ rows, onClose }: { rows: CompactRow[]; onClose: () => void }) {
   return (
-    <Modal onClose={onClose} wide tall>
+    <Modal title="Simple view" onClose={onClose} wide tall>
       <div className="table-wrap" style={{ maxHeight: 'calc(100vh - 130px)', overflow: 'auto' }}>
         <table className="cv-table">
           <thead><tr><th>Code</th><th>Default value</th><th>Option values</th></tr></thead>
