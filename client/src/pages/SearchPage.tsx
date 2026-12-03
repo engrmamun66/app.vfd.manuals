@@ -3,8 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { get } from '../lib/api';
 import { useModels } from '../lib/models';
 import { usePremium } from '../lib/premium';
-import { SearchResults } from '../components/SearchResults';
-import { ErrorBox, Loading, useAsync } from '../components/ui';
+import { SearchResults, SearchSkeleton } from '../components/SearchResults';
+import { ErrorBox, useAsync } from '../components/ui';
 
 /** /search-results?q=…&models=1,2 — the header search (Enter) shows every result here, grouped by VFD model. */
 export function SearchPage() {
@@ -33,8 +33,8 @@ export function SearchPage() {
       {searchLocked && <p>Search is a Pro feature. <button type="button" onClick={() => openPlans('Search is a Pro feature.')}>See plans</button></p>}
       {!q && !searchLocked && <p className="muted">Type something in the search box above and press Enter.</p>}
       <ErrorBox e={error} />
-      {loading && q && !data && <Loading />}
-      {data && <div className="card" style={{ padding: 0 }}><SearchResults full data={data} scope={scope} onGo={(to) => nav(to)} onClose={() => nav(-1)} /></div>}
+      {loading && q && <div className="card" style={{ padding: 0 }}><SearchSkeleton full /></div>}
+      {data && !loading && <div className="card" style={{ padding: 0 }}><SearchResults full data={data} scope={scope} onGo={(to) => nav(to)} onClose={() => nav(-1)} /></div>}
     </div>
   );
 }

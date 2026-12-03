@@ -11,7 +11,7 @@ import { PremiumProvider, usePremium } from './lib/premium';
 import { ADMIN_HOME, adminSections, isAdminPath, mainSections } from './lib/nav';
 import { MyCategoriesProvider, useMyCategories } from './lib/myCategories';
 import { MineIcon, MyCategoriesModal } from './components/MyCategories';
-import { SearchResults } from './components/SearchResults';
+import { SearchResults, SearchSkeleton } from './components/SearchResults';
 import { SearchPage } from './pages/SearchPage';
 import { PageAnnotations } from './components/PageAnnotations';
 import { FeedbackModal } from './components/FeedbackModal';
@@ -146,7 +146,7 @@ function GlobalSearch() {
 
   const searchText = (mentioning ? q.slice(0, at) : q).trim();
   const scope = picked.map((m) => m.id).join(',');
-  const { data } = useAsync(() => (!searchLocked && searchText ? get('/search', scope ? { q: searchText, models: scope } : { q: searchText, model: selected }) : Promise.resolve(null)), [searchText, scope, selected, searchLocked]);
+  const { data, loading: searching } = useAsync(() => (!searchLocked && searchText ? get('/search', scope ? { q: searchText, models: scope } : { q: searchText, model: selected }) : Promise.resolve(null)), [searchText, scope, selected, searchLocked]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -231,6 +231,8 @@ function GlobalSearch() {
           <div className="gs-sug-foot"><kbd>Tab</kbd> select · <kbd>↑</kbd><kbd>↓</kbd> move · <kbd>Esc</kbd> cancel</div>
         </div>
       )}
+      {open && !mentioning && searchText && searching && !data && (
+        <div className="popover search-pop" style={{ top: '100%', left: 0 }}><SearchSkeleton /></div>)}
       {open && !mentioning && data && (
         <div className="popover search-pop" style={{ top: '100%', left: 0 }}>
           <SearchResults data={data} scope={picked.map((m) => label(m))} onGo={go} onClose={() => setOpen(false)} />

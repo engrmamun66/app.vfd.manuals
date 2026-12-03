@@ -99,3 +99,25 @@ export function SearchResults({ data, scope = [], onGo, onClose, full = false }:
     </div>
   );
 }
+
+/** Placeholder shaped like the results (chips, model headings, rows) with a shimmer, shown while a search runs. */
+export function SearchSkeleton({ full = false }: { full?: boolean }) {
+  return (
+    <div className={`sr sr-skel ${full ? 'sr-page' : ''}`} role="status" aria-live="polite" aria-label="Searching">
+      <div className="sr-head"><span className="sk" style={{ width: 180, height: 14 }} /></div>
+      <div className="sr-chips">{[70, 90, 60, 80, 66].map((w, i) => <span key={i} className="sk" style={{ width: w, height: 24, borderRadius: 999 }} />)}</div>
+      {[0, 1, 2].map((g) => (
+        <div key={g} className="sr-group">
+          <div className="sr-group-title"><span className="sk" style={{ width: 120, height: 12 }} /></div>
+          {[0, 1, 2].map((r) => (
+            <div key={r} className="sr-row" style={{ pointerEvents: 'none' }}>
+              <div className="sr-line"><span className="sk" style={{ width: 54, height: 16 }} /><span className="sk" style={{ width: `${40 + ((g * 3 + r) * 13) % 35}%`, height: 14 }} /></div>
+              <span className="sk" style={{ width: `${55 + ((g + r * 7) * 11) % 35}%`, height: 10, marginTop: 8 }} />
+            </div>
+          ))}
+        </div>
+      ))}
+      <span className="sr-only">Searching…</span>
+    </div>
+  );
+}
