@@ -111,6 +111,9 @@ const alnum = (x: string) => x.toLowerCase().replace(/[^a-z0-9]/g, '');
  * Header search. Type "@" to pick one or more VFD models (partial or full name; Tab / Enter selects).
  * A picked model stays in the box as a short chip and the search then runs only inside the manuals of the picked models.
  */
+// opened inside the search side drawer (?embed=1 in an iframe): the page is shown without the sidebar and header
+try { if (window.self !== window.top && new URLSearchParams(window.location.search).has('embed')) document.documentElement.classList.add('embed'); } catch { /* cross-origin parent: ignore */ }
+
 function GlobalSearch() {
   const [phone, setPhone] = useState(() => window.matchMedia?.('(max-width: 960px)').matches ?? false);
   useEffect(() => { const mq = window.matchMedia?.('(max-width: 960px)'); if (!mq) return; const on = () => setPhone(mq.matches); mq.addEventListener('change', on); return () => mq.removeEventListener('change', on); }, []);
@@ -152,6 +155,14 @@ function GlobalSearch() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+  // a click anywhere outside the search box and its results closes the results popup (the side drawer opened from a result is outside too, but must stay)
+  const boxRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (e.button !== 0) return; const t = e.target as Element; if (!boxRef.current?.contains(t) && !t.closest?.('.peek-bg')) setOpen(false); };
+    document.addEventListener('mousedown', away);
+    return () => document.removeEventListener('mousedown', away);
+  }, [open]);
   const go = (to: string) => { setOpen(false); setQ(''); setPicked([]); nav(to); };
 
   const pick = (s: Sug) => {
@@ -188,7 +199,7 @@ function GlobalSearch() {
   const hasAny = !!q || picked.length > 0;
 
   return (
-    <div className="search" style={{ position: 'relative' }}>
+    <div className="search" style={{ position: 'relative' }} ref={boxRef}>
       <div className="gs-box" onMouseDown={(e) => { if (e.target !== inputRef.current && !(e.target as Element).closest('button')) { e.preventDefault(); inputRef.current?.focus(); } }}>
         <svg className="gs-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
         {picked.map((m) => (

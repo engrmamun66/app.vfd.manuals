@@ -154,7 +154,8 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   const isSuper = useAuth().user?.role === 'super_admin';
   const { showSearchableText } = useUiSettings();
   const canText = isSuper && showSearchableText; // the Super Admin switches it on in Settings → UI settings (off by default)
-  const urlTab: 'image' | 'text' = canText && onPageRoute && new URLSearchParams(loc.search).get('tab') === 'text' ? 'text' : 'image';
+  const inDrawer = document.documentElement.classList.contains('embed'); // search side drawer: always the page image with its selectable text layer
+  const urlTab: 'image' | 'text' = !inDrawer && canText && onPageRoute && new URLSearchParams(loc.search).get('tab') === 'text' ? 'text' : 'image';
   const [tab, setTabState] = useState<'image' | 'text'>(urlTab);
   useEffect(() => { setTabState(urlTab); }, [urlTab, page]);
   const setTab = (t: 'image' | 'text') => {

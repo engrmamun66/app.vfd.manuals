@@ -1327,3 +1327,29 @@ body:has(.impersonation-bar) .pv-full .page-img-wrap { max-height: calc(100vh - 
 .sr-chip.on span { color: inherit; opacity: .8; }
 .sr-group.on > .sr-group-title { color: var(--fg); }
 .sr-group.on { box-shadow: inset 3px 0 0 var(--fg); }
+
+/* Search side drawer: slides in from the right */
+.peek-bg { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.35); display: flex; justify-content: flex-end; animation: peek-fade .22s ease both; }
+.peek-bg.closing { animation: peek-fade-out .2s ease-in both; pointer-events: none; }
+.peek { width: min(820px, 94vw); height: 100%; background: var(--bg); border-left: 1px solid var(--line-strong, var(--line)); box-shadow: -8px 0 28px rgba(0,0,0,.25); display: flex; flex-direction: column; animation: peek-in .26s cubic-bezier(.22,.8,.3,1) both; }
+.peek-bg.closing .peek { animation: peek-out .2s ease-in both; }
+.peek-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.peek-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.peek-frame { flex: 1; width: 100%; border: 0; background: var(--bg); }
+@keyframes peek-in { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes peek-out { from { transform: none; } to { transform: translateX(100%); } }
+@keyframes peek-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes peek-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .peek-bg, .peek, .peek-bg.closing, .peek-bg.closing .peek { animation: none; } }
+/* page shown inside the drawer: no sidebar, no header */
+html.embed .sidebar, html.embed .topbar, html.embed .title-pdf, html.embed .impersonation-bar, html.embed .nav-backdrop { display: none !important; }
+html.embed .app { grid-template-columns: 1fr !important; }
+html.embed body:has(.impersonation-bar) .app { height: 100%; }
+
+.sr-chip .sr-ico, .sr-group-title .sr-ico { margin-right: 4px; color: initial; opacity: 1; }
+.sr-chip span.sr-ico { margin-left: 0; }
+
+/* result row: click opens the side drawer, the Open button on the right goes to the page */
+.sr-item { display: flex; align-items: flex-start; gap: 8px; padding-right: 14px; }
+.sr-item > .sr-row { flex: 1; min-width: 0; }
+.sr-open { flex: none; margin-top: 8px; }

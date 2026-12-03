@@ -1,9 +1,10 @@
 import { Fragment, useMemo, useRef, useState } from 'react';
 import { escSnippet } from '../pages/ModbusTools';
 import { useModels } from '../lib/models';
+import { PeekDrawer } from './PeekDrawer';
 
 interface Row { sub?: string; key: string; to: string; title: string; code?: string | null; meta?: string; tag?: string; snippet?: string; page?: string; match?: number }
-interface Group { id: string; title: string; full?: string; hint: string; rows: Row[]; snippetLines?: number }
+interface Group { id: string; title: string; icon?: string; full?: string; hint: string; rows: Row[]; snippetLines?: number }
 
 const KIND_LABEL: Record<string, string> = { fault: 'Fault', alarm: 'Alarm', warning: 'Warning', troubleshooting: 'Troubleshooting', wiring: 'Wiring', installation: 'Installation', safety: 'Safety', specification: 'Specification', communication: 'Communication', maintenance: 'Maintenance', note: 'Note' };
 const INITIAL = 5;
@@ -11,13 +12,14 @@ const INITIAL = 5;
 /** The header search results: grouped, each result says what it is, where it is from and why it matched. */
 export function SearchResults({ data, scope = [], onGo, onClose, full = false }: { data: any; scope?: string[]; onGo: (to: string) => void; onClose: () => void; full?: boolean }) {
   const [more, setMore] = useState<Record<string, boolean>>({});
-  const [hover, setHover] = useState<string | null>(null); // group under the mouse
-  const [pinned, setPinned] = useState<string | null>(null); // group chosen from the chips stays highlighted
+  const [active, setActive] = useState<string | null>(null); // highlighted group: set by a chip click, then follows the section under the mouse
   const rootRef = useRef<HTMLDivElement>(null);
-  const { allModels, label } = useModels();
+  const [peek, setPeek] = useState<{ to: string; title: string } | null>(null); // right-click on a result opens it in a side drawer
+  const { allModels, label, icon } = useModels();
   // results are grouped by VFD model (brand + model); what is not tied to one model (common functions, model names) comes first
   const groups = useMemo<Group[]>(() => {
     const aliasOf = (name: string) => { const m = allModels.find((x) => `${x.brand} ${x.name}` === name); return m ? label(m) : name; }; // the model's alias (tab name) when it has one
+    const iconOf = (name: string) => { const m = allModels.find((x) => `${x.brand} ${x.name}` === name); return m ? icon(m) : ''; }; // the icon the user picked for the model tab
     type R = Row & { model?: string; type: string };
     const rows: R[] = [
       ...(data.parameters ?? []).map((p: any): R => ({ key: `p${p.id}`, to: `/parameter/${p.id}`, code: p.code, title: p.name ?? '', tag: 'Parameter', model: `${p.brand} ${p.model}`, sub: 'Parameters', type: 'params' })),
@@ -33,14 +35,14 @@ export function SearchResults({ data, scope = [], onGo, onClose, full = false }:
     for (const r of rows) { const k = r.model ?? 'Other manuals'; by.set(k, [...(by.get(k) ?? []), r]); }
     const modelGroups: Group[] = [...by.entries()]
       .sort((x, y) => (x[0] === 'Other manuals' ? 1 : 0) - (y[0] === 'Other manuals' ? 1 : 0) || y[1].length - x[1].length)
-      .map(([name, rs]) => ({ id: `m-${name.replace(/[^A-Za-z0-9]+/g, '-')}`, title: aliasOf(name), full: name, hint: [...new Set(rs.map((r) => r.tag))].slice(0, 4).join(' · '), rows: rs, snippetLines: 2 }));
+      .map(([name, rs]) => ({ id: `m-${name.replace(/[^A-Za-z0-9]+/g, '-')}`, title: aliasOf(name), icon: iconOf(name), full: name, hint: [...new Set(rs.map((r) => r.tag))].slice(0, 4).join(' · '), rows: rs, snippetLines: 2 }));
     const fns: Group = { id: 'functions', title: 'Common functions', hint: 'Same function across brands', rows: (data.functions ?? []).map((f: any) => ({ key: `f${f.id}`, to: `/function/${f.slug}`, title: f.name, meta: f.category })) };
     const models: Group = { id: 'models', title: 'Models', hint: 'Drives', rows: (data.models ?? []).map((m: any) => ({ key: `m${m.id}`, to: `/model/${m.id}`, title: m.name, meta: m.brand })) };
     return [fns, models, ...modelGroups].filter((g) => g.rows.length);
-  }, [data, allModels, label]);
+  }, [data, allModels, label, icon]);
   const total = groups.reduce((n, g) => n + g.rows.length, 0);
   const jump = (id: string) => {
-    setPinned(id);
+    setActive(id);
     const el = document.getElementById(`sr-${id}`);
     if (!el) return;
     if (!full) { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
@@ -59,19 +61,20 @@ export function SearchResults({ data, scope = [], onGo, onClose, full = false }:
       </div>
       {groups.length > 1 && (
         <div className="sr-chips" role="navigation" aria-label="Jump to a result group">
-          {groups.map((g) => <button key={g.id} type="button" className={`sr-chip ${hover === g.id || pinned === g.id ? 'on' : ''}`} onClick={() => jump(g.id)}>{g.title} <span>{g.rows.length}</span></button>)}
+          {groups.map((g) => <button key={g.id} type="button" className={`sr-chip ${active === g.id ? 'on' : ''}`} onClick={() => jump(g.id)}>{g.icon && <span className="sr-ico" aria-hidden="true">{g.icon}</span>}{g.title} <span>{g.rows.length}</span></button>)}
         </div>
       )}
       {!total && <p className="muted sr-empty">Nothing in the database matches. Try fewer or different words, a parameter code (for example F001) or a register address (for example 0x2103).</p>}
       {groups.map((g) => {
         const shown = full || more[g.id] ? g.rows : g.rows.slice(0, INITIAL);
         return (
-          <section key={g.id} id={`sr-${g.id}`} className={`sr-group ${hover === g.id || pinned === g.id ? 'on' : ''}`} onMouseEnter={() => setHover(g.id)} onMouseLeave={() => setHover((h) => (h === g.id ? null : h))}>
-            <h3 className="sr-group-title" title={g.full}>{g.title} <span className="sr-count">{g.rows.length}</span><span className="sr-hint">{g.hint}</span></h3>
+          <section key={g.id} id={`sr-${g.id}`} className={`sr-group ${active === g.id ? 'on' : ''}`} onMouseEnter={() => setActive(g.id)}>
+            <h3 className="sr-group-title" title={g.full}>{g.icon && <span className="sr-ico" aria-hidden="true">{g.icon}</span>}{g.title} <span className="sr-count">{g.rows.length}</span><span className="sr-hint">{g.hint}</span></h3>
             {shown.map((r, i) => (
               <Fragment key={r.key}>
               {r.sub && r.sub !== shown[i - 1]?.sub && <div className="sr-sub">{r.sub}<span>{g.rows.filter((x) => x.sub === r.sub).length}</span></div>}
-              <a href={r.to} className="sr-row" onClick={(e) => { e.preventDefault(); onGo(r.to); }}>
+              <div className="sr-item">
+              <a href={r.to} className="sr-row" onClick={(e) => { e.preventDefault(); setPeek({ to: r.to, title: `${r.code ? r.code + ' — ' : ''}${r.title}` }); }}>
                 <div className="sr-line">
                   {r.code && <span className="sr-code">{r.code}</span>}
                   <span className="sr-main">{r.title}</span>
@@ -82,6 +85,8 @@ export function SearchResults({ data, scope = [], onGo, onClose, full = false }:
                 {r.meta && <div className="sr-meta">{r.meta}</div>}
                 {r.snippet && <div className="sr-snippet" style={{ WebkitLineClamp: g.snippetLines ?? 3 }} dangerouslySetInnerHTML={{ __html: escSnippet(r.snippet) }} />}
               </a>
+              <button type="button" className="small sr-open" onClick={() => onGo(r.to)} title="Open this page">Open</button>
+              </div>
               </Fragment>
             ))}
             {!full && g.rows.length > INITIAL && (
@@ -90,6 +95,7 @@ export function SearchResults({ data, scope = [], onGo, onClose, full = false }:
           </section>
         );
       })}
+      {peek && <PeekDrawer to={peek.to} title={peek.title} onClose={() => setPeek(null)} />}
     </div>
   );
 }
