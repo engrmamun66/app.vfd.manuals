@@ -166,6 +166,8 @@ function UserDetail({ id, onClose }: { id: number; onClose: () => void }) {
   const [mustChange, setMustChange] = useState(true);
   const [fa, setFa] = useState('');
   const [tab, setTab] = useState('overview');
+  const [dev, setDev] = useState({ pcs: 1, phones: 1 });
+  useEffect(() => { if (u) setDev({ pcs: u.max_pcs ?? 1, phones: u.max_phones ?? 1 }); }, [u?.max_pcs, u?.max_phones]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (u) setFa(u.full_access_until ? toLocalInput(new Date(u.full_access_until)) : ''); }, [u?.full_access_until]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (u) setLim({ quotaMB: Math.round(u.limits.quotaBytes / 1048576), fileMB: Math.round(u.limits.maxFileBytes / 1048576), att: u.limits.maxAttachmentsPerComment }); }, [u]);
   const run = async (fn: () => Promise<any>) => { try { const r = await fn(); if (r?.temporaryPassword || r?.note) setMsg(r); else { setMsg(null); toast('Done'); } reload(); } catch (e) { setMsg(e); } }; // a plain {ok:true} is not shown; a temporary password / note is
@@ -190,7 +192,7 @@ function UserDetail({ id, onClose }: { id: number; onClose: () => void }) {
         </div>
       </div>
       <div className="tabs" role="tablist">
-        {([['overview', 'Overview'], ['access', 'Access & security'], ['storage', 'Storage & limits'], ['sessions', `Sessions (${u.sessions.length})`], ['history', 'Login history']] as [string, string][]).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={`tab ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)}>{l}</button>)}
+        {([['overview', 'Overview'], ['access', 'Access & security'], ['storage', 'Storage & limits'], ['devices', 'Devices'], ['sessions', `Sessions (${u.sessions.length})`], ['history', 'Login history']] as [string, string][]).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={`tab ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)}>{l}</button>)}
       </div>
       <ErrorBox e={msg instanceof Error ? msg : null} />
       {msg && !(msg instanceof Error) && <div className="ok-box small-text">{msg.note && <div>{msg.note}</div>}{msg.temporaryPassword && <div>Temporary password: <b className="mono">{msg.temporaryPassword}</b></div>}</div>}
@@ -217,6 +219,17 @@ function UserDetail({ id, onClose }: { id: number; onClose: () => void }) {
           <div className="row"><PasswordInput value={newPw} onChange={(e) => setNewPw(e.target.value)} autoComplete="new-password" placeholder="New password for this user" />
             <button className="small primary" disabled={!newPw} onClick={async () => (await confirmDialog(`Set this password for ${u.email}? All sessions of this user will end.`)) && run(async () => { const r = await post(`/admin/users/${u.id}/reset-password`, { password: newPw, mustChange }); setNewPw(''); return r; })}>Set password</button></div>
           <label style={{ margin: '6px 0 0', display: 'inline-flex', gap: 6, alignItems: 'center', fontWeight: 400 }}><input type="checkbox" checked={mustChange} onChange={(e) => setMustChange(e.target.checked)} />Require the user to change it at next login</label>
+        </section>
+      </div>)}
+      {tab === 'devices' && (<div className="ud-sections">
+        <section><h3>Devices at the same time</h3>
+          <div className="small-text faint" style={{ marginBottom: 6 }}>Signed in now: {u.sessions.filter((x: any) => !x.revoked_at && new Date(x.expires_at) > new Date() && x.device_type === 'pc').length} PC · {u.sessions.filter((x: any) => !x.revoked_at && new Date(x.expires_at) > new Date() && x.device_type === 'phone').length} phone</div>
+          <div className="row">
+            <label>PCs <input type="number" min={1} max={20} value={dev.pcs} onChange={(e) => setDev({ ...dev, pcs: Number(e.target.value) })} style={{ width: 70 }} /></label>
+            <label>Phones <input type="number" min={1} max={20} value={dev.phones} onChange={(e) => setDev({ ...dev, phones: Number(e.target.value) })} style={{ width: 70 }} /></label>
+            <button className="small primary" onClick={() => run(() => patch(`/admin/users/${u.id}`, { maxPcs: dev.pcs, maxPhones: dev.phones }))}>Save</button>
+            {u.device_limit_custom && <button className="small" onClick={() => run(() => patch(`/admin/users/${u.id}`, { useDefaultDeviceLimits: true }))}>Use global default</button>}</div>
+          <div className="small-text faint">How many PCs and phones can be signed in to this account at once ({u.device_limit_custom ? 'set for this user' : 'global default'}). A new sign-in beyond the limit signs out the oldest session of that device type. Super Admin accounts have no limit.</div>
         </section>
       </div>)}
       {tab === 'storage' && (<div className="ud-sections">
@@ -280,6 +293,10 @@ export function AdminSettings({ embedded }: { embedded?: boolean } = {}) {
         <div className="card" style={{ maxWidth: 640 }}>
           <label style={{ display: 'flex', gap: 8, alignItems: 'center', color: 'var(--fg)', fontWeight: 400 }}><input type="checkbox" checked={!!s.registration_enabled} onChange={async (e) => { const v = e.target.checked; setS((x: any) => ({ ...x, registration_enabled: v })); try { await patch('/admin/settings', { registration_enabled: v }); } finally { reload(); } }} /> Allow new user registration (currently: <b>{s.registration_enabled ? 'enabled' : 'disabled'}</b>)</label>
           <p className="small-text muted">When disabled, new registrations are rejected; existing users can still sign in. New registrations always receive the Normal User role.</p>
+          <div className="field"><label>Devices per account at the same time (default for all users)</label>
+            <div className="row"><label>PCs <input type="number" min={1} max={20} defaultValue={s.default_max_pcs ?? 1} style={{ width: 70 }} onBlur={(e) => Number(e.target.value) !== s.default_max_pcs && patch('/admin/settings', { default_max_pcs: Number(e.target.value) }).then(reload).catch(setMsg)} /></label>
+              <label>Phones <input type="number" min={1} max={20} defaultValue={s.default_max_phones ?? 1} style={{ width: 70 }} onBlur={(e) => Number(e.target.value) !== s.default_max_phones && patch('/admin/settings', { default_max_phones: Number(e.target.value) }).then(reload).catch(setMsg)} /></label></div>
+            <p className="small-text muted" style={{ margin: 0 }}>A new sign-in beyond the limit signs out the oldest session of that device type. A limit set on a user's Devices tab wins. Super Admin has no limit.</p></div>
           <div className="field"><label>Application title</label><input defaultValue={s.app_title} onBlur={(e) => e.target.value !== s.app_title && patch('/admin/settings', { app_title: e.target.value }).then(reload)} /></div>
         </div>)}
       {s && (

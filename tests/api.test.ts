@@ -293,8 +293,22 @@ describe('Super Admin: monitoring, remote logout, disable/enable', () => {
     for (const u of ['/admin/users', '/admin/presence', '/admin/activity', '/admin/backups', '/staged', '/verification/tasks', '/manuals/scan']) expect((await r(alice, u)).status).toBe(403);
   });
 
+  it('device limit: default 1 PC + 1 phone; a new sign-in signs out the oldest of the same type; Super Admin sets it per user', async () => {
+    const pc1 = await createUserVia(admin, 'dev1@example.test');
+    const pc2 = await newClient();
+    await pc2.agent.post('/api/auth/login').send({ email: 'dev1@example.test', password: 'User-Password-456!' });
+    expect((await r(pc1, '/dashboard')).status).toBe(401); // 2nd PC replaced the 1st
+    const phone = await newClient();
+    const lp = await phone.agent.post('/api/auth/login').set('User-Agent', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Mobile').send({ email: 'dev1@example.test', password: 'User-Password-456!' });
+    phone.csrf = lp.body.csrfToken;
+    expect((await r(phone, '/dashboard')).status).toBe(200);
+    expect((await r(pc2, '/dashboard')).status).toBe(200); // a phone does not count against PCs
+    expect((await w(admin, 'patch', `/admin/users/${pc1.id}`).send({ maxPcs: 0 })).status).toBe(400);
+  });
+
   it('remote logout of one session leaves others; logout-all revokes all; disable blocks instantly; enable does not restore', async () => {
     const eve1 = await createUserVia(admin, 'eve@example.test');
+    expect((await w(admin, 'patch', `/admin/users/${eve1.id}`).send({ maxPcs: 2 })).status).toBe(200); // default is 1 PC
     const eve2 = await newClient();
     const l = await eve2.agent.post('/api/auth/login').send({ email: 'eve@example.test', password: 'User-Password-456!' });
     eve2.csrf = l.body.csrfToken;

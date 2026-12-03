@@ -1006,4 +1006,19 @@ ALTER TABLE models ADD COLUMN new_until TEXT;
       finished_at TEXT
     );`,
   },
+  {
+    version: 30,
+    name: 'device_limits',
+    // per-account number of devices signed in at the same time (Super Admin sets it); default 1 PC + 1 phone
+    sql: `ALTER TABLE users ADD COLUMN max_pcs INTEGER NOT NULL DEFAULT 1;
+    ALTER TABLE users ADD COLUMN max_phones INTEGER NOT NULL DEFAULT 1;
+    ALTER TABLE user_sessions ADD COLUMN device_type TEXT;
+    UPDATE user_sessions SET device_type = CASE WHEN user_agent LIKE '%Mobi%' OR user_agent LIKE '%Android%' OR user_agent LIKE '%iPhone%' OR user_agent LIKE '%iPad%' THEN 'phone' ELSE 'pc' END;`,
+  },
+  {
+    version: 31,
+    name: 'device_limit_custom_flag',
+    // 1 = the Super Admin set max_pcs / max_phones for this user; 0 = the global default applies
+    sql: `ALTER TABLE users ADD COLUMN device_limit_custom INTEGER NOT NULL DEFAULT 0;`,
+  },
 ];

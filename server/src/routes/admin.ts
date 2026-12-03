@@ -7,7 +7,7 @@ import { getDb } from '../db/index.js';
 import { ah, badRequest, conflict, intParam, notFound, oneOf, paging, str, bool } from '../lib/http.js';
 import { audit, logActivity } from '../lib/audit.js';
 import { hashPassword, isValidEmail, normalizeEmail, passwordProblems } from '../auth/password.js';
-import { createImpersonationSession, IMPERSONATION_TTL_MS, revokeSessions } from '../auth/sessions.js';
+import { createImpersonationSession, deviceLimits, enforceDeviceLimits, IMPERSONATION_TTL_MS, revokeSessions } from '../auth/sessions.js';
 import { getAllAppSettings, setAppSetting, userLimits } from '../services/settings.js';
 import { ensureUserDirs, reconcileStorage, storageUsage } from '../services/storage.js';
 import { presenceSnapshot } from '../services/presence.js';
@@ -79,13 +79,17 @@ adminRouter.get(
     const id = intParam(req.params.id, 'id', { required: true })!;
     const u = db.prepare('SELECT id, email, display_name, role, status, phone, company, designation, created_at, updated_at, last_login_at, login_count, failed_login_count, must_change_password, full_access_until FROM users WHERE id = ?').get(id) as any;
     if (!u) throw notFound('User not found');
+    const dl = deviceLimits(id)!;
     const lim = userLimits(id);
     const usage = storageUsage(id);
     res.json({
       ...u,
+      max_pcs: dl.max_pcs,
+      max_phones: dl.max_phones,
+      device_limit_custom: dl.custom,
       limits: lim,
       storage: { ...usage, remaining: Math.max(0, lim.quotaBytes - usage.total), percent: +((usage.total / lim.quotaBytes) * 100).toFixed(2) },
-      sessions: db.prepare('SELECT id, created_at, expires_at, last_seen_at, user_agent, ip, revoked_at, revoke_reason FROM user_sessions WHERE user_id = ? ORDER BY id DESC LIMIT 50').all(id),
+      sessions: db.prepare('SELECT id, created_at, expires_at, last_seen_at, user_agent, ip, revoked_at, revoke_reason, device_type FROM user_sessions WHERE user_id = ? ORDER BY id DESC LIMIT 50').all(id),
       loginHistory: db.prepare('SELECT success, reason, ip, user_agent, created_at FROM user_login_history WHERE user_id = ? ORDER BY id DESC LIMIT 50').all(id),
       // counts only — private content itself is not exposed here
       counts: db
@@ -147,6 +151,10 @@ adminRouter.patch(
     if (req.body.status !== undefined) changes.status = oneOf(req.body.status, 'status', ['enabled', 'disabled'] as const);
     if (req.body.role !== undefined) changes.role = oneOf(req.body.role, 'role', ['user', 'super_admin'] as const);
     if (req.body.displayName !== undefined) changes.display_name = str(req.body.displayName, 'displayName', { max: 100 });
+    // devices signed in at the same time (1-20 each)
+    if (req.body.maxPcs !== undefined) { changes.max_pcs = intParam(req.body.maxPcs, 'maxPcs', { required: true, min: 1, max: 20 }); changes.device_limit_custom = 1; }
+    if (req.body.maxPhones !== undefined) { changes.max_phones = intParam(req.body.maxPhones, 'maxPhones', { required: true, min: 1, max: 20 }); changes.device_limit_custom = 1; }
+    if (req.body.useDefaultDeviceLimits === true) changes.device_limit_custom = 0; // back to the global default
     // free full-access end date (null / empty = none)
     if (req.body.fullAccessUntil !== undefined) {
       const raw = req.body.fullAccessUntil;
@@ -176,6 +184,7 @@ adminRouter.patch(
     let revoked: number[] = [];
     if (changes.status === 'disabled') revoked = revokeSessions({ userId: id }, 'account_disabled');
     else if (changes.role && changes.role !== u.role) revoked = revokeSessions({ userId: id }, 'role_changed'); // privilege change → new session required
+    else if (changes.device_limit_custom !== undefined) revoked = enforceDeviceLimits(id); // lowered limit: oldest extra sessions end
     for (const k of Object.keys(changes))
       logActivity({
         userId: id,
@@ -362,6 +371,8 @@ adminRouter.patch(
   '/settings',
   ah(async (req, res) => {
     const allowed: Record<string, (v: unknown) => unknown> = {
+      default_max_pcs: (v) => { const n = Number(v); if (!Number.isInteger(n) || n < 1 || n > 20) throw badRequest('PC limit must be 1-20'); return n; },
+      default_max_phones: (v) => { const n = Number(v); if (!Number.isInteger(n) || n < 1 || n > 20) throw badRequest('Phone limit must be 1-20'); return n; },
       registration_enabled: (v) => !!v,
       registration_otp_enabled: (v) => !!v,
       google_login_enabled: (v) => !!v,

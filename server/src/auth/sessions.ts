@@ -3,6 +3,7 @@ import { getDb } from '../db/index.js';
 import { config } from '../config.js';
 import { randomToken, sha256 } from '../lib/util.js';
 import { clientIp } from './clientIp.js';
+import { getAppSetting } from '../services/settings.js';
 
 export interface SessionUser {
   id: number;
@@ -27,19 +28,49 @@ export const sessionEvents = {
   onRevoke: (_sessionIds: number[], _reason: string) => {},
 };
 
+/** Phone (incl. tablet) or PC, from the User-Agent. */
+export function deviceType(ua: string): 'phone' | 'pc' {
+  return /Mobi|Android|iPhone|iPad|iPod/i.test(ua) ? 'phone' : 'pc';
+}
+
+/** Effective limits of a user: own value when the Super Admin set one, else the global default. */
+export function deviceLimits(userId: number) {
+  const r = getDb().prepare('SELECT role, max_pcs, max_phones, device_limit_custom FROM users WHERE id = ?').get(userId) as { role: string; max_pcs: number; max_phones: number; device_limit_custom: number } | undefined;
+  if (!r) return undefined;
+  const g = (k: string) => Math.max(1, Math.floor(Number(getAppSetting(k))) || 1);
+  return { role: r.role, custom: !!r.device_limit_custom, max_pcs: r.device_limit_custom ? r.max_pcs : g('default_max_pcs'), max_phones: r.device_limit_custom ? r.max_phones : g('default_max_phones') };
+}
+
+/** Keeps the signed-in devices of a normal user within max_pcs / max_phones: the oldest sessions of a type are signed out. Returns the revoked ids. */
+export function enforceDeviceLimits(userId: number): number[] {
+  const db = getDb();
+  const u = deviceLimits(userId);
+  if (!u || u.role === 'super_admin') return [];
+  const out: number[] = [];
+  for (const [type, max] of [['pc', u.max_pcs], ['phone', u.max_phones]] as const) {
+    const rows = db
+      .prepare("SELECT id FROM user_sessions WHERE user_id = ? AND device_type = ? AND revoked_at IS NULL AND expires_at > ? AND impersonator_user_id IS NULL ORDER BY id DESC")
+      .all(userId, type, new Date().toISOString()) as { id: number }[];
+    for (const r of rows.slice(Math.max(1, max))) out.push(...revokeSessions({ sessionId: r.id }, 'device_limit'));
+  }
+  return out;
+}
+
 /** Creates a new session (new random id each login = rotation). Cookie and DB expiry use the same TTL. */
 export function createSession(req: Request, res: Response, userId: number) {
   const db = getDb();
   const token = randomToken(32);
   const csrf = randomToken(24);
+  const ua = String(req.headers['user-agent'] || '').slice(0, 300);
   const ttlMs = config.sessionTtlDays * 86_400_000;
   const expires = new Date(Date.now() + ttlMs);
   const info = db
     .prepare(
-      `INSERT INTO user_sessions(token_hash, csrf_token, user_id, expires_at, last_seen_at, user_agent, ip)
-       VALUES (?,?,?,?,?,?,?)`,
+      `INSERT INTO user_sessions(token_hash, csrf_token, user_id, expires_at, last_seen_at, user_agent, ip, device_type)
+       VALUES (?,?,?,?,?,?,?,?)`,
     )
-    .run(sha256(token), csrf, userId, expires.toISOString(), new Date().toISOString(), String(req.headers['user-agent'] || '').slice(0, 300), clientIp(req));
+    .run(sha256(token), csrf, userId, expires.toISOString(), new Date().toISOString(), ua, clientIp(req), deviceType(ua));
+  enforceDeviceLimits(userId); // the new session is the newest, so the oldest of the same device type are signed out
   res.cookie(config.sessionCookie, token, {
     httpOnly: true,
     sameSite: 'lax',

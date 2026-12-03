@@ -16,6 +16,8 @@ export const APP_SETTING_DEFAULTS: Record<string, unknown> = {
   app_title: 'VFD Knowledge Base & Technical Research Explorer',
   default_language: 'en',
   new_model_days: 15, // a newly imported model carries the "New" tab badge for this many days
+  default_max_pcs: 1, // PCs that can be signed in to one account at once (a user's own limit wins)
+  default_max_phones: 1, // phones that can be signed in to one account at once
   default_model_aliases: {}, // Super Admin default tab labels { [modelId]: label }; users' own aliases win
   default_model_order: [], // Super Admin default tab order (model ids); users' own order wins
   hidden_incoming: [], // Incoming (not yet imported) models the Super Admin hides from users: keys "brand|name" as in data/incoming-models.json
