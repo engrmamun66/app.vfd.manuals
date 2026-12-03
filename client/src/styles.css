@@ -1496,3 +1496,11 @@ label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; fo
   .auth-art .tut-card b { font-size: .78rem; }
   .auth-art .tut-play { width: 34px; height: 34px; }
 }
+
+/* phones: "Watch video" button (top right of the art panel) shows / hides the video cards; they start hidden */
+.auth-watch { display: none; }
+@media (max-width: 900px) {
+  .auth-watch { display: inline-flex; align-items: center; gap: 6px; position: absolute; top: 56px; right: 16px; z-index: 2; padding: 4px 12px; font-size: .85rem; border-radius: 6px; background: transparent; color: #fff; border: 1px solid #777; }
+  .auth-watch:hover, .auth-watch[aria-expanded="true"] { background: #fff; color: #0a0a0a; border-color: #fff; }
+  .auth-art:not(.vids-open) .tut-cards { display: none; }
+}
