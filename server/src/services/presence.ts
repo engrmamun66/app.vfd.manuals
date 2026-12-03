@@ -19,7 +19,7 @@ interface Conn {
   ip: string;
 }
 
-const STALE_MS = 90_000;
+const ACTIVE_SESSION_MS = 10 * 60_000; // a session used within the last 10 minutes = the user is online
 let io: Server | null = null;
 const conns = new Map<string, Conn>();
 
@@ -33,6 +33,21 @@ export function presenceSnapshot() {
     if (c.connectedAt < u.since) u.since = c.connectedAt;
     u.lastHeartbeat = Math.max(u.lastHeartbeat, c.lastHeartbeat);
     users.set(c.userId, u);
+  }
+  // signed-in users whose session was used lately count as online even without a live socket (a phone that froze the tab, a "login as" / support-mode session, a page still loading)
+  const recent = new Date(Date.now() - ACTIVE_SESSION_MS).toISOString();
+  const bySession = getDb()
+    .prepare(
+      `SELECT s.user_id userId, u.email email, MIN(s.created_at) since, MAX(s.last_seen_at) lastSeen, GROUP_CONCAT(s.id) ids
+       FROM user_sessions s JOIN users u ON u.id = s.user_id
+       WHERE s.revoked_at IS NULL AND s.expires_at > ? AND s.last_seen_at > ? AND u.status = 'enabled' AND u.deleted_at IS NULL GROUP BY s.user_id`,
+    )
+    .all(new Date().toISOString(), recent) as { userId: number; email: string; since: string; lastSeen: string; ids: string }[];
+  for (const r of bySession) {
+    const u = users.get(r.userId);
+    const ids = r.ids.split(',').map(Number);
+    if (u) ids.forEach((i) => u.sessions.add(i));
+    else users.set(r.userId, { userId: r.userId, email: r.email, sockets: 0, sessions: new Set(ids), since: r.since, lastHeartbeat: new Date(r.lastSeen).getTime() });
   }
   const activeSessions = (getDb().prepare("SELECT COUNT(*) c FROM user_sessions WHERE revoked_at IS NULL AND expires_at > ?").get(new Date().toISOString()) as any).c;
   return {
@@ -74,7 +89,7 @@ function disconnectSessions(sessionIds: number[], reason: string) {
 }
 
 export function attachPresence(server: HttpServer) {
-  io = new Server(server, { path: '/socket.io', serveClient: false, cors: { origin: false } });
+  io = new Server(server, { path: '/socket.io', serveClient: false, cors: { origin: false }, pingInterval: 20_000, pingTimeout: 25_000 }); // socket.io's ping/pong detects closed tabs and lost networks
   sessionEvents.onRevoke = (ids, reason) => disconnectSessions(ids, reason);
 
   io.use((socket, next) => {
@@ -136,12 +151,11 @@ export function attachPresence(server: HttpServer) {
     let changed = false;
     for (const c of [...conns.values()]) {
       const s = io!.sockets.sockets.get(c.socketId);
-      const stale = Date.now() - c.lastHeartbeat > STALE_MS;
       const sess = getDb()
         .prepare('SELECT s.revoked_at, s.expires_at, u.status FROM user_sessions s JOIN users u ON u.id=s.user_id WHERE s.id = ?')
         .get(c.sessionId) as any;
       const invalid = !sess || sess.revoked_at || new Date(sess.expires_at).getTime() <= Date.now() || sess.status !== 'enabled';
-      if (stale || invalid || !s) {
+      if (invalid || !s) {
         if (invalid) s?.emit('session:revoked', { reason: 'session_invalid' });
         s?.disconnect(true);
         conns.delete(c.socketId);
@@ -151,6 +165,9 @@ export function attachPresence(server: HttpServer) {
     if (changed) broadcastToAdmins();
   }, 30_000);
   timer.unref();
+  // the online list also depends on recently used sessions (no socket event when they appear or go idle): refresh open Users pages every 15 s
+  const push = setInterval(() => { if (io?.sockets.adapter.rooms.get('super_admins')?.size) broadcastToAdmins(); }, 15_000);
+  push.unref();
   return io;
 }
 

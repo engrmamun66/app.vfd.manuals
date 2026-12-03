@@ -109,10 +109,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       clearAuth(p?.reason === 'account_disabled' ? 'Your account has been disabled.' : 'You were signed out by an administrator or your session expired.');
     });
     s.on('app:reload', () => window.location.reload()); // the Super Admin asked every browser to reload
+    // when the server closes the connection (not a sign-out), come back; also when the tab becomes visible or the network returns
+    s.on('disconnect', (reason) => { if (reason === 'io server disconnect' && userRef.current) window.setTimeout(() => { if (userRef.current && !s.connected) s.connect(); }, 1500); });
+    const wake = () => { if (document.visibilityState === 'visible' && userRef.current) { if (!s.connected) s.connect(); else s.emit('heartbeat'); } };
+    document.addEventListener('visibilitychange', wake);
+    window.addEventListener('online', wake);
     hb.current = window.setInterval(() => s.emit('heartbeat'), 30_000);
     setSocket(s);
     return () => {
       if (hb.current) clearInterval(hb.current);
+      document.removeEventListener('visibilitychange', wake);
+      window.removeEventListener('online', wake);
       s.disconnect();
     };
   }, [user?.id, clearAuth]);

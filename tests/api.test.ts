@@ -618,6 +618,16 @@ describe('extra common functions: for everyone (Super Admin) and private (each u
 });
 
 describe('Super Admin: reload all browsers', () => {
+  it('a signed-in user with a recently used session counts as online even without a socket', async () => {
+    const { presenceSnapshot } = await import('../server/src/services/presence.js');
+    const aliceId = (await r(alice, '/auth/me')).body.user.id;
+    const u = presenceSnapshot().users.find((x: any) => x.userId === aliceId);
+    expect(u).toBeTruthy();
+    expect(u.sockets).toBe(0);
+    db.prepare("UPDATE user_sessions SET last_seen_at = '2000-01-01T00:00:00.000Z' WHERE user_id = ?").run(aliceId); // idle for a long time
+    expect(presenceSnapshot().users.some((x: any) => x.userId === aliceId)).toBe(false);
+  });
+
   it('only the Super Admin can ask all browsers to reload', async () => {
     expect((await w(alice, 'post', '/admin/users/reload-all').send({})).status).toBe(403);
     const ok = await w(admin, 'post', '/admin/users/reload-all').send({});
