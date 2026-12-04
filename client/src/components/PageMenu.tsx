@@ -173,12 +173,16 @@ export function PageNoteModal({ path, title, initial, onClose, onSaved }: { path
 
 export interface CompactRow { id: number; code: string; default_value: string | null; options?: { value: string; label: string }[] | null }
 
-function isDefaultOption(defaultValue: string | null, optionValue: string) {
+function isDefaultOption(defaultValue: string | null, optionValue: string, optionLabel: string) {
   if (defaultValue == null) return false;
   const value = String(optionValue).trim().toLocaleLowerCase();
   const text = String(defaultValue).trim().toLocaleLowerCase();
   if (!value || text === value) return !!value;
-  return (text.match(/-?\d+(?:\.\d+)?|[a-z][a-z0-9_-]*/gi) ?? []).some((token) => token.toLocaleLowerCase() === value);
+  const defaultTokens = text.match(/-?\d+(?:\.\d+)?|[a-z][a-z0-9_-]*/gi) ?? [];
+  if (defaultTokens.some((token) => token.toLocaleLowerCase() === value)) return true;
+  const optionPrefix = optionLabel.split(/\s+[-–—]\s+/)[0];
+  const prefixTokens = optionPrefix.match(/-?\d+(?:\.\d+)?|[a-z][a-z0-9_-]*/gi) ?? [];
+  return defaultTokens.some((token) => prefixTokens.some((prefix) => prefix.toLocaleLowerCase() === token.toLocaleLowerCase()));
 }
 
 /** Very compact list: code, default value and option values only. */
@@ -190,7 +194,7 @@ export function SimpleTable({ rows, renderCode, onOpenSidebar, activeId }: { row
     const row = tableRef.current?.querySelector<HTMLTableRowElement>(`tr[data-parameter-id="${activeId}"]`);
     if (!row) return;
     row.focus({ preventScroll: true });
-    row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    row.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }, [activeId]);
   return (
     <table ref={tableRef} className="cv-table">
@@ -200,7 +204,7 @@ export function SimpleTable({ rows, renderCode, onOpenSidebar, activeId }: { row
           <tr key={r.id} data-parameter-id={r.id} tabIndex={activeId === r.id ? -1 : undefined} className={activeId === r.id ? 'peek-current' : undefined}>
             <td className="code cv-code-cell">{renderCode ? renderCode(r) : r.code}{onOpenSidebar && <button type="button" className="small icon-only cv-sidebar-btn" aria-label={`Open ${r.code} in sidebar`} title="Open in sidebar" onClick={() => onOpenSidebar(r)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M14 4v16" /></svg></button>}</td>
             <td className="cv-default">{r.default_value ?? <span className="faint">&mdash;</span>}</td>
-            <td>{r.options?.length ? r.options.map((o, i) => <div key={i} className="cv-opt"><span className={`cv-val code ${isDefaultOption(r.default_value, o.value) ? 'cv-selected' : ''}`}>{o.value}</span><span>{o.label}</span></div>) : <><span className="cv-options-desktop faint">&mdash;</span><span className="cv-options-mobile cv-mobile-default"><span className="cv-val code">{r.default_value ?? <>&mdash;</>}</span></span></>}</td>
+            <td>{r.options?.length ? r.options.map((o, i) => <div key={i} className="cv-opt"><span className={`cv-val code ${isDefaultOption(r.default_value, o.value, o.label) ? 'cv-selected' : ''}`}>{o.value}</span><span>{o.label}</span></div>) : <><span className="cv-options-desktop faint">&mdash;</span><span className="cv-options-mobile cv-mobile-default"><span className="cv-val code">{r.default_value ?? <>&mdash;</>}</span></span></>}</td>
           </tr>
         ))}
         {!rows.length && <tr><td colSpan={3} className="empty">No parameters on this page.</td></tr>}

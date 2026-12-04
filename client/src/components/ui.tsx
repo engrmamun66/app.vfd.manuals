@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 
@@ -92,25 +92,47 @@ export function Crumbs({ items }: { items: { label: ReactNode; to?: string }[] }
 /** ⓘ help icon with compact explanation and an "Explore More" link. */
 export function InfoIcon({ title, text, more }: { title?: string; text: ReactNode; more?: string }) {
   const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState<{ left: number; top: number } | null>(null);
   const ref = useRef<HTMLSpanElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const popRef = useRef<HTMLDivElement>(null);
+  const place = () => {
+    const anchor = buttonRef.current?.getBoundingClientRect();
+    const popup = popRef.current?.getBoundingClientRect();
+    if (!anchor || !popup) return;
+    const left = Math.max(12, Math.min(anchor.left, window.innerWidth - popup.width - 12));
+    const below = anchor.bottom + 8;
+    const top = below + popup.height <= window.innerHeight - 12 ? below : Math.max(12, anchor.top - popup.height - 8);
+    setPosition((current) => current?.left === left && current.top === top ? current : { left, top });
+  };
   useEffect(() => {
     if (!open) return;
-    const close = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const close = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && !popRef.current?.contains(e.target as Node) && setOpen(false);
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     document.addEventListener('mousedown', close);
     document.addEventListener('keydown', esc);
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
     return () => {
       document.removeEventListener('mousedown', close);
       document.removeEventListener('keydown', esc);
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
     };
   }, [open]);
+  useLayoutEffect(() => { if (open) place(); }, [open]);
   return (
     <span className="pop-anchor" ref={ref}>
-      <button className="info-btn ghost" aria-label={`Help: ${title ?? 'explanation'}`} aria-expanded={open} onClick={() => setOpen(!open)} type="button">
+      <button ref={buttonRef} className="info-btn ghost" aria-label={`Help: ${title ?? 'explanation'}`} aria-expanded={open} onClick={() => {
+        if (open) { setOpen(false); return; }
+        const rect = buttonRef.current?.getBoundingClientRect();
+        if (rect) setPosition({ left: Math.max(12, Math.min(rect.left, window.innerWidth - 332)), top: rect.bottom + 8 });
+        setOpen(true);
+      }} type="button">
         ⓘ
       </button>
-      {open && (
-        <div className="popover" role="dialog" style={{ top: '100%', left: 0 }}>
+      {open && createPortal(
+        <div ref={popRef} className="popover info-popover" role="dialog" style={position ? { left: position.left, top: position.top } : { left: -9999, top: 0, visibility: 'hidden' }}>
           {title && <b>{title}</b>}
           <div>{text}</div>
           {more && (
@@ -118,7 +140,8 @@ export function InfoIcon({ title, text, more }: { title?: string; text: ReactNod
               <Link to={more} onClick={() => setOpen(false)}>Explore More →</Link>
             </div>
           )}
-        </div>
+        </div>,
+        document.body,
       )}
     </span>
   );

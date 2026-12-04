@@ -101,6 +101,24 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
   }, [sticky, stickyTop]);
   const incomingOpen = incomingSel ? incoming.find((i) => incomingKey(i) === incomingSel) : undefined;
   const activeIdx = incomingOpen ? models.length + 1 + incoming.indexOf(incomingOpen) : selected === null ? 0 : models.findIndex((m) => m.id === selected) + 1;
+  useEffect(() => {
+    const onModelArrow = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')) return;
+      const tabs = wrapRef.current?.querySelectorAll<HTMLButtonElement>('button[role="tab"][data-i]');
+      if (!tabs?.length) return;
+      const overlays = document.querySelectorAll<HTMLElement>('.peek-bg:not(.closing), .modal-bg:not(.closing), .fs-modal:not(.closing)');
+      const topOverlay = overlays[overlays.length - 1];
+      if (topOverlay && !topOverlay.contains(wrapRef.current)) return;
+      const current = Array.from(tabs).findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
+      const destination = tabs[current + (e.key === 'ArrowLeft' ? -1 : 1)];
+      e.preventDefault();
+      destination?.click();
+    };
+    document.addEventListener('keydown', onModelArrow);
+    return () => document.removeEventListener('keydown', onModelArrow);
+  }, []);
   let ordered = rows;
   if (rows) { // the row with the selected tab goes last (touches the content), the others keep their order above it
     const at = rows.findIndex((r) => r.includes(activeIdx));
