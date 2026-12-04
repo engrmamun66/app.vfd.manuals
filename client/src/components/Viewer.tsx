@@ -8,7 +8,7 @@ import { get } from '../lib/api';
 import { useAuth, useUiSettings } from '../lib/auth';
 import { Annotatable, AnnotationScope } from './Annotatable';
 import { usePremium } from '../lib/premium';
-import { ErrorBox, Loading, QuoteBadge, Spinner, useAnimatedClose, useAsync } from './ui';
+import { ErrorBox, QuoteBadge, useAnimatedClose, useAsync } from './ui';
 
 /** Resizable two-pane layout. Ratio/enabled state persisted per user in SQLite via settings. */
 export function SplitView({ enabled, left, right, leftTitle, rightTitle }: { enabled: boolean; left: ReactNode; right: ReactNode; leftTitle: string; rightTitle: ReactNode }) {
@@ -139,8 +139,18 @@ function TextOverlay({ revisionId, page, quote }: { revisionId: number; page: nu
   );
 }
 
+function PageViewerSkeleton() {
+  return (
+    <div className="pv-skeleton" role="status" aria-label="Loading manual page">
+      <div className="pv-skeleton-heading"><span className="sk" /><span className="sk" /></div>
+      <div className="pv-skeleton-controls"><span className="sk" /><span className="sk" /><span className="sk" /></div>
+      <div className="page-img-wrap pv-page-loading"><div className="pv-image-skeleton"><span className="sk" /></div></div>
+    </div>
+  );
+}
+
 /** Original manufacturer page: image (zoom/pan) and extracted text (annotatable). Never replaces the image with OCR. */
-export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuote, compact, overlay, inModal, headSlot }: { revisionId: number; page: number; onPage?: (p: number) => void; quoteMatch?: string | null; highlightQuote?: string | null; compact?: boolean; overlay?: boolean; inModal?: boolean; headSlot?: HTMLElement | null }) {
+export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuote, compact, overlay, inModal, headSlot, resetShortcut }: { revisionId: number; page: number; onPage?: (p: number) => void; quoteMatch?: string | null; highlightQuote?: string | null; compact?: boolean; overlay?: boolean; inModal?: boolean; headSlot?: HTMLElement | null; resetShortcut?: boolean }) {
   const [full, setFull] = useState(false);
   const { textMappingLocked, highlightLocked } = usePremium(); // Super Admin sets these in Premium Settings
   const mapOn = !textMappingLocked;
@@ -179,13 +189,15 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
       if (e.key === 'ArrowLeft' && page > 1) { e.preventDefault(); onPage(page - 1); }
       else if (e.key === 'ArrowRight' && page < pageCount) { e.preventDefault(); onPage(page + 1); }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
   }, [onPage, page, pageCount]);
   if (error) return <ErrorBox e={error} />;
-  if (loading || !data) return <Loading what="Loading page" />;
+  if (!data) return <PageViewerSkeleton />;
   const rev = data.revision;
   const p = data.page;
+  const pageMatches = Number(data.revision.id) === Number(revisionId) && Number(p.page_index) === Number(page);
+  const pageLoading = loading || !pageMatches;
   const scale = zoom <= 1 ? 1.5 : zoom <= 2 ? 2.5 : 3;
   const imgSrc = `/api/revisions/${revisionId}/pages/${page}/image?scale=${scale}`;
   const imgLoaded = loadedSrc === imgSrc;
@@ -193,10 +205,11 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   {!compact && <div className="row between" style={{ marginBottom: 8 }}>
     <div>
       <b>{rev.title}</b>
-      <div className="small-text muted">
-        {rev.revision_label ? `Rev ${rev.revision_label} · ` : ''}PDF page {page}/{rev.page_count}
-        {p.printed_page ? ` · printed page ${p.printed_page}` : ' · printed page not verified'}
-        {' · '}text: {p.text_source === 'pdf-text' ? 'PDF text layer' : p.text_source === 'ocr' ? `OCR (${p.ocr_confidence ? Math.round(p.ocr_confidence) + '% conf.' : 'unverified'})` : 'none'}
+      <div className="pv-page-meta">
+        <span>{rev.revision_label ? `Revision ${rev.revision_label}` : 'Revision unlabelled'}</span>
+        <span>PDF page {page} of {rev.page_count}</span>
+        <span>{!pageMatches ? 'Loading page details' : p.printed_page ? `Printed page ${p.printed_page}` : 'Printed page unverified'}</span>
+        {pageMatches && <span>{p.text_source === 'pdf-text' ? 'PDF text layer' : p.text_source === 'ocr' ? `OCR ${p.ocr_confidence ? Math.round(p.ocr_confidence) + '% confidence' : 'unverified'}` : 'No text layer'}</span>}
       </div>
     </div>
   </div>}
@@ -208,9 +221,10 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   </>);
   const controlsEl = (
   <div className="row" style={{ marginBottom: 8 }}>
-    <button className="small" disabled={!onPage || page <= 1} title="Previous page (←)" onClick={() => onPage?.(page - 1)} aria-label="Previous page">← <span className="pv-lbl">Prev page</span></button>
-    <button className="small" disabled={!onPage || page >= rev.page_count} title="Next page (→)" onClick={() => onPage?.(page + 1)} aria-label="Next page"><span className="pv-lbl">Next page</span> →</button>
+    <button type="button" className="small" disabled={!onPage || page <= 1} title="Previous page (←)" onClick={() => onPage?.(page - 1)} aria-label="Previous page">← <span className="pv-lbl">Prev page</span></button>
+    <button type="button" className="small" disabled={!onPage || page >= rev.page_count} title="Next page (→)" onClick={() => onPage?.(page + 1)} aria-label="Next page"><span className="pv-lbl">Next page</span> →</button>
     <span className="small-text" style={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }} title="Current page / total pages">{page}/{rev.page_count}</span>
+    {resetShortcut && <span className="small-text muted pv-reset-hint">Press 0 to reset</span>}
     <span className="viewer-actions">
       {!inModal && quoteMatch !== undefined && quoteMatch !== 'normalized' && <QuoteBadge s={quoteMatch} />}
       <PdfSplitButton revisionId={revisionId} label={rev.title ?? 'manual'} page={page} />
@@ -222,12 +236,16 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   return (
     <div>
       {inHead ? createPortal(<div className="pv-head-bar">{headerEl}{controlsEl}</div>, headSlot!) : <>{headerEl}{quoteEl}{controlsEl}</>}
-      {tab === 'image' ? (
+      {pageLoading ? (
+        <div className="page-img-wrap pv-page-loading" aria-busy="true" role="status" aria-label={`Loading page ${page}`}>
+          <div className="pv-image-skeleton"><span className="sk" /></div>
+        </div>
+      ) : tab === 'image' ? (
         imgErr ? (
           <div className="err">The page image could not be rendered. The original file may be missing — check the Documentation Library.</div>
         ) : (
           <div className="page-img-wrap" aria-busy={!imgLoaded} style={!imgLoaded ? { minHeight: 'calc(100vh - 220px)', position: 'relative' } : undefined}>
-            {!imgLoaded && <Spinner label="Loading page image…" overlay />}
+            {!imgLoaded && <div className="pv-image-skeleton" role="status" aria-label={`Loading page image ${page}`}><span className="sk" /></div>}
             <div style={{ position: 'relative', width: `${zoom * 100}%`, minWidth: '50%' }}>
               <img key={imgSrc} src={imgSrc} alt={`Manufacturer manual page ${page}`} style={{ display: 'block', width: '100%', opacity: imgLoaded ? 1 : 0, transition: 'opacity .2s ease' }} onLoad={() => setLoadedSrc(imgSrc)} onError={() => setImgErr(true)} ref={(el) => { if (el?.complete && el.naturalWidth > 0 && loadedSrc !== imgSrc) setLoadedSrc(imgSrc); }} />
               {overlay && mapOn && imgLoaded && <TextOverlay revisionId={revisionId} page={page} quote={hlOn ? highlightQuote : null} />}

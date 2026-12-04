@@ -107,7 +107,6 @@ export function KnowledgePage() {
                         {r.remedy && <p><b>Remedy:</b> {r.remedy}</p>}
                         {r.section && <p className="small-text muted">Section: {r.section}</p>}
                         {r.details && <pre className="mono small-text" style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{JSON.stringify(r.details, null, 2)}</pre>}
-                        {!r.cause && !r.remedy && !r.details && !r.description && <span className="muted">No further detail recorded.</span>}
                         <ManualPages pages={r.pages ?? []} quote={r.evidence_quote} quotePage={r.page_index} quoteRevision={r.revision_id} />
                       </Slide>
                     </td></tr>)}
@@ -124,19 +123,33 @@ export function KnowledgePage() {
 /** The raw manual page images of a topic: one tab per page (primary first), shown with the standard page viewer. */
 function ManualPages({ pages, quote, quotePage, quoteRevision }: { pages: { revision_id: number; page_index: number; printed_page: string | null; role: string }[]; quote?: string | null; quotePage?: number | null; quoteRevision?: number | null }) {
   const [sel, setSel] = useState(0);
+  const [viewPage, setViewPage] = useState<number | null>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== '0' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      e.preventDefault();
+      setSel(0);
+      setViewPage(pages[0]?.page_index ?? null);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [pages]);
   if (!pages.length) return <p className="small-text faint">No manual page is linked to this topic.</p>;
   const cur = pages[Math.min(sel, pages.length - 1)];
   return (
-    <div style={{ marginTop: 10 }} onClick={(e) => e.stopPropagation()}>
-      <div className="row" style={{ marginBottom: 6, flexWrap: 'wrap' }} role="tablist" aria-label="Manual pages">
-        <span className="small-text muted">Manual pages ({pages.length}):</span>
+    <div className="manual-source" onClick={(e) => e.stopPropagation()}>
+      <div className="manual-source-pages" role="tablist" aria-label="Manual pages">
+        <div className="manual-source-label"><b>Source pages</b><span className="small-text muted">{pages.length} linked {pages.length === 1 ? 'page' : 'pages'}</span></div>
         {pages.map((pg, i) => (
-          <button key={pg.page_index} role="tab" aria-selected={i === sel} className={i === sel ? 'primary small' : 'small'} onClick={() => setSel(i)} title={pg.role === 'primary' ? 'Main page of this topic' : 'Related / continuation page'}>
+          <button key={pg.page_index} role="tab" aria-selected={i === sel} className={i === sel ? 'primary small' : 'small'} onClick={() => { setSel(i); setViewPage(pg.page_index); }} title={`${pg.role === 'primary' ? 'Main source page' : 'Related source page'} - PDF page ${pg.page_index}${pg.printed_page ? ` ? printed page ${pg.printed_page}` : ''}`}>
             p.{pg.printed_page ?? pg.page_index}{pg.role === 'primary' ? ' ★' : ''}
           </button>
         ))}
       </div>
-      <PageViewer overlay revisionId={cur.revision_id} page={cur.page_index} highlightQuote={cur.page_index === quotePage && cur.revision_id === quoteRevision ? quote : null} onPage={(p) => setSel((i) => (p > cur.page_index ? Math.min(i + 1, pages.length - 1) : Math.max(i - 1, 0)))} />
+      <PageViewer overlay revisionId={cur.revision_id} page={viewPage ?? cur.page_index} highlightQuote={cur.page_index === quotePage && cur.revision_id === quoteRevision ? quote : null} onPage={setViewPage} resetShortcut />
     </div>
   );
 }
