@@ -35,8 +35,8 @@ export function PageMenu({ hasNote, onCompact, onNote, onSort, simpleOn, onSimpl
   const leave = () => { clearTimeout(timer.current); if (!pinned) timer.current = setTimeout(() => setOpen(false), 220); };
   return (
     <div ref={box} className="pm" onMouseEnter={enter} onMouseLeave={leave}>
-      <button type="button" className="small icon-only pm-btn" aria-haspopup="menu" aria-expanded={open} aria-label="Page menu" title="Page menu" onClick={() => { if (pinned) shut(); else { setPinned(true); setOpen(true); } }}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+      <button type="button" className="small pm-btn" aria-haspopup="menu" aria-expanded={open} aria-label="Page menu" title="Page menu" onClick={() => { if (pinned) shut(); else { setPinned(true); setOpen(true); } }}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg><span className="pm-lbl">Page Menu</span>
       </button>
       {open && (
         <div className="pm-pop" role="menu">

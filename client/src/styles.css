@@ -1643,3 +1643,5 @@ label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; fo
   .row.params-filters:has(> .searchbox) > .star-group button svg { width: 10px; height: 10px; }
   .row.params-filters:has(> span:last-child) .pm-btn { padding: 3px 7px; min-height: 28px; }
 }
+.pm-btn { display: inline-flex; align-items: center; gap: 8px; }
+@media (max-width: 960px) { .pm-lbl { display: none; } }
