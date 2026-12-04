@@ -267,6 +267,9 @@ function ShellInner() {
   const loc = useLocation();
   const { status: premStatus, openPlans: openPlansNow } = usePremium();
   const mainRef = useRef<HTMLDivElement>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
+  const [savedSidebarScroll] = useState(() => { try { const n = Number(localStorage.getItem('sidebar-scroll-top')); return Number.isFinite(n) && n > 0 ? n : 0; } catch { return 0; } });
+  const sidebarScrollRestored = useRef(false);
   const splitRef = useRef({ settings, updateSettings });
   splitRef.current = { settings, updateSettings };
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -296,6 +299,9 @@ function ShellInner() {
     if (!st || !isMobile) return;
     const dx = e.changedTouches[0].clientX - st.x, dy = e.changedTouches[0].clientY - st.y;
     if (dx < -50 && Math.abs(dx) > Math.abs(dy) * 1.5) setNavOpen(false);
+  };
+  const saveSidebarScroll = (e: React.UIEvent<HTMLElement>) => {
+    try { localStorage.setItem('sidebar-scroll-top', String(e.currentTarget.scrollTop)); } catch { /* ignore */ }
   };
   // the Superadmin Panel button returns to the last Super Admin page that was open
   const [lastAdmin, setLastAdmin] = useState<string>(() => { try { const v = localStorage.getItem('last_admin_route') || ''; return isAdminPath(v.split('?')[0]) ? v : ADMIN_HOME; } catch { return ADMIN_HOME; } });
@@ -337,6 +343,25 @@ function ShellInner() {
   }, [here]); // eslint-disable-line react-hooks/exhaustive-deps
   // sidebar filter: while typing, every section opens and only matching items stay
   const [navQ, setNavQ] = useState('');
+  useEffect(() => {
+    if (!savedSidebarScroll || sidebarScrollRestored.current) return;
+    const el = sidebarRef.current;
+    if (!el) return;
+    let frames = 0;
+    let frame = 0;
+    const restore = () => {
+      const max = Math.max(0, el.scrollHeight - el.clientHeight);
+      if (max >= savedSidebarScroll || frames >= 30) {
+        el.scrollTop = Math.min(savedSidebarScroll, max);
+        sidebarScrollRestored.current = true;
+      } else {
+        frames += 1;
+        frame = requestAnimationFrame(restore);
+      }
+    };
+    frame = requestAnimationFrame(restore);
+    return () => cancelAnimationFrame(frame);
+  }, [savedSidebarScroll, sections, secState, rail, catsOpen, navQ, mine.categories.length]);
   const q = navQ.trim().toLowerCase();
   const hit = (label: string) => label.toLowerCase().includes(q);
   const showCats = catsOpen || !!q;
@@ -415,7 +440,7 @@ function ShellInner() {
     )}
     <div className={`app ${!isMobile && collapsed ? 'collapsed' : ''} ${isMobile && navOpen ? 'nav-open' : ''}`}>
       {isMobile && navOpen && <div className="nav-backdrop" onClick={() => setNavOpen(false)} onTouchStart={swipeStart} onTouchEnd={swipeEnd} aria-hidden="true" />}
-      <aside className="sidebar" onTouchStart={swipeStart} onTouchEnd={swipeEnd} aria-label="Main navigation" aria-hidden={isMobile ? !navOpen : undefined}>
+      <aside ref={sidebarRef} className="sidebar" onScroll={saveSidebarScroll} onTouchStart={swipeStart} onTouchEnd={swipeEnd} aria-label="Main navigation" aria-hidden={isMobile ? !navOpen : undefined}>
         <div className="nav-sticky">
         <Link to="/" className="brand" title="Go to Dashboard" aria-label="VFD Knowledge Base — go to Dashboard"><span className="brand-flip" aria-hidden="true"><img src="/favicon.svg" alt="" width="34" height="34" className="brand-logo bf-front" /><img src="/neta-logo.jpg" alt="" width="34" height="34" className="brand-logo bf-back" /><i className="bf-side bf-right" /><i className="bf-side bf-left" /></span><div className="brand-txt"><b>VFD Knowledge Base</b><span className="brand-powered" aria-label="Powered by NETA"><span className="bp-text" aria-hidden="true">{Array.from('Powered by NETA').map((c, k) => <em key={k} style={{ animationDelay: `${k * 0.09}s` }}>{c === ' ' ? ' ' : c}</em>)}</span><span className="bp-lines" aria-hidden="true"><i className="bp-line" /><i className="bp-line" /><i className="bp-line" /></span></span></div></Link>
         <div className="nav-filter"><SearchBox icon="filter" placeholder="Filter menu…" value={navQ} onChange={setNavQ} aria-label="Filter menu" onKeyDown={(e) => { if (e.key === 'Escape') setNavQ(''); if (e.key === 'Enter' && firstMatch) { nav(firstMatch); setNavQ(''); } }} />
