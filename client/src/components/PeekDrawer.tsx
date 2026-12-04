@@ -102,13 +102,15 @@ export function PeekDrawer({ to, title, items, index, selectedModel, onClose, on
           </div>}
           <iframe ref={iframeRef} key={src} className="peek-frame" src={src} title={title ?? 'Preview'} onLoad={(e) => { try {
             const doc = e.currentTarget.contentDocument;
-            doc?.addEventListener('keydown', handleNavigationKey, true);
-            doc?.addEventListener('keydown', (event) => {
-              if (event.key !== 'Escape' || doc.querySelector('[role="dialog"], .modal-bg, .fs-modal')) return;
-              event.preventDefault();
-              event.stopImmediatePropagation();
-              closeRef.current();
-            }, true);
+            if (doc) {
+              doc.addEventListener('keydown', handleNavigationKey, true);
+              doc.addEventListener('keydown', (event) => {
+                if (event.key !== 'Escape' || doc.querySelector('[role="dialog"], .modal-bg, .fs-modal')) return;
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                closeRef.current();
+              }, true);
+            }
           } catch { /* cross-origin frames cannot receive shortcuts */ } setFrameLoading(false); }} />
         </div>
       </aside>
