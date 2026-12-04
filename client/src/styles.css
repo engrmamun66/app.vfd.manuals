@@ -1642,6 +1642,7 @@ label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; fo
 /* compact view: option rows, value badge with a gap before the text */
 .cv-opt { display: flex; align-items: baseline; gap: 10px; padding: 1px 0; line-height: 1.3; }
 .cv-opt > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.cv-opt.cv-opt-selected { padding: 3px 8px; margin: 0 -8px; border-left: 3px solid var(--accent, var(--fg)); border-radius: 3px; background: var(--bg-hover); }
 .cv-val { flex: none; min-width: 22px; text-align: center; padding: 0 5px; border: 1px solid var(--line-strong, var(--line)); border-radius: 6px; font-size: 12.5px; line-height: 1.5; }
 .cv-table td, .cv-table th { padding: 3px 8px; }
 .cv-code-cell { position: relative; min-width: 76px; padding-bottom: 40px !important; }
@@ -1653,6 +1654,8 @@ label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; fo
 .cv-sidebar-btn svg { display: block; stroke-width: 1.5; }
 .cv-options-mobile { display: none; }
 .cv-val.cv-selected, .exp-val.cv-selected { color: var(--inv-fg); background: var(--inv-bg); border-color: var(--inv-bg); font-weight: 700; }
+.cv-val.cv-related { background: var(--bg-alt); border-color: var(--line-strong, var(--line)); color: var(--fg); }
+.cv-match-text { padding: 0 2px; border-radius: 2px; background: rgba(127,127,127,.22); color: inherit; }
 .cv-mobile-default { display: none; }
 @media (max-width: 640px) {
   .cv-table .cv-default { display: none; }

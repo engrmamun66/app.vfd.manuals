@@ -173,16 +173,40 @@ export function PageNoteModal({ path, title, initial, onClose, onSaved }: { path
 
 export interface CompactRow { id: number; code: string; default_value: string | null; options?: { value: string; label: string }[] | null }
 
+function defaultValueTokens(defaultValue: string | null) {
+  return defaultValue?.toLocaleLowerCase().match(/-?\d+(?:\.\d+)?|[a-z][a-z0-9_-]*/gi) ?? [];
+}
+
 function isDefaultOption(defaultValue: string | null, optionValue: string, optionLabel: string) {
   if (defaultValue == null) return false;
   const value = String(optionValue).trim().toLocaleLowerCase();
   const text = String(defaultValue).trim().toLocaleLowerCase();
   if (!value || text === value) return !!value;
-  const defaultTokens = text.match(/-?\d+(?:\.\d+)?|[a-z][a-z0-9_-]*/gi) ?? [];
+  const defaultTokens = defaultValueTokens(defaultValue);
   if (defaultTokens.some((token) => token.toLocaleLowerCase() === value)) return true;
   const optionPrefix = optionLabel.split(/\s+[-–—]\s+/)[0];
   const prefixTokens = optionPrefix.match(/-?\d+(?:\.\d+)?|[a-z][a-z0-9_-]*/gi) ?? [];
   return defaultTokens.some((token) => prefixTokens.some((prefix) => prefix.toLocaleLowerCase() === token.toLocaleLowerCase()));
+}
+
+function renderDefaultTextMatches(label: string, defaultValue: string | null) {
+  const tokens = [...new Set(defaultValueTokens(defaultValue))].sort((a, b) => b.length - a.length);
+  if (!tokens.length) return label;
+  const escaped = tokens.map((token) => token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const re = new RegExp(`(^|[^a-z0-9])(${escaped.join('|')})(?=$|[^a-z0-9])`, 'gi');
+  const parts: React.ReactNode[] = [];
+  let cursor = 0;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(label)) !== null) {
+    const start = match.index + match[1].length;
+    const end = start + match[2].length;
+    if (start > cursor) parts.push(label.slice(cursor, start));
+    parts.push(<mark key={start} className="cv-match-text">{label.slice(start, end)}</mark>);
+    cursor = end;
+  }
+  if (!parts.length) return label;
+  if (cursor < label.length) parts.push(label.slice(cursor));
+  return parts;
 }
 
 /** Very compact list: code, default value and option values only. */
@@ -204,7 +228,18 @@ export function SimpleTable({ rows, renderCode, onOpenSidebar, activeId }: { row
           <tr key={r.id} data-parameter-id={r.id} tabIndex={activeId === r.id ? -1 : undefined} className={activeId === r.id ? 'peek-current' : undefined}>
             <td className="code cv-code-cell">{renderCode ? renderCode(r) : r.code}{onOpenSidebar && <button type="button" className="small icon-only cv-sidebar-btn" aria-label={`Open ${r.code} in sidebar`} title="Open in sidebar" onClick={() => onOpenSidebar(r)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M14 4v16" /></svg></button>}</td>
             <td className="cv-default">{r.default_value ?? <span className="faint">&mdash;</span>}</td>
-            <td>{r.options?.length ? r.options.map((o, i) => <div key={i} className="cv-opt"><span className={`cv-val code ${isDefaultOption(r.default_value, o.value, o.label) ? 'cv-selected' : ''}`}>{o.value}</span><span>{o.label}</span></div>) : <><span className="cv-options-desktop faint">&mdash;</span><span className="cv-options-mobile cv-mobile-default"><span className="cv-val code">{r.default_value ?? <>&mdash;</>}</span></span></>}</td>
+            <td>{r.options?.length ? (() => {
+              const matches = r.options.map((o) => isDefaultOption(r.default_value, o.value, o.label));
+              const primary = matches.indexOf(true);
+              return r.options.map((o, i) => {
+                const matched = matches[i];
+                const selected = matched && i === primary;
+                return <div key={i} className={`cv-opt ${selected ? 'cv-opt-selected' : ''}`}>
+                  <span className={`cv-val code ${selected ? 'cv-selected' : matched ? 'cv-related' : ''}`}>{o.value}</span>
+                  <span>{matched ? renderDefaultTextMatches(o.label, r.default_value) : o.label}</span>
+                </div>;
+              });
+            })() : <><span className="cv-options-desktop faint">&mdash;</span><span className="cv-options-mobile cv-mobile-default"><span className="cv-val code">{r.default_value ?? <>&mdash;</>}</span></span></>}</td>
           </tr>
         ))}
         {!rows.length && <tr><td colSpan={3} className="empty">No parameters on this page.</td></tr>}
