@@ -64,7 +64,7 @@ export function PeekProvider({ children }: { children: ReactNode }) {
 export function useRowPeek() {
   const open = useContext(PeekCtx);
   const peekClick = (e: React.MouseEvent<HTMLElement>, to: string, title: string) => {
-    if ((e.target as HTMLElement).closest('a, button, input, select, textarea, summary, label, [role="button"], [role="menuitem"], [role="switch"]')) return;
+    if ((e.target as HTMLElement).closest('a, button, input, select, textarea, summary, label, [data-annotation-target], [role="button"], [role="menuitem"], [role="switch"]')) return;
     if (window.getSelection()?.toString()) return; // the user is selecting text
     open({ to, title });
   };

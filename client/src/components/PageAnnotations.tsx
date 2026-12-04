@@ -244,7 +244,7 @@ function PageAnnotationsOn() {
   // click on a highlighted text → annotation panel
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
-      if (!hits.current.length || window.getSelection()?.toString()) return;
+      if (!hits.current.length) return;
       const t = e.target as Element | null;
       if (!t || !(t.closest('.main .page') || t.closest(PTL)) || t.closest('a,button,input,select,textarea,.annot-host,.sel-menu')) return;
       const doc = document as any;
@@ -254,10 +254,15 @@ function PageAnnotationsOn() {
       else if (doc.caretRangeFromPoint) { const r = doc.caretRangeFromPoint(e.clientX, e.clientY); node = r?.startContainer ?? null; offset = r?.startOffset ?? 0; }
       if (!node) return;
       const found = hits.current.filter((h) => { try { return h.range.isPointInRange(node!, offset); } catch { return false; } });
-      if (found.length) setPanel(found.flatMap((h) => h.anns));
+      if (found.length) {
+        e.preventDefault();
+        e.stopPropagation();
+        window.getSelection()?.removeAllRanges();
+        setPanel(found.flatMap((h) => h.anns));
+      }
     };
-    document.addEventListener('click', onClick);
-    return () => document.removeEventListener('click', onClick);
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
   }, []);
 
   const url = (loc.pathname + loc.search).replace(/([?&])ann=\d+&?/, '$1').replace(/[?&]$/, ''); // a saved address never carries the scroll target of an earlier visit

@@ -221,14 +221,15 @@ export function Annotatable({ contentKey, text, as = 'div', className, children 
             key={i}
             className={`annot ${showBg && top ? `c-${top}` : 'nobg'} ${g.anns.length > 1 ? 'multi' : ''} ${own ? 'own' : 'other'} ${g.anns.some((a) => a.comment) ? 'cmt' : ''}`}
             style={showBg && colors.length > 1 ? { backgroundImage: `linear-gradient(90deg, ${colors.map((c, k) => `var(--hl-${c}) ${(k * 100) / colors.length}% ${((k + 1) * 100) / colors.length}%`).join(',')})` } : undefined}
+            data-annotation-target="true"
             role="button"
             tabIndex={0}
             aria-label={`Annotated text, ${g.anns.length} annotation(s)`}
             onClick={(e) => {
               e.stopPropagation();
-              if (!window.getSelection()?.toString()) setPanel(g.anns);
+              setPanel(g.anns);
             }}
-            onKeyDown={(e) => e.key === 'Enter' && setPanel(g.anns)}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); setPanel(g.anns); } }}
           >
             {t}
           </span>
