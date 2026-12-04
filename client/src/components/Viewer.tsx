@@ -234,6 +234,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
         return;
       }
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || key === 'a' || key === 'd') {
+        if (document.documentElement.classList.contains('embed') && document.querySelector('.mt-wrap')) return;
         clearDigits();
         const delta = e.key === 'ArrowLeft' || key === 'a' ? -1 : 1;
         const targetPage = current.page + delta;

@@ -103,7 +103,10 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
   const activeIdx = incomingOpen ? models.length + 1 + incoming.indexOf(incomingOpen) : selected === null ? 0 : models.findIndex((m) => m.id === selected) + 1;
   useEffect(() => {
     const onModelArrow = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+      const key = e.key.toLowerCase();
+      const direction = e.key === 'ArrowLeft' || key === 'a' || e.code === 'KeyA' ? -1 : e.key === 'ArrowRight' || key === 'd' || e.code === 'KeyD' ? 1 : 0;
+      if (!direction) return;
       const target = e.target as HTMLElement | null;
       if (target?.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')) return;
       const tabs = wrapRef.current?.querySelectorAll<HTMLButtonElement>('button[role="tab"][data-i]');
@@ -112,9 +115,10 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
       const topOverlay = overlays[overlays.length - 1];
       if (topOverlay && !topOverlay.contains(wrapRef.current)) return;
       const current = Array.from(tabs).findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
-      const destination = tabs[current + (e.key === 'ArrowLeft' ? -1 : 1)];
+      const destination = tabs[current + direction];
+      if (!destination) return;
       e.preventDefault();
-      destination?.click();
+      destination.click();
     };
     document.addEventListener('keydown', onModelArrow);
     return () => document.removeEventListener('keydown', onModelArrow);

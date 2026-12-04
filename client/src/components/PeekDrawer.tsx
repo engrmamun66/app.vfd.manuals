@@ -17,6 +17,7 @@ export function PeekDrawer({ to, title, items, index, selectedModel, onClose, on
   const [width, setWidth] = useState(readWidth);
   const [dragging, setDragging] = useState(false);
   const [frameLoading, setFrameLoading] = useState(true);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
   const widthRef = useRef(width);
   widthRef.current = width;
   const navigationRef = useRef<(direction: 'prev' | 'next') => boolean>(() => false);
@@ -36,10 +37,35 @@ export function PeekDrawer({ to, title, items, index, selectedModel, onClose, on
     const direction = key === 'arrowup' || key === 'w' ? 'prev' : key === 'arrowdown' || key === 's' ? 'next' : null;
     if (direction && navigationRef.current(direction)) e.preventDefault();
   };
+  const handleDrawerTabKey = (e: KeyboardEvent): boolean => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat) return false;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')) return false;
+    const key = e.key.toLowerCase();
+    const direction = key === 'arrowleft' || key === 'a' || e.code === 'KeyA' ? -1 : key === 'arrowright' || key === 'd' || e.code === 'KeyD' ? 1 : 0;
+    if (!direction) return false;
+    const doc = iframeRef.current?.contentDocument;
+    if (!doc) return false;
+    // These are the record tabs (Details / Explanation / Manual page), not the
+    // model tabs above them. The keyboard event runs in the embedded document.
+    const tabs = Array.from(doc.querySelectorAll<HTMLButtonElement>('.tabs[role="tablist"] > button[role="tab"]'));
+    if (!tabs.length) return false;
+    const current = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
+    if (current < 0) return false;
+    const destination = tabs[current + direction];
+    if (!destination) return false;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    destination.click();
+    return true;
+  };
   useEffect(() => {
-    const keydown = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); else handleNavigationKey(e); };
-    document.addEventListener('keydown', keydown);
-    return () => document.removeEventListener('keydown', keydown);
+    const keydown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close();
+      else if (!handleDrawerTabKey(e)) handleNavigationKey(e);
+    };
+    document.addEventListener('keydown', keydown, true);
+    return () => document.removeEventListener('keydown', keydown, true);
   }, [close, items, index]);
   const clamp = (w: number) => Math.min(Math.max(MIN_W, w), Math.max(MIN_W, window.innerWidth - 40));
   const startDrag = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -72,7 +98,7 @@ export function PeekDrawer({ to, title, items, index, selectedModel, onClose, on
             <span className="sk" style={{ width: '100%', height: 42 }} />
             <span className="sk" style={{ width: '68%', height: 42 }} />
           </div>}
-          <iframe key={src} className="peek-frame" src={src} title={title ?? 'Preview'} onLoad={(e) => { try { e.currentTarget.contentDocument?.addEventListener('keydown', handleNavigationKey, true); } catch { /* cross-origin frames cannot receive shortcuts */ } setFrameLoading(false); }} />
+          <iframe ref={iframeRef} key={src} className="peek-frame" src={src} title={title ?? 'Preview'} onLoad={(e) => { try { e.currentTarget.contentDocument?.addEventListener('keydown', handleNavigationKey, true); } catch { /* cross-origin frames cannot receive shortcuts */ } setFrameLoading(false); }} />
         </div>
       </aside>
     </div>,

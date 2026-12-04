@@ -465,6 +465,28 @@ function ResearchFrame({ crumbs, title, subtitle, level, base, evidence, childre
   const [sel, setSel] = useState<number | null>(0);
   const [pageOverride, setPageOverride] = useState<number | null>(null);
   const [rightMode, setRightMode] = useState<'source' | number>('source');
+  useEffect(() => {
+    // The drawer is a same-origin embedded page, so handle the shortcut here
+    // beside the tabs instead of relying on the parent page to reach into it.
+    if (!document.documentElement.classList.contains('embed')) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')) return;
+      const key = e.key.toLowerCase();
+      const direction = key === 'arrowleft' || key === 'a' || e.code === 'KeyA' ? -1 : key === 'arrowright' || key === 'd' || e.code === 'KeyD' ? 1 : 0;
+      if (!direction) return;
+      const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.page .tabs[role="tablist"] > button[role="tab"]'));
+      const current = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
+      const destination = tabs[current + direction];
+      if (!destination) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      destination.click();
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
+  }, []);
   const ev = evidence[sel ?? 0];
   const split = settings?.split_view?.enabled;
   usePageInfo({ title: typeof title === 'string' ? title : undefined, context: { ...contextExtra, depth: level }, modelId: modelTabs?.modelId });
