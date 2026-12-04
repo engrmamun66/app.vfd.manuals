@@ -1651,6 +1651,22 @@ label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; fo
   .cv-options-desktop { display: none; }
   .cv-options-mobile { display: inline; }
   .cv-options-mobile.cv-mobile-default { display: inline-flex; }
+  .cv-table { display: block; width: 100%; min-width: 0; table-layout: fixed; }
+  .cv-table thead { display: none; }
+  .cv-table tbody { display: block; width: 100%; }
+  .cv-table tbody tr { display: block; width: 100%; border-bottom: 1px solid var(--line); }
+  .cv-table tbody td { display: block; width: 100% !important; min-width: 0; box-sizing: border-box; }
+  .cv-table tbody td:first-child { padding: 7px 10px; background: var(--bg-alt); border-bottom: 1px solid var(--line); border-left: 3px solid var(--accent, var(--fg)); font-weight: 700; overflow-wrap: anywhere; }
+  .cv-table tbody td:first-child::before { content: 'Code:'; margin-right: 8px; color: var(--fg-muted); font: 600 .78rem/1.4 var(--font, inherit); }
+  .cv-table tbody td:last-child { padding: 7px 10px; background: var(--bg); }
+  .cv-opt { padding: 4px 0; }
+  .modal:has(.cv-modal-table-wrap) { overflow-x: hidden; }
+  .cv-modal-table-wrap { width: 100%; min-width: 0; overflow-x: hidden !important; }
+  .cv-modal-table-wrap .cv-table { width: 100%; min-width: 0; table-layout: fixed; }
+  .cv-modal-table-wrap .cv-table > tbody > tr > td:first-child { width: 26%; overflow-wrap: anywhere; }
+  .cv-modal-table-wrap .cv-table > tbody > tr > td:last-child { width: 74%; min-width: 0; }
+  .cv-modal-table-wrap .cv-opt { min-width: 0; gap: 7px; }
+  .cv-modal-table-wrap .cv-opt > span:last-child { min-width: 0; overflow-wrap: anywhere; }
 }
 .pn-bar > summary > button { margin-left: auto; }
 
@@ -1675,6 +1691,7 @@ label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; fo
 /* phone: search on its own line; importance, access and the menu button share one line */
 .pm-pop { max-width: calc(100vw - 24px); }
 @media (max-width: 700px) {
+  .pm-pop { width: auto; min-width: min(230px, calc(100vw - 74px)); max-width: calc(100vw - 74px); }
   .params-filters .pm-btn { width: 38px; min-width: 38px; height: 36px; min-height: 36px; padding: 0; align-self: center; display: inline-flex; align-items: center; justify-content: center; }
   .params-filters { flex-wrap: wrap; gap: 6px; }
   .params-filters > :first-child { flex: 1 0 100%; min-width: 0 !important; }

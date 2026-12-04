@@ -197,7 +197,7 @@ export function SimpleTable({ rows, renderCode }: { rows: CompactRow[]; renderCo
 export function CompactModal({ rows, onClose }: { rows: CompactRow[]; onClose: () => void }) {
   return (
     <Modal title="Simple view" onClose={onClose} wide tall>
-      <div className="table-wrap" style={{ maxHeight: 'calc(100vh - 130px)', overflow: 'auto' }}>
+      <div className="table-wrap cv-modal-table-wrap" style={{ maxHeight: 'calc(100vh - 130px)', overflowY: 'auto', overflowX: 'hidden' }}>
         <SimpleTable rows={rows} />
       </div>
     </Modal>
