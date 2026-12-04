@@ -786,16 +786,24 @@ button.btn-grey { background: var(--bg-hover); border-color: var(--line); } /* a
 .page .searchbox .sb-icon { width: 15px; height: 15px; }
 
 /* Knowledge table: clicked row stays marked while its details are open; details slide open/shut */
-tr.kn-row { cursor: pointer; }
+tr.kn-row { cursor: pointer; scroll-margin-top: 64px; }
 tr.kn-row > td:first-child { box-shadow: inset 3px 0 0 transparent; transition: box-shadow .2s ease; }
 tr.kn-row.kn-open > td { background: var(--bg-alt); }
 tr.kn-row.kn-open > td:first-child { box-shadow: inset 3px 0 0 var(--fg); }
+tr.kn-row.kn-nav-from > td { --kn-nav-color: color-mix(in srgb, var(--fg) 55%, transparent); animation: kn-row-focus .9s ease-out; }
+tr.kn-row.kn-nav-to > td { --kn-nav-color: var(--accent, #2563eb); animation: kn-row-focus .9s ease-out; }
+.kn-nav-arrow { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%; background: var(--accent, #2563eb); color: #fff; font-size: 1rem; font-weight: 800; vertical-align: middle; }
+.kn-nav-arrow.down { --kn-arrow-start: -14px; animation: kn-arrow-arrive .55s cubic-bezier(.2,.8,.2,1) both; }
+.kn-nav-arrow.up { --kn-arrow-start: 14px; animation: kn-arrow-arrive .55s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes kn-row-focus { 0%, 55% { box-shadow: inset 0 0 0 2px var(--kn-nav-color); } 100% { box-shadow: inset 0 0 0 2px transparent; } }
+@keyframes kn-arrow-arrive { from { opacity: 0; transform: translateY(var(--kn-arrow-start)) scale(.7); } to { opacity: 1; transform: translateY(0) scale(1); } }
 tr.kn-detail > td { padding: 0; background: var(--bg-alt); box-shadow: inset 3px 0 0 var(--fg); border-bottom: 2px solid var(--fg); }
 .slide { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .25s ease, opacity .25s ease; }
 .slide.on { grid-template-rows: 1fr; opacity: 1; }
 .slide-in { overflow: hidden; min-height: 0; padding: 0 14px; }
 .slide.on > .slide-in { padding: 12px 14px; }
 @media (prefers-reduced-motion: reduce) { .slide { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .kn-nav-arrow { animation: none; } tr.kn-row.kn-nav-from > td, tr.kn-row.kn-nav-to > td { animation: none; outline: 2px solid var(--kn-nav-color); outline-offset: -2px; } }
 
 /* the highlight a note was opened for flashes briefly */
 ::highlight(focus-ann) { background-color: rgba(255, 140, 0, .55); color: inherit; text-decoration: underline; text-decoration-thickness: 2px; }

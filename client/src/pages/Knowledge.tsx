@@ -57,6 +57,11 @@ export function KnowledgePage() {
   const open = Number(sp.get('row')) || null; // the open row lives in the address, so a saved comment re-opens the same row
   const [leaving, setLeaving] = useState<number | null>(null); // row whose details are still sliding shut
   const leaveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [rowMove, setRowMove] = useState<{ from: number; to: number; direction: 'up' | 'down' } | null>(null);
+  const rowMoveRef = useRef(rowMove);
+  rowMoveRef.current = rowMove;
+  const rowMoveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const rowAlignTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const toggle = (id: number) => {
     clearTimeout(leaveTimer.current);
     if (open !== null && open !== id) { setLeaving(open); leaveTimer.current = setTimeout(() => setLeaving(null), 260); }
@@ -80,10 +85,19 @@ export function KnowledgePage() {
       const next = rows[index + (e.key === 'ArrowDown' ? 1 : -1)];
       if (!next) return;
       e.preventDefault();
+      clearTimeout(rowMoveTimer.current);
+      clearTimeout(rowAlignTimer.current);
+      setRowMove({ from: openId, to: next.id, direction: e.key === 'ArrowDown' ? 'down' : 'up' });
+      rowMoveTimer.current = setTimeout(() => setRowMove(null), 900);
       moveTo(next.id);
+      rowAlignTimer.current = setTimeout(() => {
+        if (rowNav.current.open !== next.id) return;
+        const destination = document.querySelector('tr.kn-open');
+        destination?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      }, 280);
     };
     window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
+    return () => { window.removeEventListener('keydown', onKey, true); clearTimeout(rowMoveTimer.current); clearTimeout(rowAlignTimer.current); };
   }, []);
   const set = (k: string, v: string) => {
     const n = new URLSearchParams(sp);
@@ -92,7 +106,13 @@ export function KnowledgePage() {
     n.delete('row');
     setSp(n, { replace: true });
   };
-  useEffect(() => { if (open && data) document.querySelector('tr.kn-open')?.scrollIntoView({ block: 'center' }); }, [data, open]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!open || !data) return;
+    const row = document.querySelector('tr.kn-open');
+    if (!row) return;
+    if (rowMoveRef.current?.to === open) return;
+    row.scrollIntoView({ block: 'center' });
+  }, [data, open]);
   if (kind === 'alarm') return <Navigate to={`/knowledge/fault${loc.search}`} replace />; // faults and alarms share one page
   if (!KIND_LABELS[kind]) return <Navigate to="/knowledge/fault" replace />;
   const label = KIND_LABELS[kind];
@@ -110,10 +130,10 @@ export function KnowledgePage() {
             <tbody>
               {data?.rows.map((r: any) => (
                 <Fragment key={r.id}>
-                  <tr onClick={() => toggle(r.id)} className={`kn-row ${open === r.id ? 'kn-open' : ''}`} aria-expanded={open === r.id}>
+                  <tr onClick={() => toggle(r.id)} className={`kn-row ${open === r.id ? 'kn-open' : ''} ${rowMove?.from === r.id ? 'kn-nav-from' : ''} ${rowMove?.to === r.id ? `kn-nav-to kn-nav-${rowMove.direction}` : ''}`} aria-expanded={open === r.id}>
                     <td>{r.brand}<div className="small-text muted"><ModelName name={r.model} brand={r.brand} /></div></td>
                     <td className="code">{r.code ?? <span className="faint">—</span>}{kind === 'fault' && r.kind === 'alarm' && <div className="small-text muted">Alarm</div>}</td>
-                    <td><b>{r.title}</b>{r.description && <div className="small-text muted" style={{ maxWidth: 520 }}>{open === r.id ? r.description : r.description.slice(0, 120) + (r.description.length > 120 ? '…' : '')}</div>}</td>
+                    <td>{rowMove?.to === r.id && <span className={`kn-nav-arrow ${rowMove.direction}`} aria-hidden="true">{rowMove.direction === 'down' ? <>&#8595;</> : <>&#8593;</>}</span>}<b>{r.title}</b>{r.description && <div className="small-text muted" style={{ maxWidth: 520 }}>{open === r.id ? r.description : r.description.slice(0, 120) + (r.description.length > 120 ? '…' : '')}</div>}</td>
                     <td><ImportanceBadge v={r.importance} /></td>
                     {showVerificationCol && <td><VerifBadge s={r.verification_status} /></td>}
                     <td className="small-text">{r.pages?.length ? r.pages.map((pg: any, i: number) => <Fragment key={pg.page_index}>{i > 0 && ', '}<Link to={`/library/revision/${pg.revision_id}/page/${pg.page_index}`} onClick={(e) => e.stopPropagation()}>p.{pg.printed_page ?? pg.page_index}</Link></Fragment>) : '—'}</td>
