@@ -18,6 +18,8 @@ export function PeekDrawer({ to, title, items, index, selectedModel, onClose, on
   const [dragging, setDragging] = useState(false);
   const [frameLoading, setFrameLoading] = useState(true);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const closeRef = useRef(close);
+  closeRef.current = close;
   const widthRef = useRef(width);
   widthRef.current = width;
   const navigationRef = useRef<(direction: 'prev' | 'next') => boolean>(() => false);
@@ -98,7 +100,16 @@ export function PeekDrawer({ to, title, items, index, selectedModel, onClose, on
             <span className="sk" style={{ width: '100%', height: 42 }} />
             <span className="sk" style={{ width: '68%', height: 42 }} />
           </div>}
-          <iframe ref={iframeRef} key={src} className="peek-frame" src={src} title={title ?? 'Preview'} onLoad={(e) => { try { e.currentTarget.contentDocument?.addEventListener('keydown', handleNavigationKey, true); } catch { /* cross-origin frames cannot receive shortcuts */ } setFrameLoading(false); }} />
+          <iframe ref={iframeRef} key={src} className="peek-frame" src={src} title={title ?? 'Preview'} onLoad={(e) => { try {
+            const doc = e.currentTarget.contentDocument;
+            doc?.addEventListener('keydown', handleNavigationKey, true);
+            doc?.addEventListener('keydown', (event) => {
+              if (event.key !== 'Escape' || doc.querySelector('[role="dialog"], .modal-bg, .fs-modal')) return;
+              event.preventDefault();
+              event.stopImmediatePropagation();
+              closeRef.current();
+            }, true);
+          } catch { /* cross-origin frames cannot receive shortcuts */ } setFrameLoading(false); }} />
         </div>
       </aside>
     </div>,
