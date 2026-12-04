@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { escSnippet } from '../pages/ModbusTools';
 import { useModels } from '../lib/models';
 import { PeekDrawer } from './PeekDrawer';
@@ -14,8 +14,17 @@ export function SearchResults({ data, scope = [], onGo, onClose, full = false }:
   const [more, setMore] = useState<Record<string, boolean>>({});
   const [active, setActive] = useState<string | null>(null); // highlighted group: set by a chip click, then follows the section under the mouse
   const rootRef = useRef<HTMLDivElement>(null);
-  const [peek, setPeek] = useState<{ to: string; title: string } | null>(null); // right-click on a result opens it in a side drawer
-  const { allModels, label, icon } = useModels();
+  const [peek, setPeek] = useState<{ to: string; title: string; items?: { to: string; title: string }[]; index?: number; selectedModel?: number | null } | null>(null);
+  useEffect(() => {
+    if (!peek) return;
+    const row = rootRef.current?.querySelector<HTMLElement>('.sr-row.peek-current');
+    row?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [peek?.to]);
+  const { allModels, label, icon, selected, select } = useModels();
+  const navigatePeek = async (target: NonNullable<typeof peek>) => {
+    if (target.selectedModel !== undefined) { try { await select(target.selectedModel); } catch { /* keep drawer navigation responsive if preference saving fails */ } }
+    setPeek(target);
+  };
   // results are grouped by VFD model (brand + model); what is not tied to one model (common functions, model names) comes first
   const groups = useMemo<Group[]>(() => {
     const aliasOf = (name: string) => { const m = allModels.find((x) => `${x.brand} ${x.name}` === name); return m ? label(m) : name; }; // the model's alias (tab name) when it has one
@@ -67,6 +76,7 @@ export function SearchResults({ data, scope = [], onGo, onClose, full = false }:
       {!total && <p className="muted sr-empty">Nothing in the database matches. Try fewer or different words, a parameter code (for example F001) or a register address (for example 0x2103).</p>}
       {groups.map((g) => {
         const shown = full || more[g.id] ? g.rows : g.rows.slice(0, INITIAL);
+        const navigationItems = shown.map((r) => ({ key: r.key, to: r.to, title: `${r.code ? r.code + ' — ' : ''}${r.title}` }));
         return (
           <section key={g.id} id={`sr-${g.id}`} className={`sr-group ${active === g.id ? 'on' : ''}`} onMouseEnter={() => setActive(g.id)}>
             <h3 className="sr-group-title" title={g.full}>{g.icon && <span className="sr-ico" aria-hidden="true">{g.icon}</span>}{g.title} <span className="sr-count">{g.rows.length}</span><span className="sr-hint">{g.hint}</span></h3>
@@ -74,7 +84,7 @@ export function SearchResults({ data, scope = [], onGo, onClose, full = false }:
               <Fragment key={r.key}>
               {r.sub && r.sub !== shown[i - 1]?.sub && <div className="sr-sub">{r.sub}<span>{g.rows.filter((x) => x.sub === r.sub).length}</span></div>}
               <div className="sr-item">
-              <a href={r.to} className="sr-row" onClick={(e) => { e.preventDefault(); setPeek({ to: r.to, title: `${r.code ? r.code + ' — ' : ''}${r.title}` }); }}>
+              <a href={r.to} className={`sr-row ${peek?.to === r.to ? 'peek-current' : ''}`} onClick={(e) => { e.preventDefault(); const index = navigationItems.findIndex((item) => item.key === r.key); setPeek({ to: r.to, title: `${r.code ? r.code + ' — ' : ''}${r.title}`, items: navigationItems, index, selectedModel: selected }); }}>
                 <div className="sr-line">
                   {r.code && <span className="sr-code">{r.code}</span>}
                   <span className="sr-main">{r.title}</span>
@@ -95,7 +105,7 @@ export function SearchResults({ data, scope = [], onGo, onClose, full = false }:
           </section>
         );
       })}
-      {peek && <PeekDrawer to={peek.to} title={peek.title} onClose={() => setPeek(null)} />}
+      {peek && <PeekDrawer {...peek} onNavigate={navigatePeek} onClose={() => setPeek(null)} />}
     </div>
   );
 }

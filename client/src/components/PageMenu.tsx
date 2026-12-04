@@ -64,12 +64,12 @@ export function PageMenu({ hasNote, onCompact, onNote, onSort, simpleOn, onSimpl
             {hasNote
               ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
               : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6M12 12v6M9 15h6" /></svg>}
-            {hasNote ? 'Edit Page note' : 'Add Page note'}
+            {hasNote ? 'Edit Page note' : 'Add Page note'}<kbd className="pm-key">{isMac ? '⌥ E' : 'Alt + E'}</kbd>
           </button>
           {onSort && (
             <button type="button" className="pm-item" role="menuitem" onClick={() => { shut(); onSort(); }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 4v16M7 4L3.5 7.5M7 4l3.5 3.5M17 20V4m0 16l-3.5-3.5M17 20l3.5-3.5" /></svg>
-              Sort data
+              Sort page data<kbd className="pm-key">{isMac ? '⌥ S' : 'Alt + S'}</kbd>
             </button>
           )}
           <button type="button" className="pm-item" role="menuitem" onClick={() => { shut(); onCompact(); }}>

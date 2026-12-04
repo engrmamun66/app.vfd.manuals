@@ -111,7 +111,7 @@ function DashCharts({ data }: { data: any }) {
 
 // ============ Parameters explorer ============
 export function Parameters({ category, userCategory }: { category?: string; userCategory?: number }) {
-  const { peekClick } = useRowPeek();
+  const { peekClick, currentPeek } = useRowPeek();
   const [sp, setSp] = useSearchParams();
   const q = Object.fromEntries(sp.entries());
   const page = Number(q.page) || 1;
@@ -140,8 +140,12 @@ export function Parameters({ category, userCategory }: { category?: string; user
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (!e.altKey || e.ctrlKey || e.metaKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')) return;
       if (e.code === 'KeyV') { e.preventDefault(); setSimpleView(!simpleRef.current); }
       else if (e.code === 'KeyC') { e.preventDefault(); setCompactOpen((o) => !o); } // Simple view modal
+      else if (e.code === 'KeyE') { e.preventDefault(); setNoteOpen(true); }
+      else if (e.code === 'KeyS') { e.preventDefault(); setSorting(true); }
     };
     document.addEventListener('keydown', k);
     return () => document.removeEventListener('keydown', k);
@@ -157,6 +161,11 @@ export function Parameters({ category, userCategory }: { category?: string; user
   const note = usePageNote(pagePath);
   // sort animation (FLIP): remember where each row was, then slide it from there to its new place
   const rowEls = useRef(new Map<number, HTMLElement>());
+  useEffect(() => {
+    const id = Number(currentPeek?.to.match(/^\/parameter\/(\d+)$/)?.[1]);
+    if (!id) return;
+    rowEls.current.get(id)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [currentPeek?.to]);
   const firstTops = useRef<{ tops: Map<number, number>; moved: number } | null>(null);
   useLayoutEffect(() => {
     const f = firstTops.current;
@@ -241,7 +250,11 @@ export function Parameters({ category, userCategory }: { category?: string; user
           <div className="table-wrap"><table>
             <thead><tr>{sorting && <th aria-label="Move" style={{ width: 64 }}>Move</th>}<th>Brand / Model</th><th>Code{sortBtn('code')}</th><th>Name{sortBtn('name')}</th><th>Common function{sortBtn('function_name')}</th><th>Unit</th><th>Default</th><th>Range</th><th>Importance</th>{showVerificationCol && <th>Verification</th>}<th>Action</th></tr></thead>
             <tbody>{data?.rows.map((p: any, ri: number) => (
-              <tr key={p.id} ref={(el) => { if (el) rowEls.current.set(p.id, el); else rowEls.current.delete(p.id); }} className={split && preview === p.id ? 'sel' : ''} style={{ cursor: sorting ? 'default' : 'pointer' }} onClick={(e) => { if (sorting) return; const target = e.target as HTMLElement; if (target.closest('[data-annotation-target], [role="button"], button, input, select, textarea, summary, label')) return; if (split) { if (!target.closest('a')) setPreview(p.id); } else peekClick(e, `/parameter/${p.id}`, `${p.code}${p.name ? ' — ' + p.name : ''}`); }}>
+              <tr key={p.id} ref={(el) => { if (el) rowEls.current.set(p.id, el); else rowEls.current.delete(p.id); }} className={`${split && preview === p.id ? 'sel ' : ''}${currentPeek?.to === `/parameter/${p.id}` ? 'peek-current' : ''}`} style={{ cursor: sorting ? 'default' : 'pointer' }} onClick={(e) => { if (sorting) return; const target = e.target as HTMLElement; if (target.closest('[data-annotation-target], [role="button"], button, input, select, textarea, summary, label')) return; if (split) { if (!target.closest('a')) setPreview(p.id); } else {
+                const rows = data?.rows ?? [];
+                const items = rows.map((row: any) => ({ to: `/parameter/${row.id}`, title: `${row.code}${row.name ? ` — ${row.name}` : ''}` }));
+                peekClick(e, items[ri].to, items[ri].title, { items, index: ri, selectedModel: selected });
+              } }}>
                 {sorting && <td className="sort-cell"><button type="button" className="small icon-only" disabled={ri === 0} aria-label="Move up" title="Move up" onClick={() => moveRow(ri, -1)}>▲</button><button type="button" className="small icon-only" disabled={ri >= (data?.rows.length ?? 0) - 1} aria-label="Move down" title="Move down" onClick={() => moveRow(ri, 1)}>▼</button></td>}
                 <td>{p.brand}<div className="small-text muted"><ModelName name={p.model} brand={p.brand} /></div></td>
                 <td className="code"><Link to={`/parameter/${p.id}`} onClick={(e) => { if (split) { e.preventDefault(); setPreview(p.id); } }}>{p.code}</Link></td>
