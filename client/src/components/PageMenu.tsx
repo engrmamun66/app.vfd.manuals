@@ -158,13 +158,13 @@ export interface CompactRow { id: number; code: string; default_value: string | 
 export function SimpleTable({ rows, renderCode }: { rows: CompactRow[]; renderCode?: (r: CompactRow) => React.ReactNode }) {
   return (
     <table className="cv-table">
-      <thead><tr><th>Code</th><th>Default value</th><th>Option values</th></tr></thead>
+      <thead><tr><th>Code</th><th className="cv-default">Default value</th><th><span className="cv-options-desktop">Option values</span><span className="cv-options-mobile">Values</span></th></tr></thead>
       <tbody>
         {rows.map((r) => (
           <tr key={r.id}>
             <td className="code">{renderCode ? renderCode(r) : r.code}</td>
-            <td>{r.default_value ?? <span className="faint">—</span>}</td>
-            <td>{r.options?.length ? r.options.map((o, i) => <div key={i} className="cv-opt"><span className="cv-val code">{o.value}</span><span>{o.label}</span></div>) : <span className="faint">—</span>}</td>
+            <td className="cv-default">{r.default_value ?? <span className="faint">&mdash;</span>}</td>
+            <td>{r.options?.length ? r.options.map((o, i) => <div key={i} className="cv-opt"><span className={`cv-val code ${r.default_value != null && String(o.value).trim() === String(r.default_value).trim() ? 'cv-selected' : ''}`}>{o.value}</span><span>{o.label}</span></div>) : <><span className="cv-options-desktop faint">&mdash;</span><span className="cv-options-mobile cv-mobile-default"><span className="cv-val code">{r.default_value ?? <>&mdash;</>}</span></span></>}</td>
           </tr>
         ))}
         {!rows.length && <tr><td colSpan={3} className="empty">No parameters on this page.</td></tr>}

@@ -193,18 +193,20 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
     const clearDigits = () => { if (digitTimer) clearTimeout(digitTimer); digitTimer = undefined; digits = ''; };
     const onKey = (e: KeyboardEvent) => {
       if (pageViewerKeyStack[pageViewerKeyStack.length - 1] !== keyId) return;
-      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
+      const key = e.key.toLowerCase();
+      const shiftShortcut = ['w', 'a', 's', 'd', 'f'].includes(key);
+      if (e.ctrlKey || e.metaKey || e.altKey || (e.shiftKey && !shiftShortcut) || e.defaultPrevented) return;
       if (!inModal && document.querySelector('.fs-modal.pv-full')) return; // the full-screen copy handles the keys
       const t = e.target as HTMLElement | null;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       const current = pageKeysActive.current;
-      if (canOpenFull && e.key.toLowerCase() === 'f') {
+      if (canOpenFull && key === 'f') {
         clearDigits();
         e.preventDefault();
         setFull(true);
         return;
       }
-      if (inModal && current.closeFull && e.key.toLowerCase() === 'f') {
+      if (inModal && current.closeFull && key === 'f') {
         clearDigits();
         e.preventDefault();
         current.closeFull();
@@ -229,9 +231,9 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
         }, 700);
         return;
       }
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || key === 'a' || key === 'd') {
         clearDigits();
-        const delta = e.key === 'ArrowLeft' ? -1 : 1;
+        const delta = e.key === 'ArrowLeft' || key === 'a' ? -1 : 1;
         const targetPage = current.page + delta;
         if (current.pageCount && targetPage >= 1 && targetPage <= current.pageCount) {
           e.preventDefault();
@@ -276,8 +278,8 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   </>);
   const controlsEl = (
   <div className="row" style={{ marginBottom: 8 }}>
-    <button type="button" className="small" disabled={!onPage || page <= 1} title="Previous page (←)" onClick={() => onPage?.(page - 1)} aria-label="Previous page">← <span className="pv-lbl">Prev page</span></button>
-    <button type="button" className="small" disabled={!onPage || page >= rev.page_count} title="Next page (→)" onClick={() => onPage?.(page + 1)} aria-label="Next page"><span className="pv-lbl">Next page</span> →</button>
+    <button type="button" className="small" disabled={!onPage || page <= 1} title="Previous PDF page (Left Arrow or A)" aria-keyshortcuts="ArrowLeft A" onClick={() => onPage?.(page - 1)} aria-label="Previous page">← <span className="pv-lbl">Prev page</span></button>
+    <button type="button" className="small" disabled={!onPage || page >= rev.page_count} title="Next PDF page (Right Arrow or D)" aria-keyshortcuts="ArrowRight D" onClick={() => onPage?.(page + 1)} aria-label="Next page"><span className="pv-lbl">Next page</span> →</button>
     <span className="small-text" style={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }} title="Current page / total pages">{page}/{rev.page_count}</span>
     {resetShortcut && <span className="small-text muted pv-reset-hint">Press 0 to reset</span>}
     <span className="viewer-actions">

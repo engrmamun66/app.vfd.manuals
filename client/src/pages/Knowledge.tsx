@@ -57,7 +57,7 @@ export function KnowledgePage() {
   const open = Number(sp.get('row')) || null; // the open row lives in the address, so a saved comment re-opens the same row
   const [leaving, setLeaving] = useState<number | null>(null); // row whose details are still sliding shut
   const leaveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const [rowMove, setRowMove] = useState<{ from: number; to: number; direction: 'up' | 'down' } | null>(null);
+  const [rowMove, setRowMove] = useState<{ from: number | null; to: number; direction: 'up' | 'down' } | null>(null);
   const rowMoveRef = useRef(rowMove);
   rowMoveRef.current = rowMove;
   const rowMoveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -75,19 +75,25 @@ export function KnowledgePage() {
   rowNav.current = { open, rows: data?.rows ?? [], toggle };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
+      const key = e.key.toLowerCase();
+      const down = e.key === 'ArrowDown' || key === 's';
+      const up = e.key === 'ArrowUp' || key === 'w';
+      const firstRowKey = e.key === 'ArrowDown' || e.key === 'ArrowRight' || key === 'w' || key === 'd';
+      if ((!down && !up && !firstRowKey) || e.ctrlKey || e.metaKey || e.altKey || (e.shiftKey && !['w', 's', 'd'].includes(key)) || e.defaultPrevented) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
       if (document.querySelector('[role="dialog"]')) return;
       const { open: openId, rows, toggle: moveTo } = rowNav.current;
-      if (openId === null) return;
-      const index = rows.findIndex((r: any) => r.id === openId);
-      const next = rows[index + (e.key === 'ArrowDown' ? 1 : -1)];
+      const index = openId === null ? -1 : rows.findIndex((r: any) => r.id === openId);
+      if (openId === null && !firstRowKey) return;
+      if (openId !== null && !down && !up) return;
+      const direction = openId === null || down ? 'down' : 'up';
+      const next = openId === null ? rows[0] : rows[index + (down ? 1 : -1)];
       if (!next) return;
       e.preventDefault();
       clearTimeout(rowMoveTimer.current);
       clearTimeout(rowAlignTimer.current);
-      setRowMove({ from: openId, to: next.id, direction: e.key === 'ArrowDown' ? 'down' : 'up' });
+      setRowMove({ from: openId, to: next.id, direction });
       rowMoveTimer.current = setTimeout(() => setRowMove(null), 900);
       moveTo(next.id);
       rowAlignTimer.current = setTimeout(() => {
