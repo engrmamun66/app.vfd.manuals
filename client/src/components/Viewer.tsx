@@ -152,7 +152,7 @@ function PageViewerSkeleton() {
 const pageViewerKeyStack: symbol[] = [];
 
 /** Original manufacturer page: image (zoom/pan) and extracted text (annotatable). Never replaces the image with OCR. */
-export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuote, compact, overlay, inModal, headSlot, resetShortcut, resetPage }: { revisionId: number; page: number; onPage?: (p: number) => void; quoteMatch?: string | null; highlightQuote?: string | null; compact?: boolean; overlay?: boolean; inModal?: boolean; headSlot?: HTMLElement | null; resetShortcut?: boolean; resetPage?: () => void }) {
+export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuote, compact, overlay, inModal, headSlot, resetShortcut, resetPage, closeFull }: { revisionId: number; page: number; onPage?: (p: number) => void; quoteMatch?: string | null; highlightQuote?: string | null; compact?: boolean; overlay?: boolean; inModal?: boolean; headSlot?: HTMLElement | null; resetShortcut?: boolean; resetPage?: () => void; closeFull?: () => void }) {
   const [full, setFull] = useState(false);
   const { textMappingLocked, highlightLocked } = usePremium(); // Super Admin sets these in Premium Settings
   const mapOn = !textMappingLocked;
@@ -162,6 +162,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   // on a manual page address (/library/revision/…) the tab lives in the URL (?tab=text): search results, annotations and bookmarks
   // reopen the page on "Searchable text" when that is where the match / note is
   const onPageRoute = loc.pathname.startsWith('/library/revision/');
+  const canOpenFull = !inModal && !onPageRoute;
   // the text tab is a working view for the Super Admin (functional analysis); users see the page image only
   const isSuper = useAuth().user?.role === 'super_admin';
   const { showSearchableText } = useUiSettings();
@@ -181,10 +182,10 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   useEffect(() => setImgErr(false), [revisionId, page]);
   const pageCount: number | undefined = data?.revision?.page_count;
   const pageKeys = useRef(Symbol('page-viewer'));
-  const pageKeysActive = useRef({ page, pageCount, onPage, resetPage });
-  pageKeysActive.current = { page, pageCount, onPage, resetPage };
+  const pageKeysActive = useRef({ page, pageCount, onPage, resetPage, closeFull });
+  pageKeysActive.current = { page, pageCount, onPage, resetPage, closeFull };
   useEffect(() => {
-    if (!onPage) return;
+    if (!onPage && !canOpenFull) return;
     const keyId = pageKeys.current;
     pageViewerKeyStack.push(keyId);
     let digits = '';
@@ -197,6 +198,19 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
       const t = e.target as HTMLElement | null;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       const current = pageKeysActive.current;
+      if (canOpenFull && e.key.toLowerCase() === 'f') {
+        clearDigits();
+        e.preventDefault();
+        setFull(true);
+        return;
+      }
+      if (inModal && current.closeFull && e.key.toLowerCase() === 'f') {
+        clearDigits();
+        e.preventDefault();
+        current.closeFull();
+        return;
+      }
+      if (!current.onPage) return;
       if (/^[0-9]$/.test(e.key)) {
         e.preventDefault();
         digits = (digits + e.key).slice(0, 5);
@@ -232,7 +246,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
       const index = pageViewerKeyStack.indexOf(keyId);
       if (index >= 0) pageViewerKeyStack.splice(index, 1);
     };
-  }, [Boolean(onPage), inModal]);
+  }, [Boolean(onPage), canOpenFull, inModal]);
   if (error) return <ErrorBox e={error} />;
   if (!data) return <PageViewerSkeleton />;
   const rev = data.revision;
@@ -247,7 +261,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
     <div>
       <b>{rev.title}</b>
       <div className="pv-page-meta">
-        <span>{rev.revision_label ? `Revision ${rev.revision_label}` : 'Revision unlabelled'}</span>
+        <span>{rev.revision_label || 'Revision unlabelled'}</span>
         <span>PDF page {page} of {rev.page_count}</span>
         <span>{!pageMatches ? 'Loading page details' : p.printed_page ? `Printed page ${p.printed_page}` : 'Printed page unverified'}</span>
         {pageMatches && <span>{p.text_source === 'pdf-text' ? 'PDF text layer' : p.text_source === 'ocr' ? `OCR ${p.ocr_confidence ? Math.round(p.ocr_confidence) + '% confidence' : 'unverified'}` : 'No text layer'}</span>}
@@ -269,7 +283,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
     <span className="viewer-actions">
       {!inModal && quoteMatch !== undefined && quoteMatch !== 'normalized' && <QuoteBadge s={quoteMatch} />}
       <PdfSplitButton revisionId={revisionId} label={rev.title ?? 'manual'} page={page} />
-      {!inModal && !loc.pathname.startsWith('/library/revision/') && <button type="button" className="small" onClick={() => setFull(true)} aria-label="Full screen" title="Show this manual page in full screen"><FullscreenIcon /> Full Screen</button>}
+      {canOpenFull && <button type="button" className="small" onClick={() => setFull(true)} aria-label="Full screen" aria-keyshortcuts="F" title="Show this manual page in full screen (F)"><FullscreenIcon /> Full Screen</button>}
     </span>
   </div>
   );
@@ -331,9 +345,9 @@ export function FullPage({ revisionId, page, quoteMatch, highlightQuote, overlay
   }, [onClose]);
   return createPortal(
     <div className={`fs-modal pv-full ${closing ? 'closing' : ''}`} role="dialog" aria-modal="true" aria-label="Manual page">
-      <div className="fs-head pv-fs-head"><div className="pv-head-slot" ref={setSlot} /><button onClick={onClose} aria-label="Close full screen" autoFocus>✕ Close</button></div>
+      <div className="fs-head pv-fs-head"><div className="pv-head-slot" ref={setSlot} /><button type="button" className="pv-close" onClick={onClose} aria-label="Close full screen" aria-keyshortcuts="F Escape" title="Close full screen (F)" autoFocus><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div>
       <div style={{ flex: 1, overflow: 'auto', padding: '8px 16px' }}>
-        <PageViewer revisionId={revisionId} page={p} onPage={setP} resetPage={() => setP(first.current)} quoteMatch={p === first.current ? quoteMatch : undefined} highlightQuote={p === first.current ? highlightQuote : undefined} overlay={overlay} inModal headSlot={slot} />
+        <PageViewer revisionId={revisionId} page={p} onPage={setP} resetPage={() => setP(first.current)} closeFull={onClose} quoteMatch={p === first.current ? quoteMatch : undefined} highlightQuote={p === first.current ? highlightQuote : undefined} overlay={overlay} inModal headSlot={slot} />
       </div>
     </div>,
     document.body,

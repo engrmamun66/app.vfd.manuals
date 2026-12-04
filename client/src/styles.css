@@ -1097,6 +1097,7 @@ body:has(.impersonation-bar) .modal-bg { top: 36px; }
 
 /* Full-screen manual page: title + controls live in the top bar so the page image gets the whole area */
 .pv-fs-head { align-items: flex-start; gap: 12px; padding: 8px 16px; }
+.pv-close { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; display: inline-grid; place-items: center; border: 0; background: transparent; box-shadow: none; }
 .pv-head-slot { flex: 1; min-width: 0; }
 .pv-head-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
 .pv-head-bar > .row { margin: 0 !important; flex: 1 1 auto; }
@@ -1107,6 +1108,12 @@ body:has(.impersonation-bar) .modal-bg { top: 36px; }
 .pv-head-bar details.evidence-quote > summary { border: 1px solid var(--line-strong); border-radius: 2px; padding: 2px 8px; font-size: .82rem; cursor: pointer; list-style: none; }
 .pv-head-bar details.evidence-quote[open] { z-index: 5; }
 .pv-head-bar .pv-quote-pop { position: absolute; top: calc(100% + 4px); left: 0; width: min(640px, 80vw); max-height: 40vh; overflow: auto; background: var(--bg); border: 1px solid var(--line-strong); border-radius: 6px; padding: 10px 12px; box-shadow: 0 6px 20px rgba(0,0,0,.3); font-size: .85rem; white-space: pre-wrap; }
+@media (min-width: 901px) {
+  .pv-full .pv-head-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 24px; width: 100%; }
+  .pv-full .pv-head-bar > .row.between { min-width: 0; width: auto; flex: none; }
+  .pv-full .pv-head-bar > .row:not(.between) { width: auto; flex: none; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 8px; }
+  .pv-full .pv-head-bar .viewer-actions { margin-left: 12px; gap: 8px; }
+}
 
 /* Manual source summary: group linked pages and page metadata into a compact card. */
 .manual-source { margin: 12px 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-alt); }
@@ -1554,6 +1561,7 @@ label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; fo
 @media (max-width: 640px) {
   .pv-fs-head { position: relative; display: block; padding: 6px 8px; }
   .pv-fs-head > button { position: absolute; top: 6px; right: 8px; z-index: 2; height: 30px; min-height: 30px; padding: 0 12px; display: inline-flex; align-items: center; }
+  .pv-fs-head > button.pv-close { width: 36px; min-width: 36px; height: 36px; min-height: 36px; padding: 0; justify-content: center; }
   .pv-full .pv-head-slot { width: 100%; }
   .pv-full .pv-head-bar > .row.between { padding-right: 92px; box-sizing: border-box; }
   .pv-full .pv-head-bar > .row { align-items: center; }

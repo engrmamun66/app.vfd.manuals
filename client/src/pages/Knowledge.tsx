@@ -66,6 +66,25 @@ export function KnowledgePage() {
     setSp(n, { replace: true });
   };
   const { data, error, loading } = useAsync(() => get('/knowledge', { model: selected, kind: kind === 'fault' ? 'fault,alarm' : kind, q, page, limit: 50 }), [selected, kind, q, page]);
+  const rowNav = useRef({ open, rows: data?.rows ?? [], toggle });
+  rowNav.current = { open, rows: data?.rows ?? [], toggle };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      const { open: openId, rows, toggle: moveTo } = rowNav.current;
+      if (openId === null) return;
+      const index = rows.findIndex((r: any) => r.id === openId);
+      const next = rows[index + (e.key === 'ArrowDown' ? 1 : -1)];
+      if (!next) return;
+      e.preventDefault();
+      moveTo(next.id);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, []);
   const set = (k: string, v: string) => {
     const n = new URLSearchParams(sp);
     if (v) n.set(k, v); else n.delete(k);
@@ -73,7 +92,7 @@ export function KnowledgePage() {
     n.delete('row');
     setSp(n, { replace: true });
   };
-  useEffect(() => { if (open && data) document.querySelector('tr.kn-open')?.scrollIntoView({ block: 'center' }); }, [data]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (open && data) document.querySelector('tr.kn-open')?.scrollIntoView({ block: 'center' }); }, [data, open]); // eslint-disable-line react-hooks/exhaustive-deps
   if (kind === 'alarm') return <Navigate to={`/knowledge/fault${loc.search}`} replace />; // faults and alarms share one page
   if (!KIND_LABELS[kind]) return <Navigate to="/knowledge/fault" replace />;
   const label = KIND_LABELS[kind];
