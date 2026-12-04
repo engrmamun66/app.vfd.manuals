@@ -4,6 +4,19 @@ import { Link, useNavigate } from 'react-router-dom';
 
 export const NOT_DOC = 'Not Documented';
 
+export function useMobileViewport() {
+  const query = '(max-width: 640px), (max-width: 960px) and (pointer: coarse)';
+  const [mobile, setMobile] = useState(() => window.matchMedia?.(query).matches ?? false);
+  useEffect(() => {
+    const mq = window.matchMedia?.(query);
+    if (!mq) return;
+    const update = () => setMobile(mq.matches);
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+  return mobile;
+}
+
 export function Val({ v, unit }: { v: any; unit?: string | null }) {
   if (v === null || v === undefined || v === '') return <span className="faint" title="No value in the documentation">{NOT_DOC}</span>;
   return (
@@ -213,6 +226,7 @@ export function useAnimatedClose(onClosed: () => void): [boolean, () => void] {
 }
 
 export function Pager({ page, limit, total, onPage }: { page: number; limit: number; total: number; onPage: (p: number) => void }) {
+  const mobile = useMobileViewport();
   const pages = Math.max(1, Math.ceil(total / limit));
   const [typed, setTyped] = useState('');
   const h = useRef({ prev: () => {}, next: () => {}, jump: (_n: number) => {} });
@@ -252,12 +266,12 @@ export function Pager({ page, limit, total, onPage }: { page: number; limit: num
   if (pages <= 1) return null;
   return (
     <div className="row pager">
-      <button disabled={page <= 1} onClick={() => onPage(page - 1)} title="Previous page (← key)" aria-keyshortcuts="ArrowLeft">← Prev</button>
+      <button disabled={page <= 1} onClick={() => onPage(page - 1)} title={mobile ? 'Previous page' : 'Previous page (← key)'} aria-keyshortcuts="ArrowLeft">← Prev</button>
       <span className="muted small-text">Page {page} of {pages} · {total} records</span>
-      <button disabled={page >= pages} onClick={() => onPage(page + 1)} title="Next page (→ key)" aria-keyshortcuts="ArrowRight">Next →</button>
+      <button disabled={page >= pages} onClick={() => onPage(page + 1)} title={mobile ? 'Next page' : 'Next page (→ key)'} aria-keyshortcuts="ArrowRight">Next →</button>
       {typed
         ? <span className="pager-hint typing" role="status">Go to page <b>{typed}</b>{Number(typed) > pages ? ` — only ${pages} page${pages === 1 ? '' : 's'}` : ' …'}</span>
-        : <span className="pager-hint faint small-text">← → change page · type a number (0 or 1 = first) to jump</span>}
+        : <span className="pager-hint desktop-shortcuts faint small-text">← → change page · type a number (0 or 1 = first) to jump</span>}
     </div>
   );
 }

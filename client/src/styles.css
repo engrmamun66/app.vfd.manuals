@@ -1468,6 +1468,21 @@ html.embed body:has(.impersonation-bar) .app { height: 100%; }
 .peek-bg.dragging { user-select: none; cursor: col-resize; }
 .peek-bg.dragging .peek-frame { pointer-events: none; }
 @media (max-width: 640px) { .peek-resize { display: none; } .peek { width: 100vw !important; } }
+@media (max-width: 640px), (max-width: 960px) and (pointer: coarse) {
+  html, body, #root { max-width: 100%; overflow-x: hidden; }
+  .app, .main, .page, .peek, .peek-content { min-width: 0; max-width: 100%; }
+  html.embed body, html.embed #root, html.embed .app, html.embed .main, html.embed .page { width: 100%; min-width: 0; max-width: 100%; overflow-x: hidden; }
+  .table-wrap:has(> table.research-fields) { overflow-x: hidden; }
+  .research-fields, .research-fields tbody { display: block; width: 100%; min-width: 0; }
+  .research-fields tr { display: block; width: 100%; min-width: 0; }
+  .research-fields > tbody > tr > th, .research-fields > tbody > tr > td { display: block; width: 100% !important; min-width: 0; box-sizing: border-box; overflow-wrap: anywhere; }
+  .research-fields > tbody > tr > th { padding-bottom: 2px; border-bottom: 0; }
+  .research-fields > tbody > tr > td { padding-top: 4px; }
+  .research-fields > tbody > tr > td > div[style*="justify-content: space-between"] { display: flex !important; flex-direction: column; gap: 12px !important; }
+  .research-fields > tbody > tr > td > div[style*="justify-content: space-between"] > div { width: 100%; min-width: 0 !important; }
+  .research-fields .exp-table { width: 100%; min-width: 0; table-layout: fixed; }
+  .research-fields .exp-table td { display: table-cell; width: auto !important; padding: 6px 8px; overflow-wrap: anywhere; }
+}
 
 /* Video tutorials: full modal, playlist left, player right */
 .tut-bg { z-index: 140; padding: 0; background: transparent; }
@@ -1653,6 +1668,9 @@ label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; fo
 .mt-sticky { transition: box-shadow .2s; }
 .mt-sticky.mt-stuck { box-shadow: 0 8px 14px -8px rgba(0,0,0,.35); }
 .pm-key { margin-left: auto; padding-left: 14px; font: inherit; font-size: 12px; color: var(--fg-muted); }
+@media (max-width: 640px), (max-width: 960px) and (pointer: coarse) {
+  kbd, .key-badge, .desktop-shortcuts, .gs-sug-foot { display: none !important; }
+}
 
 /* phone: search on its own line; importance, access and the menu button share one line */
 .pm-pop { max-width: calc(100vw - 24px); }

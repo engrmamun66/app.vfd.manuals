@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { useAnimatedClose } from './ui';
+import { useAnimatedClose, useMobileViewport } from './ui';
 import { useModels } from '../lib/models';
 
 const MIN_W = 360;
@@ -12,6 +12,7 @@ type PeekTarget = { to: string; title: string };
 type Peek = PeekTarget & { items?: PeekTarget[]; index?: number; selectedModel?: number | null };
 
 export function PeekDrawer({ to, title, items, index, selectedModel, onClose, onNavigate }: { to: string; title?: string; items?: PeekTarget[]; index?: number; selectedModel?: number | null; onClose: () => void; onNavigate: (target: Peek) => void }) {
+  const mobile = useMobileViewport();
   const [closing, close] = useAnimatedClose(onClose);
   const [width, setWidth] = useState(readWidth);
   const [dragging, setDragging] = useState(false);
@@ -54,8 +55,8 @@ export function PeekDrawer({ to, title, items, index, selectedModel, onClose, on
     <div className={`peek-bg ${closing ? 'closing' : ''} ${dragging ? 'dragging' : ''}`} onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <aside className="peek" role="dialog" aria-label={title ?? 'Preview'} style={{ width: `min(${width}px, 100vw)` }}>
         {items && <div className="peek-item-nav" aria-label="Navigate items">
-          <button type="button" className="small icon-only" disabled={(index ?? 0) <= 0} aria-label="Previous item" title="Previous item (W / ↑)" onClick={() => navigationRef.current('prev')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6" /></svg></button>
-          <button type="button" className="small icon-only" disabled={(index ?? 0) >= items.length - 1} aria-label="Next item" title="Next item (S / ↓)" onClick={() => navigationRef.current('next')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 6 6 6-6" /></svg></button>
+          <button type="button" className="small icon-only" disabled={(index ?? 0) <= 0} aria-label="Previous item" title={mobile ? 'Previous item' : 'Previous item (W / ↑)'} onClick={() => navigationRef.current('prev')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6" /></svg></button>
+          <button type="button" className="small icon-only" disabled={(index ?? 0) >= items.length - 1} aria-label="Next item" title={mobile ? 'Next item' : 'Next item (S / ↓)'} onClick={() => navigationRef.current('next')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 6 6 6-6" /></svg></button>
         </div>}
         <div className="peek-resize" role="separator" aria-orientation="vertical" aria-label="Drag to resize" title="Drag to resize" onPointerDown={startDrag} onPointerMove={onDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onDoubleClick={() => { setWidth(820); try { localStorage.removeItem('peek_width'); } catch { /* ignore */ } }} />
         <div className="peek-head">

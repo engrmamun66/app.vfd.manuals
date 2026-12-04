@@ -8,7 +8,7 @@ import { get } from '../lib/api';
 import { useAuth, useUiSettings } from '../lib/auth';
 import { Annotatable, AnnotationScope } from './Annotatable';
 import { usePremium } from '../lib/premium';
-import { ErrorBox, QuoteBadge, useAnimatedClose, useAsync } from './ui';
+import { ErrorBox, QuoteBadge, useAnimatedClose, useAsync, useMobileViewport } from './ui';
 
 /** Resizable two-pane layout. Ratio/enabled state persisted per user in SQLite via settings. */
 export function SplitView({ enabled, left, right, leftTitle, rightTitle }: { enabled: boolean; left: ReactNode; right: ReactNode; leftTitle: string; rightTitle: ReactNode }) {
@@ -71,10 +71,11 @@ export function SplitView({ enabled, left, right, leftTitle, rightTitle }: { ena
 }
 
 export function SplitToggle() {
+  const mobile = useMobileViewport();
   const { settings, updateSettings } = useAuth();
   const sv = settings?.split_view ?? { enabled: false, ratio: 0.55, collapsed: null };
   return (
-    <button className="small" aria-pressed={sv.enabled} title={`Split view: ${sv.enabled ? 'ON' : 'OFF'} (Ctrl/Cmd + .)`} onClick={() => updateSettings({ split_view: { ...sv, enabled: !sv.enabled, collapsed: null } } as any)}>
+    <button className="small" aria-pressed={sv.enabled} title={mobile ? `Split view: ${sv.enabled ? 'ON' : 'OFF'}` : `Split view: ${sv.enabled ? 'ON' : 'OFF'} (Ctrl/Cmd + .)`} onClick={() => updateSettings({ split_view: { ...sv, enabled: !sv.enabled, collapsed: null } } as any)}>
       <SplitIcon on={sv.enabled} /> Split
     </button>
   );
@@ -153,6 +154,7 @@ const pageViewerKeyStack: symbol[] = [];
 
 /** Original manufacturer page: image (zoom/pan) and extracted text (annotatable). Never replaces the image with OCR. */
 export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuote, compact, overlay, inModal, headSlot, resetShortcut, resetPage, closeFull }: { revisionId: number; page: number; onPage?: (p: number) => void; quoteMatch?: string | null; highlightQuote?: string | null; compact?: boolean; overlay?: boolean; inModal?: boolean; headSlot?: HTMLElement | null; resetShortcut?: boolean; resetPage?: () => void; closeFull?: () => void }) {
+  const mobile = useMobileViewport();
   const [full, setFull] = useState(false);
   const { textMappingLocked, highlightLocked } = usePremium(); // Super Admin sets these in Premium Settings
   const mapOn = !textMappingLocked;
@@ -276,14 +278,14 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   </>);
   const controlsEl = (
   <div className="row" style={{ marginBottom: 8 }}>
-    <button type="button" className="small" disabled={!onPage || page <= 1} title="Previous PDF page (Left Arrow or A)" aria-keyshortcuts="ArrowLeft A" onClick={() => onPage?.(page - 1)} aria-label="Previous page">← <span className="pv-lbl">Prev page</span></button>
-    <button type="button" className="small" disabled={!onPage || page >= rev.page_count} title="Next PDF page (Right Arrow or D)" aria-keyshortcuts="ArrowRight D" onClick={() => onPage?.(page + 1)} aria-label="Next page"><span className="pv-lbl">Next page</span> →</button>
+    <button type="button" className="small" disabled={!onPage || page <= 1} title={mobile ? 'Previous PDF page' : 'Previous PDF page (Left Arrow or A)'} aria-keyshortcuts="ArrowLeft A" onClick={() => onPage?.(page - 1)} aria-label="Previous page">← <span className="pv-lbl">Prev page</span></button>
+    <button type="button" className="small" disabled={!onPage || page >= rev.page_count} title={mobile ? 'Next PDF page' : 'Next PDF page (Right Arrow or D)'} aria-keyshortcuts="ArrowRight D" onClick={() => onPage?.(page + 1)} aria-label="Next page"><span className="pv-lbl">Next page</span> →</button>
     <span className="small-text" style={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }} title="Current page / total pages">{page}/{rev.page_count}</span>
     {resetShortcut && <span className="small-text muted pv-reset-hint">Press 0 to reset</span>}
     <span className="viewer-actions">
       {!inModal && quoteMatch !== undefined && quoteMatch !== 'normalized' && <QuoteBadge s={quoteMatch} />}
       <PdfSplitButton revisionId={revisionId} label={rev.title ?? 'manual'} page={page} />
-      {canOpenFull && <button type="button" className="small" onClick={() => setFull(true)} aria-label="Full screen" aria-keyshortcuts="F" title="Show this manual page in full screen (F)"><FullscreenIcon /> Full Screen</button>}
+      {canOpenFull && <button type="button" className="small" onClick={() => setFull(true)} aria-label="Full screen" aria-keyshortcuts="F" title={mobile ? 'Show this manual page in full screen' : 'Show this manual page in full screen (F)'}><FullscreenIcon /> Full Screen</button>}
     </span>
   </div>
   );
@@ -333,6 +335,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
 
 /** Full-screen copy of the "Manual page" tab (page image, zoom, paging). */
 export function FullPage({ revisionId, page, quoteMatch, highlightQuote, overlay, onClose: onClosed, onPageChange }: { revisionId: number; page: number; quoteMatch?: string | null; highlightQuote?: string | null; overlay?: boolean; onClose: () => void; onPageChange?: (p: number) => void }) {
+  const mobile = useMobileViewport();
   const [p, setP] = useState(page);
   const [closing, onClose] = useAnimatedClose(onClosed);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
@@ -345,7 +348,7 @@ export function FullPage({ revisionId, page, quoteMatch, highlightQuote, overlay
   }, [onClose]);
   return createPortal(
     <div className={`fs-modal pv-full ${closing ? 'closing' : ''}`} role="dialog" aria-modal="true" aria-label="Manual page">
-      <div className="fs-head pv-fs-head"><div className="pv-head-slot" ref={setSlot} /><button type="button" className="pv-close" onClick={onClose} aria-label="Close full screen" aria-keyshortcuts="F Escape" title="Close full screen (F)" autoFocus><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div>
+      <div className="fs-head pv-fs-head"><div className="pv-head-slot" ref={setSlot} /><button type="button" className="pv-close" onClick={onClose} aria-label="Close full screen" aria-keyshortcuts="F Escape" title={mobile ? 'Close full screen' : 'Close full screen (F)'} autoFocus><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div>
       <div style={{ flex: 1, overflow: 'auto', padding: '8px 16px' }}>
         <PageViewer revisionId={revisionId} page={p} onPage={setP} resetPage={() => setP(first.current)} closeFull={onClose} quoteMatch={p === first.current ? quoteMatch : undefined} highlightQuote={p === first.current ? highlightQuote : undefined} overlay={overlay} inModal headSlot={slot} />
       </div>
