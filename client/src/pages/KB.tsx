@@ -319,7 +319,7 @@ function EvidenceList({ evidence, selected, onSelect }: { evidence: any[]; selec
           </div>
           <div className="small-text muted">
             {e.revision_label ? `Revision ${e.revision_label} · ` : ''}{e.original_filename} · PDF page index <b>{e.page_index ?? '?'}</b>
-            {e.printed_page ? ` · printed page ${e.printed_page}` : ' · printed page not verified'}
+            {e.printed_page ? ` · printed page ${e.printed_page}` : ''}
             {e.section ? ` · Section: ${e.section}` : ''}{e.table_ref ? ` · ${e.table_ref}` : ''}
           </div>
           {e.extracted_text && <div className="evidence-quote">{e.extracted_text}</div>}

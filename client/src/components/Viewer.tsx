@@ -265,8 +265,6 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
       <div className="pv-page-meta">
         <span>{rev.revision_label || 'Revision unlabelled'}</span>
         <span>PDF page {page} of {rev.page_count}</span>
-        <span>{!pageMatches ? 'Loading page details' : p.printed_page ? `Printed page ${p.printed_page}` : 'Printed page unverified'}</span>
-        {pageMatches && <span>{p.text_source === 'pdf-text' ? 'PDF text layer' : p.text_source === 'ocr' ? `OCR ${p.ocr_confidence ? Math.round(p.ocr_confidence) + '% confidence' : 'unverified'}` : 'No text layer'}</span>}
       </div>
     </div>
   </div>}

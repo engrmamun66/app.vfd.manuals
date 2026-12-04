@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get, put } from '../lib/api';
 import { Modal, ErrorBox } from './ui';
 import { toast } from './toast';
@@ -20,7 +20,9 @@ const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(naviga
 export function PageMenu({ hasNote, onCompact, onNote, onSort, simpleOn, onSimple }: { hasNote: boolean; onCompact: () => void; onNote: () => void; onSort?: () => void; simpleOn?: boolean; onSimple?: (v: boolean) => void }) {
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
+  const [mobilePlacement, setMobilePlacement] = useState<{ up: boolean; maxHeight: number } | null>(null);
   const box = useRef<HTMLDivElement>(null);
+  const pop = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const shut = () => { setOpen(false); setPinned(false); };
   useEffect(() => {
@@ -31,6 +33,24 @@ export function PageMenu({ hasNote, onCompact, onNote, onSort, simpleOn, onSimpl
     document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
   }, [open]);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      if (!window.matchMedia('(max-width: 960px)').matches) { setMobilePlacement(null); return; }
+      const anchor = box.current?.getBoundingClientRect();
+      const menu = pop.current;
+      if (!anchor || !menu) return;
+      const below = Math.max(0, window.innerHeight - anchor.bottom - 12);
+      const above = Math.max(0, anchor.top - 12);
+      const up = below < menu.scrollHeight && above > below;
+      const maxHeight = up ? above : below;
+      setMobilePlacement((current) => current?.up === up && current.maxHeight === maxHeight ? current : { up, maxHeight });
+    };
+    place();
+    window.addEventListener('resize', place);
+    document.addEventListener('scroll', place, true);
+    return () => { window.removeEventListener('resize', place); document.removeEventListener('scroll', place, true); };
+  }, [open]);
   const enter = () => { clearTimeout(timer.current); setOpen(true); };
   const leave = () => { clearTimeout(timer.current); if (!pinned) timer.current = setTimeout(() => setOpen(false), 220); };
   return (
@@ -39,7 +59,7 @@ export function PageMenu({ hasNote, onCompact, onNote, onSort, simpleOn, onSimpl
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg><span className="pm-lbl">Page Menu</span>
       </button>
       {open && (
-        <div className="pm-pop" role="menu">
+        <div ref={pop} className={`pm-pop ${mobilePlacement?.up ? 'up' : ''}`} style={mobilePlacement ? { maxHeight: mobilePlacement.maxHeight } : undefined} role="menu">
           <button type="button" className="pm-item" role="menuitem" onClick={() => { shut(); onNote(); }}>
             {hasNote
               ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>

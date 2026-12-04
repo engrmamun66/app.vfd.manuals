@@ -23,6 +23,18 @@ const KIND_HELP: Record<string, string> = {
   note: 'Other notes and explanations from the manual.',
 };
 
+function scrollKnowledgeRowToTop(row: Element) {
+  const scroller = row.closest<HTMLElement>('.main');
+  if (!scroller) { row.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+  const topbar = scroller.querySelector<HTMLElement>('.topbar');
+  const topbarBottom = topbar?.getBoundingClientRect().bottom ?? scroller.getBoundingClientRect().top;
+  const tabs = scroller.querySelector<HTMLElement>('.mt-wrap .mt-multi, .mt-wrap > .model-tabs');
+  const tabsBottom = tabs?.getBoundingClientRect().bottom ?? topbarBottom;
+  const offset = Math.max(topbarBottom, tabsBottom);
+  const top = scroller.scrollTop + row.getBoundingClientRect().top - offset - 10;
+  scroller.scrollTo({ top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+
 export const KIND_LABELS: Record<string, string> = {
   fault: 'Faults / Alarms',
   alarm: 'Alarms',
@@ -61,7 +73,6 @@ export function KnowledgePage() {
   const rowMoveRef = useRef(rowMove);
   rowMoveRef.current = rowMove;
   const rowMoveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const rowAlignTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const toggle = (id: number) => {
     clearTimeout(leaveTimer.current);
     if (open !== null && open !== id) { setLeaving(open); leaveTimer.current = setTimeout(() => setLeaving(null), 260); }
@@ -92,18 +103,12 @@ export function KnowledgePage() {
       if (!next) return;
       e.preventDefault();
       clearTimeout(rowMoveTimer.current);
-      clearTimeout(rowAlignTimer.current);
       setRowMove({ from: openId, to: next.id, direction });
       rowMoveTimer.current = setTimeout(() => setRowMove(null), 900);
       moveTo(next.id);
-      rowAlignTimer.current = setTimeout(() => {
-        if (rowNav.current.open !== next.id) return;
-        const destination = document.querySelector('tr.kn-open');
-        destination?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-      }, 280);
     };
     window.addEventListener('keydown', onKey, true);
-    return () => { window.removeEventListener('keydown', onKey, true); clearTimeout(rowMoveTimer.current); clearTimeout(rowAlignTimer.current); };
+    return () => { window.removeEventListener('keydown', onKey, true); clearTimeout(rowMoveTimer.current); };
   }, []);
   const set = (k: string, v: string) => {
     const n = new URLSearchParams(sp);
@@ -116,9 +121,18 @@ export function KnowledgePage() {
     if (!open || !data) return;
     const row = document.querySelector('tr.kn-open');
     if (!row) return;
-    if (rowMoveRef.current?.to === open) return;
-    row.scrollIntoView({ block: 'center' });
-  }, [data, open]);
+    const keyboardMove = rowMoveRef.current;
+    if (keyboardMove && keyboardMove.to !== open) return;
+    if (keyboardMove?.to === open) {
+      const timer = setTimeout(() => {
+        if (rowNav.current.open !== open || rowMoveRef.current?.to !== open) return;
+        const destination = document.querySelector('tr.kn-open');
+        if (destination) scrollKnowledgeRowToTop(destination);
+      }, 280);
+      return () => clearTimeout(timer);
+    }
+    row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [data, open, rowMove]);
   if (kind === 'alarm') return <Navigate to={`/knowledge/fault${loc.search}`} replace />; // faults and alarms share one page
   if (!KIND_LABELS[kind]) return <Navigate to="/knowledge/fault" replace />;
   const label = KIND_LABELS[kind];

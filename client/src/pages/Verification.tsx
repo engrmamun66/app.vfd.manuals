@@ -85,7 +85,7 @@ function ReviewDialog({ r, onClose: onClosed, act }: { r: any; onClose: () => vo
               {p.equivalence_note && <tr><th style={{ textTransform: 'none' }}>equivalence note</th><td className="small-text">{p.equivalence_note}</td></tr>}
               {p.description && <tr><th style={{ textTransform: 'none' }}>description</th><td className="small-text">{p.description}</td></tr>}</tbody></table></div>
             <h3 style={{ marginTop: 10 }}>Evidence quote <QuoteBadge s={r.quote_match} /></h3><div className="evidence-quote">{p.evidence_quote ?? '(none)'}</div>
-            <div className="small-text muted">Section: {p.section ?? '—'} · {p.table_ref ?? ''} · printed page {p.printed_page ?? 'not verified'}</div>
+            <div className="small-text muted">Section: {p.section ?? '—'} · {p.table_ref ?? ''}{p.printed_page ? ` · printed page ${p.printed_page}` : ''}</div>
             <h3 style={{ marginTop: 10 }}>Comparison: {r.comparison}</h3>
             {r.comparison_detail && <pre className="mono small-text" style={{ whiteSpace: 'pre-wrap' }}>{JSON.stringify(r.comparison_detail, null, 1)}</pre>}
             {r.matched_entity_id && <div className="small-text">Existing record: <Link to={`/${r.record_type === 'parameter' ? 'parameter' : 'register'}/${r.matched_entity_id}`}>#{r.matched_entity_id}</Link></div>}

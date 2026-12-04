@@ -786,7 +786,7 @@ button.btn-grey { background: var(--bg-hover); border-color: var(--line); } /* a
 .page .searchbox .sb-icon { width: 15px; height: 15px; }
 
 /* Knowledge table: clicked row stays marked while its details are open; details slide open/shut */
-tr.kn-row { cursor: pointer; scroll-margin-top: 64px; }
+tr.kn-row { cursor: pointer; }
 tr.kn-row > td:first-child { box-shadow: inset 3px 0 0 transparent; transition: box-shadow .2s ease; }
 tr.kn-row.kn-open > td { background: var(--bg-alt); }
 tr.kn-row.kn-open > td:first-child { box-shadow: inset 3px 0 0 var(--fg); }
@@ -1581,6 +1581,7 @@ label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; fo
 /* Page menu (hamburger): hover + click popup */
 .pm { position: relative; }
 .pm-pop { position: absolute; right: 0; top: calc(100% + 4px); z-index: 60; min-width: 230px; padding: 4px; background: var(--bg-elev, var(--bg)); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.18); display: flex; flex-direction: column; }
+.pm-pop.up { top: auto; bottom: calc(100% + 4px); }
 .pm-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 0; background: none; border-radius: 6px; text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%; min-height: 0; box-shadow: none; }
 .pm-item:hover { background: var(--bg-hover, rgba(127,127,127,.14)); }
 /* Page note (collapsed bar above the table) + editor */
@@ -1642,6 +1643,7 @@ label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; fo
 /* phone: search on its own line; importance, access and the menu button share one line */
 .pm-pop { max-width: calc(100vw - 24px); }
 @media (max-width: 700px) {
+  .params-filters .pm-btn { width: 38px; min-width: 38px; height: 36px; min-height: 36px; padding: 0; align-self: center; display: inline-flex; align-items: center; justify-content: center; }
   .params-filters { flex-wrap: wrap; gap: 6px; }
   .params-filters > :first-child { flex: 1 0 100%; min-width: 0 !important; }
   .params-filters .star-group { flex: 1 1 0; min-width: 0; display: flex; }
@@ -1658,6 +1660,7 @@ label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; fo
 }
 /* beats the "every control full width" rule above: stars, access and the menu button stay on one line */
 @media (max-width: 960px) {
+  .pm-pop { overflow-y: auto; overscroll-behavior: contain; }
   .lbl-full { display: none; }
   .lbl-short { display: inline; }
   .row.params-filters:has(> .searchbox) { flex-wrap: wrap; align-items: stretch; }
