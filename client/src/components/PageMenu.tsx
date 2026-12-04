@@ -175,14 +175,22 @@ export interface CompactRow { id: number; code: string; default_value: string | 
 
 /** Very compact list: code, default value and option values only. */
 /** The simple table: code, default value and option values only. */
-export function SimpleTable({ rows, renderCode }: { rows: CompactRow[]; renderCode?: (r: CompactRow) => React.ReactNode }) {
+export function SimpleTable({ rows, renderCode, onOpenSidebar, activeId }: { rows: CompactRow[]; renderCode?: (r: CompactRow) => React.ReactNode; onOpenSidebar?: (r: CompactRow) => void; activeId?: number | null }) {
+  const tableRef = useRef<HTMLTableElement>(null);
+  useEffect(() => {
+    if (activeId == null) return;
+    const row = tableRef.current?.querySelector<HTMLTableRowElement>(`tr[data-parameter-id="${activeId}"]`);
+    if (!row) return;
+    row.focus({ preventScroll: true });
+    row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [activeId]);
   return (
-    <table className="cv-table">
+    <table ref={tableRef} className="cv-table">
       <thead><tr><th>Code</th><th className="cv-default">Default value</th><th><span className="cv-options-desktop">Option values</span><span className="cv-options-mobile">Values</span></th></tr></thead>
       <tbody>
         {rows.map((r) => (
-          <tr key={r.id}>
-            <td className="code">{renderCode ? renderCode(r) : r.code}</td>
+          <tr key={r.id} data-parameter-id={r.id} tabIndex={activeId === r.id ? -1 : undefined} className={activeId === r.id ? 'peek-current' : undefined}>
+            <td className="code cv-code-cell">{renderCode ? renderCode(r) : r.code}{onOpenSidebar && <button type="button" className="small icon-only cv-sidebar-btn" aria-label={`Open ${r.code} in sidebar`} title="Open in sidebar" onClick={() => onOpenSidebar(r)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M14 4v16" /></svg></button>}</td>
             <td className="cv-default">{r.default_value ?? <span className="faint">&mdash;</span>}</td>
             <td>{r.options?.length ? r.options.map((o, i) => <div key={i} className="cv-opt"><span className={`cv-val code ${r.default_value != null && String(o.value).trim() === String(r.default_value).trim() ? 'cv-selected' : ''}`}>{o.value}</span><span>{o.label}</span></div>) : <><span className="cv-options-desktop faint">&mdash;</span><span className="cv-options-mobile cv-mobile-default"><span className="cv-val code">{r.default_value ?? <>&mdash;</>}</span></span></>}</td>
           </tr>
@@ -194,11 +202,11 @@ export function SimpleTable({ rows, renderCode }: { rows: CompactRow[]; renderCo
 }
 
 /** Very compact list: code, default value and option values only. */
-export function CompactModal({ rows, onClose }: { rows: CompactRow[]; onClose: () => void }) {
+export function CompactModal({ rows, onClose, onOpenSidebar, activeId }: { rows: CompactRow[]; onClose: () => void; onOpenSidebar?: (r: CompactRow) => void; activeId?: number | null }) {
   return (
     <Modal title="Simple view" onClose={onClose} wide tall>
       <div className="table-wrap cv-modal-table-wrap" style={{ maxHeight: 'calc(100vh - 130px)', overflowY: 'auto', overflowX: 'hidden' }}>
-        <SimpleTable rows={rows} />
+        <SimpleTable rows={rows} onOpenSidebar={onOpenSidebar} activeId={activeId} />
       </div>
     </Modal>
   );

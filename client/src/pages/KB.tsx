@@ -111,7 +111,7 @@ function DashCharts({ data }: { data: any }) {
 
 // ============ Parameters explorer ============
 export function Parameters({ category, userCategory }: { category?: string; userCategory?: number }) {
-  const { peekClick, currentPeek } = useRowPeek();
+  const { peekClick, openPeek, currentPeek } = useRowPeek();
   const [sp, setSp] = useSearchParams();
   const q = Object.fromEntries(sp.entries());
   const page = Number(q.page) || 1;
@@ -134,6 +134,13 @@ export function Parameters({ category, userCategory }: { category?: string; user
   const [sorting, setSorting] = useState(false);
   const [simple, setSimple] = useState(() => { try { return localStorage.getItem('params_simple') === '1'; } catch { return false; } });
   const setSimpleView = (v: boolean) => { setSimple(v); try { localStorage.setItem('params_simple', v ? '1' : '0'); } catch { /* ignore */ } };
+  const activePeekId = Number(currentPeek?.to.match(/^\/parameter\/(\d+)$/)?.[1]) || null;
+  const openParameterInSidebar = (r: any) => {
+    const rows = data?.rows ?? [];
+    const items = rows.map((row: any) => ({ to: `/parameter/${row.id}`, title: `${row.code}${row.name ? ` — ${row.name}` : ''}` }));
+    const index = rows.findIndex((row: any) => row.id === r.id);
+    if (index >= 0) openPeek(items[index].to, items[index].title, { items, index, selectedModel: selected });
+  };
   // Alt/Option + V: simple view on / off. Alt/Option + C: Simple view modal
   const simpleRef = useRef(simple);
   simpleRef.current = simple;
@@ -240,12 +247,12 @@ export function Parameters({ category, userCategory }: { category?: string; user
       </div>
       <ErrorBox e={error} />
       <PageNoteBar html={note.html} onEdit={() => setNoteOpen(true)} />
-      {compactOpen && <CompactModal rows={data?.rows ?? []} onClose={() => setCompactOpen(false)} />}
+      {compactOpen && <CompactModal rows={data?.rows ?? []} onClose={() => setCompactOpen(false)} onOpenSidebar={openParameterInSidebar} activeId={activePeekId} />}
       {noteOpen && <PageNoteModal path={pagePath} title={catName ?? 'All Parameters'} initial={note.html} onClose={() => setNoteOpen(false)} onSaved={note.setHtml} />}
       {loading && !data ? <Loading /> : (
         <>
           {simple && !sorting ? (
-            <div className="table-wrap"><SimpleTable rows={data?.rows ?? []} renderCode={(r) => <Link to={`/parameter/${r.id}`}>{r.code}</Link>} /></div>
+            <div className="table-wrap"><SimpleTable rows={data?.rows ?? []} renderCode={(r) => <Link to={`/parameter/${r.id}`}>{r.code}</Link>} onOpenSidebar={openParameterInSidebar} activeId={activePeekId} /></div>
           ) : (
           <div className="table-wrap"><table>
             <thead><tr>{sorting && <th aria-label="Move" style={{ width: 64 }}>Move</th>}<th>Brand / Model</th><th>Code{sortBtn('code')}</th><th>Name{sortBtn('name')}</th><th>Common function{sortBtn('function_name')}</th><th>Unit</th><th>Default</th><th>Range</th><th>Importance</th>{showVerificationCol && <th>Verification</th>}<th>Action</th></tr></thead>

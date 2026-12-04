@@ -1643,6 +1643,13 @@ label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; fo
 .cv-opt > span:last-child { min-width: 0; overflow-wrap: anywhere; }
 .cv-val { flex: none; min-width: 22px; text-align: center; padding: 0 5px; border: 1px solid var(--line-strong, var(--line)); border-radius: 6px; font-size: 12.5px; line-height: 1.5; }
 .cv-table td, .cv-table th { padding: 3px 8px; }
+.cv-code-cell { position: relative; min-width: 76px; padding-bottom: 40px !important; }
+.cv-table tbody tr.peek-current > td:first-child { box-shadow: inset 4px 0 var(--accent, var(--fg)); }
+.cv-table tbody tr.peek-current:focus { outline: 2px solid var(--accent, var(--fg)); outline-offset: -2px; }
+.cv-sidebar-btn { position: absolute; left: 8px; bottom: 5px; width: 34px; height: 30px; min-height: 30px; padding: 4px; border: 0; border-radius: 6px; background: rgba(127,127,127,.1); box-shadow: none; }
+.cv-sidebar-btn:hover { background: rgba(127,127,127,.18); }
+.cv-sidebar-btn { color: var(--fg-muted); }
+.cv-sidebar-btn svg { display: block; stroke-width: 1.5; }
 .cv-options-mobile { display: none; }
 .cv-val.cv-selected, .exp-val.cv-selected { color: var(--inv-fg); background: var(--inv-bg); border-color: var(--inv-bg); font-weight: 700; }
 .cv-mobile-default { display: none; }
@@ -1656,7 +1663,8 @@ label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; fo
   .cv-table tbody { display: block; width: 100%; }
   .cv-table tbody tr { display: block; width: 100%; border-bottom: 1px solid var(--line); }
   .cv-table tbody td { display: block; width: 100% !important; min-width: 0; box-sizing: border-box; }
-  .cv-table tbody td:first-child { padding: 7px 10px; background: var(--bg-alt); border-bottom: 1px solid var(--line); border-left: 3px solid var(--accent, var(--fg)); font-weight: 700; overflow-wrap: anywhere; }
+  .cv-table tbody td:first-child { padding: 7px 10px; background: var(--bg-alt); border-bottom: 1px solid var(--line); border-left: 3px solid var(--line-strong, var(--line)); font-weight: 700; overflow-wrap: anywhere; }
+  .cv-table tbody tr.peek-current > td:first-child { border-left-color: var(--accent, var(--fg)); box-shadow: none; }
   .cv-table tbody td:first-child::before { content: 'Code:'; margin-right: 8px; color: var(--fg-muted); font: 600 .78rem/1.4 var(--font, inherit); }
   .cv-table tbody td:last-child { padding: 7px 10px; background: var(--bg); }
   .cv-opt { padding: 4px 0; }
