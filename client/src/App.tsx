@@ -351,7 +351,7 @@ function ShellInner() {
     let frame = 0;
     const restore = () => {
       const max = Math.max(0, el.scrollHeight - el.clientHeight);
-      if (max >= savedSidebarScroll || frames >= 30) {
+      if (max >= savedSidebarScroll || frames >= 120) {
         el.scrollTop = Math.min(savedSidebarScroll, max);
         sidebarScrollRestored.current = true;
       } else {
