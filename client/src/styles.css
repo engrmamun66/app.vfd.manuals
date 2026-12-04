@@ -738,7 +738,8 @@ button.get-pro.is-pro:hover { background: var(--bg-hover); color: var(--fg); opa
 .ptl { position: absolute; inset: 0; overflow: hidden; line-height: 1; font-family: Arial, Helvetica, sans-serif; }
 .ptl span { position: absolute; white-space: pre; transform-origin: 0 0; color: transparent; cursor: text; line-height: 1; }
 .ptl span::selection { background: rgba(0, 110, 255, .35); color: transparent; }
-.ptl span.hl { background: rgba(255, 214, 0, .38); outline: 1px solid rgba(220, 160, 0, .8); border-radius: 2px; }
+.ptl span.hl { isolation: isolate; background: transparent; outline: 0; border-radius: 2px; }
+.ptl span.hl::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -.16em; background: rgba(255, 214, 0, .38); outline: 1px solid rgba(220, 160, 0, .8); border-radius: 2px; pointer-events: none; }
 .tabs .tab { position: relative; }
 .tab-admin { position: absolute; top: -9px; right: -4px; padding: 0 5px; font-size: .62rem; line-height: 1.5; letter-spacing: .03em; text-transform: uppercase; font-weight: 700; background: var(--inv-bg); color: var(--inv-fg); border-radius: 3px; pointer-events: none; white-space: nowrap; }
 button.btn-grey { background: var(--bg-hover); border-color: var(--line); } /* always looks like the hover state of a ghost button */
