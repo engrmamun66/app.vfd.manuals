@@ -115,7 +115,7 @@ export function AdminUsers() {
       <ErrorBox e={error || (msg instanceof Error ? msg : null)} />
       {sum && (
         <div className="stat-grid users-stats">
-          {([['Users', sum.total], ['Online now', P?.uniqueOnlineUsers], ['Disabled', sum.disabled], ['Never logged in', sum.neverLoggedIn]] as [string, number | undefined][]).map(([l, v]) => <div className="stat" key={l}><b>{v ?? '…'}</b><span>{l}</span></div>)}
+          {([['Users', sum.total], ['Online now', P?.uniqueOnlineUsers], ['Disabled', sum.disabled], ['Never logged in', sum.neverLoggedIn], ['Premium users', sum.premiumUsers, 'Enabled users with Pro access, including active trials and Super Admins'], ['Subscribed users', sum.subscribedUsers, 'Enabled users with a currently running subscription']] as [string, number | undefined, string?][]).map(([l, v, hint]) => <div className="stat" key={l} title={hint}><b>{v ?? '...'}</b><span>{l}</span></div>)}
         </div>
       )}
       {sum && <p className="small-text muted" style={{ marginTop: -8 }}>Open sessions: {sum.activeSessions} · live connections: {P?.socketConnections ?? '…'}. One person can have several sessions (devices) and connections (tabs).</p>}

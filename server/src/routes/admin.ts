@@ -59,10 +59,19 @@ adminRouter.get(
   ah(async (_req, res) => {
     const db = getDb();
     const now = new Date().toISOString();
+    const subscriptionCutoff = new Date(Date.now() + 3_600_000).toISOString();
     res.json({
       total: (db.prepare('SELECT COUNT(*) c FROM users WHERE deleted_at IS NULL').get() as any).c,
       enabled: (db.prepare("SELECT COUNT(*) c FROM users WHERE deleted_at IS NULL AND status='enabled'").get() as any).c,
       disabled: (db.prepare("SELECT COUNT(*) c FROM users WHERE deleted_at IS NULL AND status='disabled'").get() as any).c,
+      premiumUsers: (db.prepare(`SELECT COUNT(*) c FROM users u WHERE u.deleted_at IS NULL AND u.status='enabled' AND (
+        u.role='super_admin' OR u.full_access_until > ? OR EXISTS (
+          SELECT 1 FROM subscriptions s WHERE s.user_id=u.id AND s.status='active' AND s.deleted_at IS NULL AND s.ends_at > ? AND s.starts_at <= ?
+        )
+      )`).get(now, now, subscriptionCutoff) as any).c,
+      subscribedUsers: (db.prepare(`SELECT COUNT(DISTINCT s.user_id) c FROM subscriptions s JOIN users u ON u.id=s.user_id
+        WHERE u.deleted_at IS NULL AND u.status='enabled' AND s.status='active' AND s.deleted_at IS NULL AND s.ends_at > ? AND s.starts_at <= ?`)
+        .get(now, subscriptionCutoff) as any).c,
       neverLoggedIn: (db.prepare('SELECT COUNT(*) c FROM users WHERE deleted_at IS NULL AND last_login_at IS NULL').get() as any).c,
       recentRegistrations: db.prepare('SELECT id, email, created_at FROM users WHERE deleted_at IS NULL ORDER BY created_at DESC LIMIT 10').all(),
       activeSessions: (db.prepare('SELECT COUNT(*) c FROM user_sessions WHERE revoked_at IS NULL AND expires_at > ?').get(now) as any).c,
