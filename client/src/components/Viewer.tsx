@@ -149,8 +149,10 @@ function PageViewerSkeleton() {
   );
 }
 
+const pageViewerKeyStack: symbol[] = [];
+
 /** Original manufacturer page: image (zoom/pan) and extracted text (annotatable). Never replaces the image with OCR. */
-export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuote, compact, overlay, inModal, headSlot, resetShortcut }: { revisionId: number; page: number; onPage?: (p: number) => void; quoteMatch?: string | null; highlightQuote?: string | null; compact?: boolean; overlay?: boolean; inModal?: boolean; headSlot?: HTMLElement | null; resetShortcut?: boolean }) {
+export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuote, compact, overlay, inModal, headSlot, resetShortcut, resetPage }: { revisionId: number; page: number; onPage?: (p: number) => void; quoteMatch?: string | null; highlightQuote?: string | null; compact?: boolean; overlay?: boolean; inModal?: boolean; headSlot?: HTMLElement | null; resetShortcut?: boolean; resetPage?: () => void }) {
   const [full, setFull] = useState(false);
   const { textMappingLocked, highlightLocked } = usePremium(); // Super Admin sets these in Premium Settings
   const mapOn = !textMappingLocked;
@@ -177,21 +179,60 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   const [imgErr, setImgErr] = useState(false);
   const [loadedSrc, setLoadedSrc] = useState(''); // the image URL that has finished loading
   useEffect(() => setImgErr(false), [revisionId, page]);
-  // ← / → turn pages (ignored while typing in a field or when a modifier key is held)
   const pageCount: number | undefined = data?.revision?.page_count;
+  const pageKeys = useRef(Symbol('page-viewer'));
+  const pageKeysActive = useRef({ page, pageCount, onPage, resetPage });
+  pageKeysActive.current = { page, pageCount, onPage, resetPage };
   useEffect(() => {
-    if (!onPage || !pageCount) return;
+    if (!onPage) return;
+    const keyId = pageKeys.current;
+    pageViewerKeyStack.push(keyId);
+    let digits = '';
+    let digitTimer: ReturnType<typeof setTimeout> | undefined;
+    const clearDigits = () => { if (digitTimer) clearTimeout(digitTimer); digitTimer = undefined; digits = ''; };
     const onKey = (e: KeyboardEvent) => {
+      if (pageViewerKeyStack[pageViewerKeyStack.length - 1] !== keyId) return;
       if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
       if (!inModal && document.querySelector('.fs-modal.pv-full')) return; // the full-screen copy handles the keys
       const t = e.target as HTMLElement | null;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-      if (e.key === 'ArrowLeft' && page > 1) { e.preventDefault(); onPage(page - 1); }
-      else if (e.key === 'ArrowRight' && page < pageCount) { e.preventDefault(); onPage(page + 1); }
+      const current = pageKeysActive.current;
+      if (/^[0-9]$/.test(e.key)) {
+        e.preventDefault();
+        digits = (digits + e.key).slice(0, 5);
+        if (digitTimer) clearTimeout(digitTimer);
+        digitTimer = setTimeout(() => {
+          const state = pageKeysActive.current;
+          const requested = Number(digits);
+          clearDigits();
+          if (!state.pageCount || !state.onPage) return;
+          if (requested === 0) {
+            if (state.resetPage) state.resetPage();
+            else if (state.page !== 1) state.onPage(1);
+            return;
+          }
+          if (requested <= state.pageCount && requested !== state.page) state.onPage(requested);
+        }, 700);
+        return;
+      }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        clearDigits();
+        const delta = e.key === 'ArrowLeft' ? -1 : 1;
+        const targetPage = current.page + delta;
+        if (current.pageCount && targetPage >= 1 && targetPage <= current.pageCount) {
+          e.preventDefault();
+          current.onPage?.(targetPage);
+        }
+      } else if (e.key === 'Escape' && digits) clearDigits();
     };
     window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [onPage, page, pageCount]);
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+      clearDigits();
+      const index = pageViewerKeyStack.indexOf(keyId);
+      if (index >= 0) pageViewerKeyStack.splice(index, 1);
+    };
+  }, [Boolean(onPage), inModal]);
   if (error) return <ErrorBox e={error} />;
   if (!data) return <PageViewerSkeleton />;
   const rev = data.revision;
@@ -292,7 +333,7 @@ export function FullPage({ revisionId, page, quoteMatch, highlightQuote, overlay
     <div className={`fs-modal pv-full ${closing ? 'closing' : ''}`} role="dialog" aria-modal="true" aria-label="Manual page">
       <div className="fs-head pv-fs-head"><div className="pv-head-slot" ref={setSlot} /><button onClick={onClose} aria-label="Close full screen" autoFocus>✕ Close</button></div>
       <div style={{ flex: 1, overflow: 'auto', padding: '8px 16px' }}>
-        <PageViewer revisionId={revisionId} page={p} onPage={setP} quoteMatch={p === first.current ? quoteMatch : undefined} highlightQuote={p === first.current ? highlightQuote : undefined} overlay={overlay} inModal headSlot={slot} />
+        <PageViewer revisionId={revisionId} page={p} onPage={setP} resetPage={() => setP(first.current)} quoteMatch={p === first.current ? quoteMatch : undefined} highlightQuote={p === first.current ? highlightQuote : undefined} overlay={overlay} inModal headSlot={slot} />
       </div>
     </div>,
     document.body,

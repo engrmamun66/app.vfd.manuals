@@ -124,19 +124,6 @@ export function KnowledgePage() {
 function ManualPages({ pages, quote, quotePage, quoteRevision }: { pages: { revision_id: number; page_index: number; printed_page: string | null; role: string }[]; quote?: string | null; quotePage?: number | null; quoteRevision?: number | null }) {
   const [sel, setSel] = useState(0);
   const [viewPage, setViewPage] = useState<number | null>(null);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== '0' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
-      const target = e.target as HTMLElement | null;
-      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
-      if (document.querySelector('[role="dialog"]')) return;
-      e.preventDefault();
-      setSel(0);
-      setViewPage(pages[0]?.page_index ?? null);
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [pages]);
   if (!pages.length) return <p className="small-text faint">No manual page is linked to this topic.</p>;
   const cur = pages[Math.min(sel, pages.length - 1)];
   return (
@@ -144,12 +131,12 @@ function ManualPages({ pages, quote, quotePage, quoteRevision }: { pages: { revi
       <div className="manual-source-pages" role="tablist" aria-label="Manual pages">
         <div className="manual-source-label"><b>Source pages</b><span className="small-text muted">{pages.length} linked {pages.length === 1 ? 'page' : 'pages'}</span></div>
         {pages.map((pg, i) => (
-          <button key={pg.page_index} role="tab" aria-selected={i === sel} className={i === sel ? 'primary small' : 'small'} onClick={() => { setSel(i); setViewPage(pg.page_index); }} title={`${pg.role === 'primary' ? 'Main source page' : 'Related source page'} - PDF page ${pg.page_index}${pg.printed_page ? ` ? printed page ${pg.printed_page}` : ''}`}>
+          <button key={pg.page_index} role="tab" aria-selected={i === sel} className={i === sel ? 'primary small' : 'small'} onClick={() => { setSel(i); setViewPage(pg.page_index); }} title={`${pg.role === 'primary' ? 'Main source page' : 'Related source page'} - PDF page ${pg.page_index}${pg.printed_page ? ` - printed page ${pg.printed_page}` : ''}`}>
             p.{pg.printed_page ?? pg.page_index}{pg.role === 'primary' ? ' ★' : ''}
           </button>
         ))}
       </div>
-      <PageViewer overlay revisionId={cur.revision_id} page={viewPage ?? cur.page_index} highlightQuote={cur.page_index === quotePage && cur.revision_id === quoteRevision ? quote : null} onPage={setViewPage} resetShortcut />
+      <PageViewer overlay revisionId={cur.revision_id} page={viewPage ?? cur.page_index} highlightQuote={cur.page_index === quotePage && cur.revision_id === quoteRevision ? quote : null} onPage={setViewPage} resetShortcut resetPage={() => { setSel(0); setViewPage(pages[0]?.page_index ?? null); }} />
     </div>
   );
 }
