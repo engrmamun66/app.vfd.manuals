@@ -1660,7 +1660,7 @@ label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; fo
 .cv-sidebar-btn:hover { background: rgba(127,127,127,.18); }
 .cv-sidebar-btn { color: var(--fg-muted); }
 .cv-sidebar-btn svg { display: block; stroke-width: 1.5; }
-.cv-sidebar-label { font-size: .8rem; }
+.cv-sidebar-label { font-size: .8rem; font-weight: 400; }
 .cv-table tbody tr:hover .cv-sidebar-btn, .cv-table tbody tr:focus-within .cv-sidebar-btn { opacity: 1; visibility: visible; pointer-events: auto; background-image: linear-gradient(100deg, rgba(127,127,127,.035) 0%, rgba(127,127,127,.12) 50%, rgba(127,127,127,.035) 100%); background-size: 200% 100%; animation: cv-sidebar-sweep 1.5s linear infinite; }
 @keyframes cv-sidebar-sweep { from { background-position: 0 0; } to { background-position: 200% 0; } }
 @media (prefers-reduced-motion: reduce) { .cv-table tbody tr:hover .cv-sidebar-btn, .cv-table tbody tr:focus-within .cv-sidebar-btn { animation: none; } }
@@ -1693,8 +1693,8 @@ label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; fo
   .cv-modal-table-wrap .cv-opt { min-width: 0; gap: 7px; }
   .cv-modal-table-wrap .cv-opt > span:last-child { min-width: 0; overflow-wrap: anywhere; }
   .cv-code-cell { padding-bottom: 6px !important; }
-  .cv-sidebar-btn { position: static; flex: none; margin-left: auto; width: 30px; min-width: 30px; height: 28px; min-height: 28px; padding: 4px; opacity: 1; visibility: visible; pointer-events: auto; animation: none; background-image: none; }
-  .cv-sidebar-label { display: none; }
+  .cv-sidebar-btn { position: static; flex: none; margin-left: auto; width: auto; min-width: 66px; height: 28px; min-height: 28px; padding: 4px 7px; opacity: 1; visibility: visible; pointer-events: auto; animation: none; background-image: none; }
+  .cv-sidebar-label { display: inline; }
 }
 .pn-bar > summary > button { margin-left: auto; }
 
