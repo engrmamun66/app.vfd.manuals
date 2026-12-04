@@ -226,7 +226,7 @@ export function SimpleTable({ rows, renderCode, onOpenSidebar, activeId }: { row
       <tbody>
         {rows.map((r) => (
           <tr key={r.id} data-parameter-id={r.id} tabIndex={activeId === r.id ? -1 : undefined} className={activeId === r.id ? 'peek-current' : undefined}>
-            <td className="code cv-code-cell">{renderCode ? renderCode(r) : r.code}{onOpenSidebar && <button type="button" className="small icon-only cv-sidebar-btn" aria-label={`Open ${r.code} in sidebar`} title="Open in sidebar" onClick={() => onOpenSidebar(r)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M14 4v16" /></svg></button>}</td>
+            <td className="code cv-code-cell">{renderCode ? renderCode(r) : r.code}{onOpenSidebar && <button type="button" className="small icon-only cv-sidebar-btn" aria-label={`Open ${r.code} in sidebar`} title="Open in sidebar" onClick={() => onOpenSidebar(r)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M14 4v16" /></svg><span className="cv-sidebar-label">Open</span></button>}</td>
             <td className="cv-default">{r.default_value ?? <span className="faint">&mdash;</span>}</td>
             <td>{r.options?.length ? (() => {
               const matches = r.options.map((o) => isDefaultOption(r.default_value, o.value, o.label));
