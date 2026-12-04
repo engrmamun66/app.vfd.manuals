@@ -177,7 +177,7 @@ function defaultValueTokens(defaultValue: string | null) {
   return defaultValue?.toLocaleLowerCase().match(/-?\d+(?:\.\d+)?|[a-z][a-z0-9_-]*/gi) ?? [];
 }
 
-function isDefaultOption(defaultValue: string | null, optionValue: string, optionLabel: string) {
+export function isDefaultOption(defaultValue: string | null, optionValue: string, optionLabel: string) {
   if (defaultValue == null) return false;
   const value = String(optionValue).trim().toLocaleLowerCase();
   const text = String(defaultValue).trim().toLocaleLowerCase();
@@ -189,7 +189,7 @@ function isDefaultOption(defaultValue: string | null, optionValue: string, optio
   return defaultTokens.some((token) => prefixTokens.some((prefix) => prefix.toLocaleLowerCase() === token.toLocaleLowerCase()));
 }
 
-function renderDefaultTextMatches(label: string, defaultValue: string | null) {
+export function renderDefaultTextMatches(label: string, defaultValue: string | null) {
   const tokens = [...new Set(defaultValueTokens(defaultValue))].sort((a, b) => b.length - a.length);
   if (!tokens.length) return label;
   const escaped = tokens.map((token) => token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));

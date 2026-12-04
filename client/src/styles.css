@@ -1043,6 +1043,9 @@ button.trash-btn:hover { background: transparent; color: #b71c1c; border-color: 
 .exp-note { border-left: 3px solid var(--line-strong); padding: 2px 0 2px 12px; }
 .exp-val { display: inline-block; min-width: 28px; text-align: center; padding: 1px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--bg); }
 .exp-table td, .exp-table th { vertical-align: middle; }
+.exp-table tr.exp-opt-selected td { background: var(--bg-hover); }
+.exp-table tr.exp-opt-selected td:first-child { border-left: 3px solid var(--accent, var(--fg)); }
+.exp-val.cv-related { background: var(--bg-alt); border-color: var(--line-strong, var(--line)); color: var(--fg); }
 @media (max-width: 700px) {
   .vtabs { grid-template-columns: 1fr; }
   .vtabs-list { flex-direction: row; flex-wrap: wrap; border-right: 0; padding-right: 0; position: static; }
