@@ -141,6 +141,78 @@ export function Parameters({ category, userCategory }: { category?: string; user
     const index = rows.findIndex((row: any) => row.id === r.id);
     if (index >= 0) openPeek(items[index].to, items[index].title, { items, index, selectedModel: selected });
   };
+  const [rowNumberMode, setRowNumberMode] = useState(false);
+  const rowNumberModeRef = useRef(false);
+  rowNumberModeRef.current = rowNumberMode;
+  const rowNumberDigits = useRef('');
+  const rowNumberTimer = useRef<number | undefined>(undefined);
+  const rowNumberHideTimer = useRef<number | undefined>(undefined);
+  const parameterRowsRef = useRef<any[]>([]);
+  parameterRowsRef.current = data?.rows ?? [];
+  const parameterOpenRef = useRef(openParameterInSidebar);
+  parameterOpenRef.current = openParameterInSidebar;
+  const sidebarActiveRef = useRef(!!currentPeek);
+  sidebarActiveRef.current = !!currentPeek;
+  useEffect(() => {
+    const clearDigits = () => { rowNumberDigits.current = ''; window.clearTimeout(rowNumberTimer.current); };
+    const hideNumbers = () => { window.clearTimeout(rowNumberHideTimer.current); rowNumberModeRef.current = false; setRowNumberMode(false); };
+    const onKey = (e: KeyboardEvent) => {
+      if (!window.location.pathname.startsWith('/kb/')) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')) return;
+      if (document.querySelector('[role="dialog"]') || sidebarActiveRef.current) return;
+      if (e.key === 'Escape' && rowNumberModeRef.current) { e.preventDefault(); clearDigits(); hideNumbers(); return; }
+      if (e.key.toLowerCase() === 'r' || e.code === 'KeyR') {
+        e.preventDefault();
+        clearDigits();
+        if (rowNumberModeRef.current) hideNumbers();
+        else {
+          rowNumberModeRef.current = true;
+          setRowNumberMode(true);
+          window.clearTimeout(rowNumberHideTimer.current);
+          rowNumberHideTimer.current = window.setTimeout(hideNumbers, 5000);
+        }
+        return;
+      }
+      if (!rowNumberModeRef.current || !/^\d$/.test(e.key)) return;
+      e.preventDefault();
+      window.clearTimeout(rowNumberHideTimer.current);
+      rowNumberDigits.current = `${rowNumberDigits.current}${e.key}`.slice(0, 6);
+      window.clearTimeout(rowNumberTimer.current);
+      rowNumberTimer.current = window.setTimeout(() => {
+        const rowNumber = Number(rowNumberDigits.current);
+        clearDigits();
+        const row = parameterRowsRef.current[rowNumber - 1];
+        if (!row) return;
+        hideNumbers();
+        parameterOpenRef.current(row);
+      }, 650);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => { window.removeEventListener('keydown', onKey, true); clearDigits(); window.clearTimeout(rowNumberHideTimer.current); };
+  }, []);
+  // With no row/sidebar active, Right or D opens the first visible parameter.
+  // This works the same way in the regular and simple table layouts.
+  const firstRowNavRef = useRef({ rows: data?.rows ?? [], open: openParameterInSidebar, disabled: false });
+  firstRowNavRef.current = { rows: data?.rows ?? [], open: openParameterInSidebar, disabled: !!currentPeek || compactOpen || noteOpen || sorting || rowNumberMode };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!window.location.pathname.startsWith('/kb/')) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
+      const key = e.key.toLowerCase();
+      if (e.key !== 'ArrowRight' && key !== 'd' && e.code !== 'KeyD') return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      const state = firstRowNavRef.current;
+      if (state.disabled || !state.rows.length) return;
+      e.preventDefault();
+      state.open(state.rows[0]);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, []);
   // Alt/Option + V: simple view on / off. Alt/Option + C: Simple view modal
   const simpleRef = useRef(simple);
   simpleRef.current = simple;
@@ -252,7 +324,7 @@ export function Parameters({ category, userCategory }: { category?: string; user
       {loading && !data ? <Loading /> : (
         <>
           {simple && !sorting ? (
-            <div className="table-wrap"><SimpleTable rows={data?.rows ?? []} renderCode={(r) => <Link to={`/parameter/${r.id}`}>{r.code}</Link>} onOpenSidebar={openParameterInSidebar} activeId={activePeekId} /></div>
+            <div className="table-wrap"><SimpleTable rows={data?.rows ?? []} renderCode={(r) => <Link to={`/parameter/${r.id}`}>{r.code}</Link>} onOpenSidebar={openParameterInSidebar} activeId={activePeekId} rowNumbers={rowNumberMode} /></div>
           ) : (
           <div className="table-wrap"><table>
             <thead><tr>{sorting && <th aria-label="Move" style={{ width: 64 }}>Move</th>}<th>Brand / Model</th><th>Code{sortBtn('code')}</th><th>Name{sortBtn('name')}</th><th>Common function{sortBtn('function_name')}</th><th>Unit</th><th>Default</th><th>Range</th><th>Importance</th>{showVerificationCol && <th>Verification</th>}<th>Action</th></tr></thead>
@@ -262,8 +334,8 @@ export function Parameters({ category, userCategory }: { category?: string; user
                 const items = rows.map((row: any) => ({ to: `/parameter/${row.id}`, title: `${row.code}${row.name ? ` — ${row.name}` : ''}` }));
                 peekClick(e, items[ri].to, items[ri].title, { items, index: ri, selectedModel: selected });
               } }}>
-                {sorting && <td className="sort-cell"><button type="button" className="small icon-only" disabled={ri === 0} aria-label="Move up" title="Move up" onClick={() => moveRow(ri, -1)}>▲</button><button type="button" className="small icon-only" disabled={ri >= (data?.rows.length ?? 0) - 1} aria-label="Move down" title="Move down" onClick={() => moveRow(ri, 1)}>▼</button></td>}
-                <td>{p.brand}<div className="small-text muted"><ModelName name={p.model} brand={p.brand} /></div></td>
+                {sorting && <td className={`sort-cell ${rowNumberMode ? 'row-number-cell' : ''}`}>{rowNumberMode && <span className="row-number-hint">{ri + 1}</span>}<button type="button" className="small icon-only" disabled={ri === 0} aria-label="Move up" title="Move up" onClick={() => moveRow(ri, -1)}>▲</button><button type="button" className="small icon-only" disabled={ri >= (data?.rows.length ?? 0) - 1} aria-label="Move down" title="Move down" onClick={() => moveRow(ri, 1)}>▼</button></td>}
+                <td className={rowNumberMode && !sorting ? 'row-number-cell' : undefined}>{rowNumberMode && !sorting && <span className="row-number-hint">{ri + 1}</span>}<div className={rowNumberMode && !sorting ? 'row-number-content' : undefined}>{p.brand}<div className="small-text muted"><ModelName name={p.model} brand={p.brand} /></div></div></td>
                 <td className="code"><Link to={`/parameter/${p.id}`} onClick={(e) => { if (split) { e.preventDefault(); setPreview(p.id); } }}>{p.code}</Link></td>
                 <td>{p.name ?? <Val v={null} />}</td>
                 <td>{p.function_slug ? <Link to={`/function/${p.function_slug}`}>{p.function_name}</Link> : <span className="faint">Unmapped</span>}</td>

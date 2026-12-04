@@ -211,7 +211,7 @@ export function renderDefaultTextMatches(label: string, defaultValue: string | n
 
 /** Very compact list: code, default value and option values only. */
 /** The simple table: code, default value and option values only. */
-export function SimpleTable({ rows, renderCode, onOpenSidebar, activeId }: { rows: CompactRow[]; renderCode?: (r: CompactRow) => React.ReactNode; onOpenSidebar?: (r: CompactRow) => void; activeId?: number | null }) {
+export function SimpleTable({ rows, renderCode, onOpenSidebar, activeId, rowNumbers = false }: { rows: CompactRow[]; renderCode?: (r: CompactRow) => React.ReactNode; onOpenSidebar?: (r: CompactRow) => void; activeId?: number | null; rowNumbers?: boolean }) {
   const tableRef = useRef<HTMLTableElement>(null);
   useEffect(() => {
     if (activeId == null) return;
@@ -224,9 +224,9 @@ export function SimpleTable({ rows, renderCode, onOpenSidebar, activeId }: { row
     <table ref={tableRef} className="cv-table">
       <thead><tr><th>Code</th><th className="cv-default">Default value</th><th><span className="cv-options-desktop">Option values</span><span className="cv-options-mobile">Values</span></th></tr></thead>
       <tbody>
-        {rows.map((r) => (
+        {rows.map((r, rowIndex) => (
           <tr key={r.id} data-parameter-id={r.id} tabIndex={activeId === r.id ? -1 : undefined} className={activeId === r.id ? 'peek-current' : undefined}>
-            <td className="code cv-code-cell">{renderCode ? renderCode(r) : r.code}{onOpenSidebar && <button type="button" className="small icon-only cv-sidebar-btn" aria-label={`Open ${r.code} in sidebar`} title="Open in sidebar" onClick={() => onOpenSidebar(r)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M14 4v16" /></svg><span className="cv-sidebar-label">Open</span></button>}</td>
+            <td className={`code cv-code-cell ${rowNumbers ? 'row-number-cell' : ''}`}>{rowNumbers && <span className="row-number-hint">{rowIndex + 1}</span>}{renderCode ? renderCode(r) : r.code}{onOpenSidebar && <button type="button" className="small icon-only cv-sidebar-btn" aria-label={`Open ${r.code} in sidebar`} title="Open in sidebar" onClick={() => onOpenSidebar(r)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M14 4v16" /></svg><span className="cv-sidebar-label">Open</span></button>}</td>
             <td className="cv-default">{r.default_value ?? <span className="faint">&mdash;</span>}</td>
             <td>{r.options?.length ? (() => {
               const matches = r.options.map((o) => isDefaultOption(r.default_value, o.value, o.label));

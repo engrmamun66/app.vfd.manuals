@@ -70,6 +70,12 @@ export function KnowledgePage() {
   const [leaving, setLeaving] = useState<number | null>(null); // row whose details are still sliding shut
   const leaveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [rowMove, setRowMove] = useState<{ from: number | null; to: number; direction: 'up' | 'down' } | null>(null);
+  const [rowNumberMode, setRowNumberMode] = useState(false);
+  const rowNumberModeRef = useRef(false);
+  rowNumberModeRef.current = rowNumberMode;
+  const rowNumberDigits = useRef('');
+  const rowNumberTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const rowNumberHideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const rowMoveRef = useRef(rowMove);
   rowMoveRef.current = rowMove;
   const rowMoveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -87,13 +93,59 @@ export function KnowledgePage() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const key = e.key.toLowerCase();
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      const clearNumber = () => { rowNumberDigits.current = ''; clearTimeout(rowNumberTimer.current); };
+      const hideNumbers = () => { clearTimeout(rowNumberHideTimer.current); rowNumberModeRef.current = false; setRowNumberMode(false); };
+      if (e.key === 'Escape' && rowNumberModeRef.current) {
+        e.preventDefault();
+        clearNumber();
+        hideNumbers();
+        return;
+      }
+      if (key === 'r' || e.code === 'KeyR') {
+        e.preventDefault();
+        clearNumber();
+        if (rowNumberModeRef.current) hideNumbers();
+        else {
+          rowNumberModeRef.current = true;
+          setRowNumberMode(true);
+          clearTimeout(rowNumberHideTimer.current);
+          rowNumberHideTimer.current = setTimeout(hideNumbers, 5000);
+        }
+        return;
+      }
+      if (rowNumberModeRef.current && /^\d$/.test(e.key)) {
+        e.preventDefault();
+        clearTimeout(rowNumberHideTimer.current);
+        rowNumberDigits.current = `${rowNumberDigits.current}${e.key}`.slice(0, 6);
+        clearTimeout(rowNumberTimer.current);
+        rowNumberTimer.current = setTimeout(() => {
+          const rowNumber = Number(rowNumberDigits.current);
+          clearNumber();
+          const { open: openId, rows, toggle: moveTo } = rowNav.current;
+          const destination = rows[rowNumber - 1];
+          if (!destination) return;
+          hideNumbers();
+          if (openId === destination.id) {
+            const rowEl = document.querySelector('tr.kn-open');
+            if (rowEl) scrollKnowledgeRowToTop(rowEl);
+            return;
+          }
+          clearTimeout(rowMoveTimer.current);
+          setRowMove({ from: openId, to: destination.id, direction: openId === null || rows.findIndex((r: any) => r.id === destination.id) > rows.findIndex((r: any) => r.id === openId) ? 'down' : 'up' });
+          rowMoveTimer.current = setTimeout(() => setRowMove(null), 900);
+          moveTo(destination.id);
+        }, 650);
+        return;
+      }
       const down = e.key === 'ArrowDown' || key === 's';
       const up = e.key === 'ArrowUp' || key === 'w';
       const firstRowKey = e.key === 'ArrowDown' || e.key === 'ArrowRight' || key === 'w' || key === 'd';
       if ((!down && !up && !firstRowKey) || e.ctrlKey || e.metaKey || e.altKey || (e.shiftKey && !['w', 's', 'd'].includes(key)) || e.defaultPrevented) return;
-      const target = e.target as HTMLElement | null;
-      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
-      if (document.querySelector('[role="dialog"]')) return;
+      if (rowNumberModeRef.current) return;
       const { open: openId, rows, toggle: moveTo } = rowNav.current;
       const index = openId === null ? -1 : rows.findIndex((r: any) => r.id === openId);
       if (openId === null && !firstRowKey) return;
@@ -108,7 +160,7 @@ export function KnowledgePage() {
       moveTo(next.id);
     };
     window.addEventListener('keydown', onKey, true);
-    return () => { window.removeEventListener('keydown', onKey, true); clearTimeout(rowMoveTimer.current); };
+    return () => { window.removeEventListener('keydown', onKey, true); clearTimeout(rowMoveTimer.current); clearTimeout(rowNumberTimer.current); clearTimeout(rowNumberHideTimer.current); };
   }, []);
   const set = (k: string, v: string) => {
     const n = new URLSearchParams(sp);
@@ -148,10 +200,10 @@ export function KnowledgePage() {
           <div className="table-wrap"><table>
             <thead><tr><th>Model</th><th>Code</th><th>Title</th><th>Importance</th>{showVerificationCol && <th>Verification</th>}<th>Source</th><th>Action</th></tr></thead>
             <tbody>
-              {data?.rows.map((r: any) => (
+              {data?.rows.map((r: any, rowIndex: number) => (
                 <Fragment key={r.id}>
                   <tr onClick={() => toggle(r.id)} className={`kn-row ${open === r.id ? 'kn-open' : ''} ${rowMove?.from === r.id ? 'kn-nav-from' : ''} ${rowMove?.to === r.id ? `kn-nav-to kn-nav-${rowMove.direction}` : ''}`} aria-expanded={open === r.id}>
-                    <td>{r.brand}<div className="small-text muted"><ModelName name={r.model} brand={r.brand} /></div></td>
+                    <td className={rowNumberMode ? 'row-number-cell' : undefined}>{rowNumberMode && <span className="row-number-hint">{rowIndex + 1}</span>}<div className={rowNumberMode ? 'row-number-content' : undefined}>{r.brand}<div className="small-text muted"><ModelName name={r.model} brand={r.brand} /></div></div></td>
                     <td className="code">{r.code ?? <span className="faint">—</span>}{kind === 'fault' && r.kind === 'alarm' && <div className="small-text muted">Alarm</div>}</td>
                     <td>{rowMove?.to === r.id && <span className={`kn-nav-arrow ${rowMove.direction}`} aria-hidden="true">{rowMove.direction === 'down' ? <>&#8595;</> : <>&#8593;</>}</span>}<b>{r.title}</b>{r.description && <div className="small-text muted" style={{ maxWidth: 520 }}>{open === r.id ? r.description : r.description.slice(0, 120) + (r.description.length > 120 ? '…' : '')}</div>}</td>
                     <td><ImportanceBadge v={r.importance} /></td>

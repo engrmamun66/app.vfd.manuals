@@ -286,7 +286,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
     <span className="viewer-actions">
       {!inModal && quoteMatch !== undefined && quoteMatch !== 'normalized' && <QuoteBadge s={quoteMatch} />}
       <PdfSplitButton revisionId={revisionId} label={rev.title ?? 'manual'} page={page} />
-      {canOpenFull && <button type="button" className="small" onClick={() => setFull(true)} aria-label="Full screen" aria-keyshortcuts="F" title={mobile ? 'Show this manual page in full screen' : 'Show this manual page in full screen (F)'}><FullscreenIcon /> Full Screen</button>}
+      {canOpenFull && !inDrawer && <button type="button" className="small" onClick={() => setFull(true)} aria-label="Full screen" aria-keyshortcuts="F" title={mobile ? 'Show this manual page in full screen' : 'Show this manual page in full screen (F)'}><FullscreenIcon /> Full Screen</button>}
     </span>
   </div>
   );
