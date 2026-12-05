@@ -13,7 +13,7 @@ export const APP_SETTING_DEFAULTS: Record<string, unknown> = {
   notify_on_message: true,
   notify_on_subscription: true,
   google_client_id: '',
-  app_title: 'VFD Knowledge Base & Technical Research Explorer',
+  app_title: 'VFD Knowledge Hub',
   default_language: 'en',
   new_model_days: 15, // a newly imported model carries the "New" tab badge for this many days
   default_max_pcs: 1, // PCs that can be signed in to one account at once (a user's own limit wins)

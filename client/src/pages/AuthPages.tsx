@@ -13,7 +13,7 @@ function Wrap({ title, children, top, sub, footer }: { title: string; children: 
   return (
     <div className="auth-wrap">
       <aside className={`auth-art ${vidsOpen ? 'vids-open' : ''}`} aria-label="Product overview">
-        <div className="auth-art-brand"><img src="/favicon.svg" alt="" width="38" height="38" /><div><b>VFD Knowledge Base</b><span>Technical Research Explorer</span></div></div>
+        <div className="auth-art-brand"><img src="/favicon.svg" alt="" width="38" height="38" /><div><b>VFD Knowledge Hub</b><span>Technical Research Explorer</span></div></div>
         {top ?? (title !== 'Sign in' && <Link to="/login" className="btn auth-art-login">Sign in now</Link>)}
         {videos.length > 0 && <button type="button" className="auth-watch" aria-expanded={vidsOpen} onClick={() => setVidsOpen((o) => !o)}><VideoIcon size={15} /> {vidsOpen ? 'Hide video' : 'Watch video'}</button>}
         <VfdAnimation hideCaptions={videos.length > 0} />
@@ -23,7 +23,7 @@ function Wrap({ title, children, top, sub, footer }: { title: string; children: 
         <div className="auth-card">
           <header className="auth-head">
             <img src="/favicon.svg" alt="" width="40" height="40" />
-            <div><b>VFD Knowledge Base</b><span>Technical Research Explorer</span></div>
+            <div><b>VFD Knowledge Hub</b><span>Technical Research Explorer</span></div>
           </header>
           <h1 className="auth-title">{title}</h1>
           {sub && <p className="auth-sub">{sub}</p>}

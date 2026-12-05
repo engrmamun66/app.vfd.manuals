@@ -97,7 +97,7 @@ function completeRegistration(req: Request, res: Response, f: RegFields) {
 }
 
 async function mailOtp(to: string, name: string, otp: string) {
-  await sendMail(to, 'Your VFD Knowledge Base verification code', `Hello ${name},\n\nYour verification code is: ${otp}\n\nIt is valid for ${OTP_MINUTES} minutes. Enter it on the registration page to finish creating your account.\nIf you did not try to register, ignore this e-mail.`);
+  await sendMail(to, 'Your VFD Knowledge Hub verification code', `Hello ${name},\n\nYour verification code is: ${otp}\n\nIt is valid for ${OTP_MINUTES} minutes. Enter it on the registration page to finish creating your account.\nIf you did not try to register, ignore this e-mail.`);
 }
 
 const otpLimiter = sqliteRateLimit({ bucket: 'register_otp', max: () => 30, windowMinutes: () => 15, message: 'Too many attempts. Please wait and try again.' });

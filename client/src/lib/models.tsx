@@ -6,7 +6,7 @@ import { usePremium } from './premium';
 
 /** Default tab label: model name without the trailing parenthetical, e.g. "FRENIC-Mini (FRN0001 …)" → "FRENIC-Mini". */
 export const shortName = (name: string) => name.replace(/\s*\(.*$/, '').trim() || name;
-const APP_TITLE = 'VFD Knowledge Base';
+const APP_TITLE = 'VFD Knowledge Hub';
 export interface ModelRow { id: number; name: string; brand: string; new_until?: string | null; [k: string]: any }
 /** A VFD manual that is collected but not imported yet: shown as an "Incoming" tab. */
 export interface IncomingRow { brand: string; name: string; label: string }
@@ -77,7 +77,7 @@ export function ModelsProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [data, defData, incomingSel, stored, settings?.model_aliases, settings?.model_icons, settings?.hidden_models, settings?.model_order],
   );
-  // browser page title follows the selected model, same text as the tab tooltip: "Brand Model · VFD Knowledge Base"
+  // browser page title follows the selected model, same text as the tab tooltip: "Brand Model · VFD Knowledge Hub"
   const selModel = value.selected !== null ? models.find((m) => m.id === value.selected) : undefined;
   useEffect(() => {
     document.title = selModel ? `${selModel.brand} ${selModel.name} · ${APP_TITLE}` : APP_TITLE;

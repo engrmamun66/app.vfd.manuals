@@ -10,7 +10,7 @@ export function PrivacyPolicy() {
         <h1 style={{ margin: 0 }}>Privacy Policy &amp; Service Terms</h1>
         <button onClick={back}>← Back</button>
       </div>
-      <p className="muted small-text">VFD Knowledge Base · applies to every registered user</p>
+      <p className="muted small-text">VFD Knowledge Hub · applies to every registered user</p>
 
       <div className="prose stack" style={{ marginTop: 14 }}>
         <section>

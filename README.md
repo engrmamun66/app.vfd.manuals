@@ -1,4 +1,4 @@
-# VFD Knowledge Base & Technical Research Explorer
+# VFD Knowledge Hub & Technical Research Explorer
 
 Local, multi-user web app: Node.js + Express + SQLite (`better-sqlite3`) + React/Vite. All technical facts come from the manuals in `vfd-manuals/`; nothing is invented.
 

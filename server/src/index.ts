@@ -44,7 +44,7 @@ Stop the other instance, or set a different PORT in .env.`);
     throw e;
   });
   server.listen(config.port, config.host, () => {
-    console.log(`\nVFD Knowledge Base running at http://${config.host === '0.0.0.0' ? 'localhost' : config.host}:${config.port}`);
+    console.log(`\nVFD Knowledge Hub running at http://${config.host === '0.0.0.0' ? 'localhost' : config.host}:${config.port}`);
     console.log(`Database: ${config.dbPath}`);
     // manual imports (PDF present, model not yet on this database) and function maps: no command file needed
     void runDataTasks(getDb()).catch((e) => console.error('Data tasks failed:', e));
