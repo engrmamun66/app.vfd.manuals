@@ -177,7 +177,6 @@ function BulkAccessibility({ userIds, onClose, onApplied }: { userIds: number[];
       </div>
       <ErrorBox e={err} />
       <div className="row" style={{ justifyContent: 'flex-end', marginTop: 12 }}>
-        <button type="button" onClick={onClose} disabled={saving}>Cancel</button>
         <button type="button" className="small primary" onClick={() => apply(true)} disabled={saving}>Apply for all</button>
       </div>
     </Modal>
