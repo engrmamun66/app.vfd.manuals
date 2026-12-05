@@ -119,7 +119,7 @@ export function newUserTrialEnd(): string | null {
   const days = getPremiumConfig().trial_days;
   return days > 0 ? new Date(Date.now() + days * 86_400_000).toISOString() : null;
 }
-export const isPro = (userId: number, role?: string) => role === 'super_admin' || !!activeSubscription(userId) || !!activeTrialEnd(userId);
+export const isPro = (userId: number, role?: string) => role === 'super_admin' || role === 'advisor' || !!activeSubscription(userId) || !!activeTrialEnd(userId);
 
 export function usage(userId: number) {
   const db = getDb();

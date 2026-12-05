@@ -23,7 +23,7 @@ export interface PricingPlan { id: number; name: string; monthly_original: numbe
 export interface SubInfo { id: number; billing: 'monthly' | 'yearly'; amount: number; pricing_plan_id: number | null; plan_name: string | null; plan_active: number | null; subscribed_at: string | null; starts_at: string; ends_at: string; migrate_to: 'monthly' | 'yearly' | null }
 export interface PremiumStatus {
   isPro: boolean;
-  plan: 'monthly' | 'yearly' | 'admin' | 'trial' | null;
+  plan: 'monthly' | 'yearly' | 'admin' | 'advisor' | 'trial' | null;
   endsAt: string | null;
   trialEndsAt: string | null;
   pending: { id: number; plan: 'monthly' | 'yearly'; amount: number; created_at: string; pricing_plan_id: number | null; plan_name: string | null } | null;

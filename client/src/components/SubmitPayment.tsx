@@ -33,7 +33,9 @@ export function SubmitPayment() {
     <div className="stack">
       <div className="card stack">
         <h3 style={{ margin: 0 }}>Your plan</h3>
-        {sub ? (
+        {status.plan === 'advisor' ? (
+          <p style={{ margin: 0 }}>Advisor accounts have Pro access assigned by the Super Admin.</p>
+        ) : sub ? (
           <table className="pay-info"><tbody>
             <tr><th>Pricing plan</th><td>{sub.plan_name ?? '—'} <span className="faint">(ID {sub.pricing_plan_id ?? '—'})</span>{status.needsPlanMigration && <span className="badge dashed" style={{ marginLeft: 8 }}>Plan discontinued</span>}</td></tr>
             <tr><th>Pricing type</th><td>{LABEL[sub.billing]}</td></tr>
@@ -52,14 +54,14 @@ export function SubmitPayment() {
           <p style={{ margin: 0 }}>You are on the <b>Free</b> plan (limited use).</p>
         )}
         {status.needsPlanMigration && <div className="err" role="status">The pricing plan you subscribed to was discontinued. Your paid period stays valid, but your next payment has to be for one of the current plans.</div>}
-        <div className="row" style={{ flexWrap: 'wrap' }}>
+        {status.plan !== 'advisor' && <div className="row" style={{ flexWrap: 'wrap' }}>
           {status.pending
             ? <span className="badge strong">Payment pending verification</span>
             : <button className="primary" onClick={() => openPlans()}>{sub ? 'Pay for the next billing cycle' : 'Submit payment'}</button>}
           {sub && next && !sub.migrate_to && !status.queued && <button disabled={busy} onClick={() => setMigrate(next)}>Switch to {LABEL[next]}</button>}
           {sub?.migrate_to && <button disabled={busy} onClick={() => run(() => post('/premium/migrate', { to: null }), 'Scheduled change withdrawn')}>Withdraw scheduled change</button>}
           {sub && <button disabled={busy} onClick={cancel}>Cancel subscription</button>}
-        </div>
+        </div>}
         <ErrorBox e={err} />
       </div>
 

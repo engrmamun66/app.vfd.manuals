@@ -39,7 +39,7 @@ function publicUser(u: any) {
   return {
     id: u.id,
     email: u.email,
-    role: u.role,
+    role: u.is_advisor ? 'advisor' : u.role,
     status: u.status,
     mustChangePassword: !!u.must_change_password,
     displayName: u.display_name,

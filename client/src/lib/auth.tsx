@@ -5,7 +5,7 @@ import { ApiError, get, patch as patchApi, post, setCsrf, setUnauthorizedHandler
 export interface User {
   id: number;
   email: string;
-  role: 'super_admin' | 'user';
+  role: 'super_admin' | 'advisor' | 'user';
   mustChangePassword: boolean;
   displayName: string | null;
   phone?: string | null;

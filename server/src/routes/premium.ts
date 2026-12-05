@@ -29,7 +29,7 @@ premiumRouter.get(
     const me = db.prepare('SELECT phone, display_name FROM users WHERE id = ?').get(u.id) as { phone: string | null; display_name: string | null };
     res.json({
       isPro: isPro(u.id, u.role),
-      plan: u.role === 'super_admin' ? 'admin' : sub?.billing ?? (trial ? 'trial' : null),
+      plan: u.role === 'super_admin' ? 'admin' : u.role === 'advisor' ? 'advisor' : sub?.billing ?? (trial ? 'trial' : null),
       endsAt: sub?.ends_at ?? null,
       trialEndsAt: trial,
       subscription: sub ?? null,

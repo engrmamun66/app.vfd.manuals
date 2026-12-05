@@ -20,7 +20,7 @@ export const adminRouter = Router();
 
 const activeSuperAdmins = () => (getDb().prepare("SELECT COUNT(*) c FROM users WHERE role='super_admin' AND status='enabled'").get() as any).c as number;
 
-const emailSegments = ['all', 'free', 'payment_due', 'pro', 'online', 'offline', 'long_time_not_logged', 'everyday_login', 'max_10_logins'] as const;
+const emailSegments = ['all', 'free', 'payment_due', 'pro', 'subscribers', 'online', 'offline', 'long_time_not_logged', 'everyday_login', 'max_10_logins'] as const;
 type EmailSegment = (typeof emailSegments)[number];
 function emailRecipients(segment: EmailSegment, q = '', selectedIds?: number[]) {
   const db = getDb();
@@ -33,7 +33,7 @@ function emailRecipients(segment: EmailSegment, q = '', selectedIds?: number[]) 
   const activeSub = "s.user_id=u.id AND s.status='active' AND s.deleted_at IS NULL AND s.starts_at <= ? AND s.ends_at > ?";
   switch (segment) {
     case 'free':
-      filters.push('NOT EXISTS (SELECT 1 FROM subscriptions s WHERE ' + activeSub + ')', '(u.full_access_until IS NULL OR u.full_access_until <= ?)');
+      filters.push('u.is_advisor = 0', 'NOT EXISTS (SELECT 1 FROM subscriptions s WHERE ' + activeSub + ')', '(u.full_access_until IS NULL OR u.full_access_until <= ?)');
       args.push(now, now, now);
       break;
     case 'payment_due':
@@ -41,6 +41,10 @@ function emailRecipients(segment: EmailSegment, q = '', selectedIds?: number[]) 
       args.push(now, now, due);
       break;
     case 'pro':
+      filters.push(`(u.is_advisor=1 OR u.full_access_until > ? OR EXISTS (SELECT 1 FROM subscriptions s WHERE ${activeSub}))`);
+      args.push(now, now, now);
+      break;
+    case 'subscribers':
       filters.push(`EXISTS (SELECT 1 FROM subscriptions s WHERE ${activeSub})`);
       args.push(now, now);
       break;
@@ -83,11 +87,12 @@ adminRouter.get(
     const args: unknown[] = [];
     if (q.q) (where.push('(u.email LIKE ? OR u.display_name LIKE ? OR u.company LIKE ?)'), args.push(`%${q.q}%`, `%${q.q}%`, `%${q.q}%`));
     if (q.status) (where.push('u.status = ?'), args.push(String(q.status)));
-    if (q.role) (where.push('u.role = ?'), args.push(String(q.role)));
+    if (q.role === 'advisor') where.push('u.is_advisor = 1');
+    else if (q.role) (where.push('u.role = ?'), args.push(String(q.role)));
     const now = new Date().toISOString();
     const rows = db
       .prepare(
-        `SELECT u.id, u.email, u.display_name, u.role, u.status, u.phone, u.company, u.designation, u.created_at, u.last_login_at, u.login_count, u.must_change_password, u.full_access_until,
+        `SELECT u.id, u.email, u.display_name, CASE WHEN u.is_advisor=1 THEN 'advisor' ELSE u.role END role, u.status, u.phone, u.company, u.designation, u.created_at, u.last_login_at, u.login_count, u.must_change_password, u.full_access_until,
            (SELECT COUNT(*) FROM user_sessions s WHERE s.user_id=u.id AND s.revoked_at IS NULL AND s.expires_at > ?) active_sessions,
            (SELECT COUNT(*) FROM research_annotations a WHERE a.user_id=u.id) annotations_total,
            (SELECT COUNT(*) FROM research_annotations a WHERE a.user_id=u.id AND a.comment_text IS NOT NULL AND a.deletion_status='active') comments_active,
@@ -118,7 +123,7 @@ adminRouter.get(
       enabled: (db.prepare("SELECT COUNT(*) c FROM users WHERE deleted_at IS NULL AND status='enabled'").get() as any).c,
       disabled: (db.prepare("SELECT COUNT(*) c FROM users WHERE deleted_at IS NULL AND status='disabled'").get() as any).c,
       premiumUsers: (db.prepare(`SELECT COUNT(*) c FROM users u WHERE u.deleted_at IS NULL AND u.status='enabled' AND (
-        u.role='super_admin' OR u.full_access_until > ? OR EXISTS (
+        u.role='super_admin' OR u.is_advisor=1 OR u.full_access_until > ? OR EXISTS (
           SELECT 1 FROM subscriptions s WHERE s.user_id=u.id AND s.status='active' AND s.deleted_at IS NULL AND s.ends_at > ? AND s.starts_at <= ?
         )
       )`).get(now, now, subscriptionCutoff) as any).c,
@@ -228,7 +233,7 @@ adminRouter.get(
   ah(async (req, res) => {
     const db = getDb();
     const id = intParam(req.params.id, 'id', { required: true })!;
-    const u = db.prepare('SELECT id, email, display_name, role, status, phone, company, designation, created_at, updated_at, last_login_at, login_count, failed_login_count, must_change_password, full_access_until FROM users WHERE id = ?').get(id) as any;
+    const u = db.prepare("SELECT id, email, display_name, CASE WHEN is_advisor=1 THEN 'advisor' ELSE role END role, status, phone, company, designation, created_at, updated_at, last_login_at, login_count, failed_login_count, must_change_password, full_access_until FROM users WHERE id = ?").get(id) as any;
     if (!u) throw notFound('User not found');
     const dl = deviceLimits(id)!;
     const lim = userLimits(id);
@@ -272,7 +277,9 @@ adminRouter.post(
     const emailRaw = str(req.body.email, 'email', { required: true, max: 254 })!;
     const email = normalizeEmail(emailRaw);
     if (!isValidEmail(email)) throw badRequest('Invalid email');
-    const role = oneOf(req.body.role, 'role', ['user', 'super_admin'] as const, 'user');
+    const selectedRole = oneOf(req.body.role, 'role', ['user', 'advisor', 'super_admin'] as const, 'user');
+    const role = selectedRole === 'super_admin' ? 'super_admin' : 'user';
+    const advisor = selectedRole === 'advisor' ? 1 : 0;
     const pw = String(req.body.password || '');
     const problems = passwordProblems(pw, email);
     if (problems.length) throw badRequest(problems.join(' '));
@@ -281,11 +288,11 @@ adminRouter.post(
     const startStatus = role === 'super_admin' && activeSuperAdmins() > 0 ? 'disabled' : 'enabled';
     const id = Number(
       db
-        .prepare("INSERT INTO users(email, email_normalized, password_hash, role, status, must_change_password, display_name, company, designation, phone) VALUES (?,?,?,?, ?, 1, ?,?,?,?)")
-        .run(emailRaw, email, await hashPassword(pw), role, startStatus, str(req.body.displayName, 'Full name', { required: true, max: 100 })!, str(req.body.company, 'company', { max: 150 }), str(req.body.designation, 'designation', { max: 150 }), str(req.body.phone, 'phone', { max: 30 })).lastInsertRowid,
+        .prepare("INSERT INTO users(email, email_normalized, password_hash, role, status, must_change_password, display_name, company, designation, phone, is_advisor) VALUES (?,?,?,?, ?, 1, ?,?,?,?,?)")
+        .run(emailRaw, email, await hashPassword(pw), role, startStatus, str(req.body.displayName, 'Full name', { required: true, max: 100 })!, str(req.body.company, 'company', { max: 150 }), str(req.body.designation, 'designation', { max: 150 }), str(req.body.phone, 'phone', { max: 30 }), advisor).lastInsertRowId,
     );
     ensureUserDirs(id);
-    logActivity({ userId: id, actorUserId: req.user!.id, event: 'admin_create_user', entityType: 'user', entityId: id, meta: { role } });
+    logActivity({ userId: id, actorUserId: req.user!.id, event: 'admin_create_user', entityType: 'user', entityId: id, meta: { role: selectedRole } });
     res.status(201).json({ id });
   }),
 );
@@ -297,10 +304,16 @@ adminRouter.patch(
     const id = intParam(req.params.id, 'id', { required: true })!;
     const u = db.prepare('SELECT * FROM users WHERE id = ?').get(id) as any;
     if (!u) throw notFound();
+    const previousRole = u.is_advisor ? 'advisor' : u.role;
     const reason = str(req.body.reason, 'reason', { max: 500 });
     const changes: Record<string, unknown> = {};
     if (req.body.status !== undefined) changes.status = oneOf(req.body.status, 'status', ['enabled', 'disabled'] as const);
-    if (req.body.role !== undefined) changes.role = oneOf(req.body.role, 'role', ['user', 'super_admin'] as const);
+    let nextRole: 'user' | 'advisor' | 'super_admin' | undefined;
+    if (req.body.role !== undefined) {
+      nextRole = oneOf(req.body.role, 'role', ['user', 'advisor', 'super_admin'] as const);
+      changes.role = nextRole === 'super_admin' ? 'super_admin' : 'user';
+      changes.is_advisor = nextRole === 'advisor' ? 1 : 0;
+    }
     if (req.body.displayName !== undefined) changes.display_name = str(req.body.displayName, 'displayName', { max: 100 });
     // devices signed in at the same time (1-20 each)
     if (req.body.maxPcs !== undefined) { changes.max_pcs = intParam(req.body.maxPcs, 'maxPcs', { required: true, min: 1, max: 20 }); changes.device_limit_custom = 1; }
@@ -317,8 +330,8 @@ adminRouter.patch(
       }
     }
     // promoting someone to Super Admin does not make a second active Super Admin: the account stays inactive until it is activated
-    if (changes.role === 'super_admin' && u.role !== 'super_admin' && changes.status === undefined && u.status === 'enabled' && activeSuperAdmins() > 0) changes.status = 'disabled';
-    const losingAdmin = u.role === 'super_admin' && u.status === 'enabled' && (changes.status === 'disabled' || changes.role === 'user');
+    if (nextRole === 'super_admin' && previousRole !== 'super_admin' && changes.status === undefined && u.status === 'enabled' && activeSuperAdmins() > 0) changes.status = 'disabled';
+    const losingAdmin = previousRole === 'super_admin' && u.status === 'enabled' && (changes.status === 'disabled' || (nextRole !== undefined && nextRole !== 'super_admin'));
     if (losingAdmin && activeSuperAdmins() <= 1) throw conflict('This is the last active Super Admin. Create or enable another Super Admin first.');
     if (!Object.keys(changes).length) throw badRequest('Nothing to update');
     db.prepare(`UPDATE users SET ${Object.keys(changes).map((k) => `${k} = ?`).join(', ')}, updated_at = ? WHERE id = ?`).run(...Object.values(changes), new Date().toISOString(), id);
@@ -334,16 +347,16 @@ adminRouter.patch(
     }
     let revoked: number[] = [];
     if (changes.status === 'disabled') revoked = revokeSessions({ userId: id }, 'account_disabled');
-    else if (changes.role && changes.role !== u.role) revoked = revokeSessions({ userId: id }, 'role_changed'); // privilege change → new session required
+    else if (nextRole !== undefined && nextRole !== previousRole) revoked = revokeSessions({ userId: id }, 'role_changed'); // privilege change requires a new session
     else if (changes.device_limit_custom !== undefined) revoked = enforceDeviceLimits(id); // lowered limit: oldest extra sessions end
     for (const k of Object.keys(changes))
       logActivity({
         userId: id,
         actorUserId: req.user!.id,
-        event: k === 'status' ? (changes.status === 'disabled' ? 'admin_disable_account' : 'admin_enable_account') : k === 'role' ? 'admin_role_change' : 'admin_profile_change',
+        event: k === 'status' ? (changes.status === 'disabled' ? 'admin_disable_account' : 'admin_enable_account') : k === 'role' || k === 'is_advisor' ? 'admin_role_change' : 'admin_profile_change',
         entityType: 'user',
         entityId: id,
-        meta: { from: u[k === 'display_name' ? 'display_name' : k], to: changes[k], reason, revokedSessions: revoked.length },
+        meta: { from: k === 'role' || k === 'is_advisor' ? previousRole : u[k === 'display_name' ? 'display_name' : k], to: nextRole ?? changes[k], reason, revokedSessions: revoked.length },
       });
     res.json({ ok: true, revokedSessions: revoked.length, deactivatedSuperAdmins: deactivated });
   }),
@@ -378,7 +391,7 @@ adminRouter.post(
       db.prepare('DELETE FROM user_settings WHERE user_id = ?').run(id);
       // their notes disappear for everyone (trashed, not erased)
       db.prepare("UPDATE research_annotations SET deletion_status = 'trashed', deleted_at = ?, deleted_by_user_id = ? WHERE user_id = ? AND deletion_status = 'active'").run(now, req.user!.id, id);
-      db.prepare("UPDATE users SET email = ?, email_normalized = ?, display_name = 'Deleted user', phone = NULL, company = NULL, designation = NULL, password_hash = ?, status = 'disabled', must_change_password = 0, google_sub = NULL, full_access_until = NULL, locked_until = NULL, deleted_at = ?, updated_at = ? WHERE id = ?")
+      db.prepare("UPDATE users SET email = ?, email_normalized = ?, display_name = 'Deleted user', phone = NULL, company = NULL, designation = NULL, password_hash = ?, status = 'disabled', must_change_password = 0, google_sub = NULL, full_access_until = NULL, is_advisor = 0, locked_until = NULL, deleted_at = ?, updated_at = ? WHERE id = ?")
         .run(dead, dead, 'deleted-account-no-login', now, now, id);
       // sessions of this account, and sessions in which it was "logged in as" someone else
       db.prepare("UPDATE user_sessions SET revoked_at = ?, revoke_reason = 'account_deleted' WHERE (user_id = ? OR impersonator_user_id = ?) AND revoked_at IS NULL").run(now, id, id);

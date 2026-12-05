@@ -8,7 +8,7 @@ import { getAppSetting } from '../services/settings.js';
 export interface SessionUser {
   id: number;
   email: string;
-  role: 'super_admin' | 'user';
+  role: 'super_admin' | 'advisor' | 'user';
   status: 'enabled' | 'disabled';
   must_change_password: number;
   display_name: string | null;
@@ -108,7 +108,7 @@ export function resolveSession(token: string | undefined): { session: SessionRow
   const row = db
     .prepare(
       `SELECT s.id, s.user_id, s.csrf_token, s.expires_at, s.revoked_at, s.last_seen_at, s.impersonator_user_id, s.impersonator_session_id,
-              u.id AS uid, u.email, u.role, u.status, u.must_change_password, u.display_name
+              u.id AS uid, u.email, CASE WHEN u.is_advisor=1 THEN 'advisor' ELSE u.role END role, u.status, u.must_change_password, u.display_name
        FROM user_sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?`,
     )
     .get(sha256(token)) as any;

@@ -133,7 +133,7 @@ export function AdminUsers() {
           const self = u.id === me?.id;
           return (
             <tr key={u.id}>
-              <td className="rt-main"><a href="#" onClick={(e) => { e.preventDefault(); setDetail(u.id); }}>{u.email}</a><div className="small-text muted">{[u.display_name, u.company].filter(Boolean).join(' · ') || `#${u.id}`}{u.role === 'super_admin' && <> · <b>Super Admin</b></>}</div></td>
+              <td className="rt-main"><a href="#" onClick={(e) => { e.preventDefault(); setDetail(u.id); }}>{u.email}</a><div className="small-text muted">{[u.display_name, u.company].filter(Boolean).join(' · ') || `#${u.id}`}{u.role === 'super_admin' ? <> · <b>Super Admin</b></> : u.role === 'advisor' && <> · <b>Advisor</b></>}</div></td>
               <td data-label="Status">{u.status !== 'enabled' ? <span className="badge dashed">Disabled</span> : online ? <span className="badge solid">Online</span> : <span className="badge">Offline</span>}</td>
               <td className="small-text" data-label="Last login">{u.last_login_at ? fmtDate(u.last_login_at) : 'Never'}<div className="muted">{u.login_count} logins</div></td>
               <td className="small-text" data-label="Activity">{u.comments_active} comments · {u.annotations_total} notes · {u.bookmarks} bookmarks</td>
@@ -224,7 +224,7 @@ function CreateUser({ onClose }: { onClose: () => void }) {
       <div className="field"><label>Full name *</label><input value={f.displayName} onChange={(e) => setF({ ...f, displayName: e.target.value })} /></div>
       <div className="field"><label>Email</label><input value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
       <div className="field"><label>Temporary password (user must change it at first login)</label><PasswordInput value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></div>
-      <div className="field"><label>Role</label><select value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}><option value="user">Normal User</option><option value="super_admin">Super Admin</option></select></div>
+      <div className="field"><label>Role</label><select value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}><option value="user">Normal User</option><option value="advisor">Advisor</option><option value="super_admin">Super Admin</option></select></div>
       <ErrorBox e={err} />
       <button className="primary" onClick={async () => { try { await post('/admin/users', f); onClose(); } catch (e) { setErr(e); } }}>Create</button>
     </Modal>
@@ -255,7 +255,7 @@ function UserDetail({ id, onClose }: { id: number; onClose: () => void }) {
     <Modal title={u.email} onClose={onClose} wide>
       <div className="ud-head">
         <div className="ud-badges">
-          <span className={`badge ${u.role === 'super_admin' ? 'solid' : ''}`}>{u.role === 'super_admin' ? 'Super Admin' : 'Normal User'}</span>
+          <span className={`badge ${u.role === 'super_admin' ? 'solid' : ''}`}>{u.role === 'super_admin' ? 'Super Admin' : u.role === 'advisor' ? 'Advisor' : 'Normal User'}</span>
           <span className={`badge ${u.status === 'enabled' ? 'strong' : 'dashed'}`}>{u.status}</span>
           {online ? <span className="badge solid">online · {u.presence.length} tab(s)</span> : <span className="badge dashed">offline</span>}
           <span className="small-text muted">#{u.id}{u.company ? ` · ${u.company}` : ''}</span>
@@ -280,7 +280,7 @@ function UserDetail({ id, onClose }: { id: number; onClose: () => void }) {
       </>)}
       {tab === 'access' && (<div className="ud-sections">
         <section><h3>Role &amp; sessions</h3><div className="row">
-          <select value={u.role} onChange={(e) => run(() => patch(`/admin/users/${u.id}`, { role: e.target.value }))} aria-label="Role"><option value="user">Normal User</option><option value="super_admin">Super Admin</option></select>
+          <select value={u.role} onChange={(e) => run(() => patch(`/admin/users/${u.id}`, { role: e.target.value }))} aria-label="Role"><option value="user">Normal User</option><option value="advisor">Advisor</option><option value="super_admin">Super Admin</option></select>
             <button className="small" onClick={async () => (await confirmDialog('Generate a one-time temporary password? All sessions of this user will end.')) && run(() => post(`/admin/users/${u.id}/reset-password`))}>Reset password</button>
             <button className="small" onClick={() => run(() => post(`/admin/users/${u.id}/revoke-all`, {}))}>Log out all sessions</button></div></section>
         <section><h3>Free full access until</h3>

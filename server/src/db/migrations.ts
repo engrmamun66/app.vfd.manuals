@@ -1170,4 +1170,11 @@ CREATE INDEX IF NOT EXISTS idx_email_campaign_recipients_campaign ON email_campa
 CREATE INDEX IF NOT EXISTS idx_email_campaigns_created ON email_campaigns(created_at);
 `,
   },
+  {
+    version: 40,
+    name: 'advisor_role',
+    sql: /* sql */ `
+ALTER TABLE users ADD COLUMN is_advisor INTEGER NOT NULL DEFAULT 0 CHECK (is_advisor IN (0,1));
+`,
+  },
 ];

@@ -127,7 +127,7 @@ export function PlansModal({ reason, onClose }: { reason?: string; onClose: () =
           {sub && isPro && <div><button className="small" onClick={() => setShowPlans(false)}>← Back to my subscription</button></div>}
           {reason && <div className="err" role="status"><b>Upgrade needed.</b> {reason}</div>}
           {isPro && (
-            <div className="ok-box" role="status"><b>You have Pro access</b>{status.plan === 'admin' ? ' (administrator).' : status.plan === 'trial' ? <> — free full access until {fmtDate(status.trialEndsAt)}. Subscribe to keep Pro after that.</> : <> — {status.plan} plan, valid until {fmtDate(status.endsAt)}.</>}</div>
+            <div className="ok-box" role="status"><b>You have Pro access</b>{status.plan === 'admin' ? ' (administrator).' : status.plan === 'advisor' ? ' (Advisor access).' : status.plan === 'trial' ? <> — free full access until {fmtDate(status.trialEndsAt)}. Subscribe to keep Pro after that.</> : <> — {status.plan} plan, valid until {fmtDate(status.endsAt)}.</>}</div>
           )}
           {status.needsPlanMigration && (
             <div className="err" role="status"><b>Your pricing plan ({sub?.plan_name}) was discontinued.</b> Your paid period stays valid until {fmtDate(sub?.ends_at)}. For your next payment please choose one of the plans below.</div>
