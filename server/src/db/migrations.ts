@@ -1132,4 +1132,42 @@ ALTER TABLE models ADD COLUMN new_until TEXT;
       } catch { /* Ignore malformed settings and let the defaults apply. */ }
     },
   },
+  {
+    version: 39,
+    name: 'admin_email_campaign_tracking',
+    sql: /* sql */ `
+CREATE TABLE IF NOT EXISTS email_tracking_policy (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  version INTEGER NOT NULL,
+  policy_text TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+INSERT OR IGNORE INTO email_tracking_policy(id, version, policy_text)
+VALUES (1, 1, 'Administrative email tracking records campaign, recipient address, send attempt time, and delivery outcome. Email opens and link clicks are not tracked.');
+CREATE TABLE IF NOT EXISTS email_campaigns (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_by INTEGER REFERENCES users(id),
+  template_key TEXT NOT NULL,
+  segment TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  body_text TEXT NOT NULL,
+  recipient_count INTEGER NOT NULL DEFAULT 0,
+  sent_count INTEGER NOT NULL DEFAULT 0,
+  failed_count INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS email_campaign_recipients (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  campaign_id INTEGER NOT NULL REFERENCES email_campaigns(id) ON DELETE CASCADE,
+  user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  email TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('pending','sent','failed')),
+  error TEXT,
+  sent_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_email_campaign_recipients_campaign ON email_campaign_recipients(campaign_id, status);
+CREATE INDEX IF NOT EXISTS idx_email_campaigns_created ON email_campaigns(created_at);
+`,
+  },
 ];

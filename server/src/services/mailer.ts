@@ -39,11 +39,11 @@ function transport() {
 const oneLine = (s: string) => s.replace(/[\r\n]+/g, ' ').trim().slice(0, 150);
 
 /** Sends now and reports the error (used by the "Send test e-mail" button). */
-export async function sendMail(to: string, subject: string, text: string) {
+export async function sendMail(to: string, subject: string, text: string, html?: string, attachments?: { filename: string; path: string; cid: string }[]) {
   const c = smtpConfig();
   if (!c.configured) throw new Error('SMTP is not configured. Set SMTP_HOST, SMTP_USER, SMTP_PASS and SMTP_FROM in .env and restart the server.');
   if (c.capture) { console.log(`[mail-capture] to=${to} subject=${oneLine(subject)}\n${text}`); return; }
-  await transport().sendMail({ from: c.from, to, subject: oneLine(subject), text });
+  await transport().sendMail({ from: c.from, to, subject: oneLine(subject), text, ...(html ? { html } : {}), ...(attachments?.length ? { attachments } : {}) });
 }
 
 /** Mail to the administrator about something a user did. Never blocks or breaks the request: failures are only logged. */

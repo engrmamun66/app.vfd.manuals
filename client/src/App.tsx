@@ -19,6 +19,7 @@ import { AdminTutorials } from './pages/AdminTutorials';
 import { PageAnnotations } from './components/PageAnnotations';
 import { FeedbackModal } from './components/FeedbackModal';
 import { AdminContent, AdminLogs, AdminSettings, AdminUsers, MySettings } from './pages/Admin';
+import { AdminEmails } from './pages/AdminEmails';
 import { Loading, SearchBox, useAsync } from './components/ui';
 import { ModelsProvider, incomingKey, useModels, type IncomingRow, type ModelRow } from './lib/models';
 import { NavIcon, hasNavIcon } from './components/icons';
@@ -643,6 +644,7 @@ export default function App() {
         <Route path="/superadmin/verification" element={<AdminOnly><VerificationCenter /></AdminOnly>} />
         <Route path="/superadmin/content" element={<AdminOnly><AdminContent /></AdminOnly>} />
         <Route path="/superadmin/users" element={<AdminOnly><AdminUsers /></AdminOnly>} />
+        <Route path="/superadmin/emails" element={<AdminOnly><AdminEmails /></AdminOnly>} />
         <Route path="/superadmin/requests" element={<AdminOnly><FeedbackAdmin /></AdminOnly>} />
         <Route path="/superadmin/logs" element={<AdminOnly><AdminLogs /></AdminOnly>} />
         <Route path="/superadmin/model-tabs" element={<AdminOnly><ModelTabsAdmin /></AdminOnly>} />

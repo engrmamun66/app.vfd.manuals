@@ -54,6 +54,7 @@ const NAV_PATHS: Record<string, string> = {
   '/superadmin/content': 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',
   '/superadmin/model-tabs': 'M3 20V8a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 11h18',
   '/superadmin/users': 'M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-2a4 4 0 0 0-3-3.9M16 2.1a4 4 0 0 1 0 7.8',
+  '/superadmin/emails': 'M3 5h18v14H3zM3 6l9 7 9-7M7 9l5 4 5-4',
   '/superadmin/requests': 'M22 2L11 13M22 2l-7 20-4-9-9-4z',
   '/superadmin/tutorials': 'M2 7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM16 10l6-3v10l-6-3',
   '/superadmin/settings': 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.4 2.6h4l.4-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z',

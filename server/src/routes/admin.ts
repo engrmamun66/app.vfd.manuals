@@ -20,6 +20,59 @@ export const adminRouter = Router();
 
 const activeSuperAdmins = () => (getDb().prepare("SELECT COUNT(*) c FROM users WHERE role='super_admin' AND status='enabled'").get() as any).c as number;
 
+const emailSegments = ['all', 'free', 'payment_due', 'pro', 'online', 'offline', 'long_time_not_logged', 'everyday_login', 'max_10_logins'] as const;
+type EmailSegment = (typeof emailSegments)[number];
+function emailRecipients(segment: EmailSegment, q = '', selectedIds?: number[]) {
+  const db = getDb();
+  const now = new Date().toISOString();
+  const due = new Date(Date.now() + 7 * 86_400_000).toISOString();
+  const recent30 = new Date(Date.now() - 30 * 86_400_000).toISOString();
+  const onlineIds = presenceSnapshot().users.map((u) => u.userId);
+  const filters: string[] = ["u.deleted_at IS NULL", "u.status = 'enabled'", "u.role = 'user'"];
+  const args: unknown[] = [];
+  const activeSub = "s.user_id=u.id AND s.status='active' AND s.deleted_at IS NULL AND s.starts_at <= ? AND s.ends_at > ?";
+  switch (segment) {
+    case 'free':
+      filters.push('NOT EXISTS (SELECT 1 FROM subscriptions s WHERE ' + activeSub + ')', '(u.full_access_until IS NULL OR u.full_access_until <= ?)');
+      args.push(now, now, now);
+      break;
+    case 'payment_due':
+      filters.push(`EXISTS (SELECT 1 FROM subscriptions s WHERE s.user_id=u.id AND s.status='active' AND s.deleted_at IS NULL AND s.starts_at <= ? AND s.ends_at > ? AND s.ends_at <= ?)`);
+      args.push(now, now, due);
+      break;
+    case 'pro':
+      filters.push(`EXISTS (SELECT 1 FROM subscriptions s WHERE ${activeSub})`);
+      args.push(now, now);
+      break;
+    case 'online':
+    case 'offline':
+      if (!onlineIds.length) filters.push(segment === 'online' ? '0=1' : '1=1');
+      else { filters.push(`u.id ${segment === 'online' ? 'IN' : 'NOT IN'} (${onlineIds.map(() => '?').join(',')})`); args.push(...onlineIds); }
+      break;
+    case 'long_time_not_logged':
+      filters.push('(u.last_login_at IS NULL OR u.last_login_at <= ?)'); args.push(recent30); break;
+    case 'everyday_login':
+      filters.push(`u.id IN (SELECT user_id FROM user_activity_logs WHERE event_type='login' AND created_at >= date('now','-6 days') GROUP BY user_id HAVING COUNT(DISTINCT date(created_at)) = 7)`);
+      break;
+    case 'max_10_logins':
+      filters.push('u.login_count <= 10'); break;
+  }
+  if (selectedIds) {
+    if (!selectedIds.length) return [];
+    filters.push(`u.id IN (${selectedIds.map(() => '?').join(',')})`);
+    args.push(...selectedIds);
+  }
+  if (q) { filters.push('(u.email LIKE ? OR u.display_name LIKE ? OR u.company LIKE ?)'); args.push(`%${q}%`, `%${q}%`, `%${q}%`); }
+  return db.prepare(`SELECT u.id, u.email, u.display_name, u.company, u.last_login_at, u.login_count,
+      (SELECT MAX(s.ends_at) FROM subscriptions s WHERE s.user_id=u.id AND s.status='active' AND s.deleted_at IS NULL) subscription_end_date
+    FROM users u WHERE ${filters.join(' AND ')} ORDER BY u.id`).all(...args) as { id: number; email: string; display_name: string | null; company: string | null; last_login_at: string | null; login_count: number; subscription_end_date: string | null }[];
+}
+const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+function brandedCampaignHtml(body: string) {
+  const paragraphs = escapeHtml(body).split(/\n{2,}/).map((p) => `<p style="margin:0 0 16px;line-height:1.6">${p.replace(/\n/g, '<br>')}</p>`).join('');
+  return `<!doctype html><html><body style="margin:0;background:#f4f6f8;font:15px Arial,sans-serif;color:#20252b"><div style="max-width:620px;margin:24px auto;background:#fff;border:1px solid #e2e6ea;border-radius:10px;overflow:hidden"><div style="padding:20px 24px;border-bottom:1px solid #e2e6ea"><img src="cid:vfd-logo" alt="VFD Knowledge Base" width="42" height="42" style="vertical-align:middle;margin-right:12px"><b style="font-size:18px">VFD Knowledge Base</b></div><main style="padding:26px 24px">${paragraphs}</main><footer style="padding:18px 24px;background:#f8f9fa;border-top:1px solid #e2e6ea;color:#66717c;font-size:12px;line-height:1.6"><img src="cid:neta-logo" alt="NETA" width="34" height="34" style="vertical-align:middle;margin-right:8px"><span>Powered by NETA · Nur Engineering Technology &amp; Automation</span><br>This message was sent to you because you have an account with VFD Knowledge Base. Delivery status is recorded for administration; opens and clicks are not tracked.</footer></div></body></html>`;
+}
+
 // ---------------- users ----------------
 adminRouter.get(
   '/users',
@@ -80,6 +133,73 @@ adminRouter.get(
     });
   }),
 );
+
+adminRouter.get('/email-campaigns/recipients', ah(async (req, res) => {
+  const segment = oneOf(req.query.segment, 'segment', emailSegments, 'all');
+  const q = str(req.query.q, 'search', { max: 100 }) ?? '';
+  res.json(emailRecipients(segment, q));
+}));
+
+adminRouter.get('/email-campaigns', ah(async (_req, res) => {
+  const db = getDb();
+  const campaigns = db.prepare(`SELECT c.*, u.email created_by_email,
+      (SELECT COUNT(*) FROM email_campaign_recipients r WHERE r.campaign_id=c.id AND r.status='sent') delivered,
+      (SELECT COUNT(*) FROM email_campaign_recipients r WHERE r.campaign_id=c.id AND r.status='failed') failed
+    FROM email_campaigns c LEFT JOIN users u ON u.id=c.created_by ORDER BY c.id DESC LIMIT 50`).all();
+  const policy = db.prepare('SELECT version, policy_text, created_at FROM email_tracking_policy WHERE id=1').get();
+  res.json({ campaigns, policy });
+}));
+
+adminRouter.post('/email-campaigns', ah(async (req, res) => {
+  const db = getDb();
+  if (!smtpConfig().configured) throw badRequest('SMTP is not configured. Set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS and SMTP_FROM in .env first.');
+  const templateKey = oneOf(req.body.templateKey, 'templateKey', ['thanks', 'request_pro', 'payment_due', 'subscriber_thanks', 'price_change', 'custom'] as const);
+  const segment = oneOf(req.body.segment, 'segment', emailSegments);
+  const subject = str(req.body.subject, 'subject', { required: true, max: 200 })!;
+  const body = str(req.body.body, 'body', { required: true, max: 10000 })!;
+  const mode = oneOf(req.body.mode, 'mode', ['selected', 'segment'] as const);
+  let recipients: ReturnType<typeof emailRecipients>;
+  if (mode === 'selected') {
+    if (!Array.isArray(req.body.userIds) || req.body.userIds.length === 0 || req.body.userIds.length > 500) throw badRequest('Select between 1 and 500 users');
+    const ids = [...new Set(req.body.userIds.map((v: unknown) => intParam(v, 'userId', { required: true, min: 1 })!))];
+    recipients = emailRecipients(segment, '', ids);
+    if (recipients.length !== ids.length) throw badRequest('One or more selected users are no longer eligible for this recipient group. Refresh the list and select users again.');
+  } else {
+    recipients = emailRecipients(segment, str(req.body.q, 'search', { max: 100 }) ?? '');
+  }
+  if (!recipients.length) throw badRequest('There are no eligible recipients in this group');
+  const now = new Date().toISOString();
+  const campaignId = Number(db.prepare('INSERT INTO email_campaigns(created_by,template_key,segment,subject,body_text,recipient_count) VALUES (?,?,?,?,?,?)').run(req.user!.id, templateKey, segment, subject, body, recipients.length).lastInsertRowid);
+  const insertRecipient = db.prepare("INSERT INTO email_campaign_recipients(campaign_id,user_id,email,status) VALUES (?,?,?,'pending')");
+  const recipientRows = recipients.map((u) => ({ ...u, id: Number(insertRecipient.run(campaignId, u.id, u.email).lastInsertRowid), userId: u.id }));
+  const personalize = (value: string, r: (typeof recipients)[number]) => value
+    .replace(/\{\{\s*name\s*\}\}/gi, r.display_name?.trim() || r.email)
+    .replace(/\{\{\s*subscription_end_date\s*\}\}/gi, r.subscription_end_date ? new Date(r.subscription_end_date).toLocaleDateString('en-GB', { timeZone: 'UTC' }) : 'your subscription end date');
+  const attachments = [
+    { filename: 'vfd-logo.svg', path: path.join(config.root, 'client', 'public', 'favicon.svg'), cid: 'vfd-logo' },
+    { filename: 'neta-logo.jpg', path: path.join(config.root, 'client', 'public', 'neta-logo.jpg'), cid: 'neta-logo' },
+  ];
+  let sent = 0;
+  let failed = 0;
+  for (let i = 0; i < recipientRows.length; i += 5) {
+    await Promise.all(recipientRows.slice(i, i + 5).map(async (r) => {
+      try {
+        const personalizedSubject = personalize(subject, r);
+        const personalizedBody = personalize(body, r);
+        const text = `${personalizedBody}\n\nPowered by NETA — Nur Engineering Technology & Automation\nThis message was sent to you because you have a VFD Knowledge Base account. Delivery status is recorded for administration; opens and clicks are not tracked.`;
+        await sendMail(r.email, personalizedSubject, text, brandedCampaignHtml(personalizedBody), attachments);
+        db.prepare("UPDATE email_campaign_recipients SET status='sent', sent_at=? WHERE id=?").run(new Date().toISOString(), r.id);
+        sent++;
+      } catch (e) {
+        db.prepare("UPDATE email_campaign_recipients SET status='failed', error=? WHERE id=?").run(String((e as Error)?.message ?? e).slice(0, 500), r.id);
+        failed++;
+      }
+    }));
+  }
+  db.prepare('UPDATE email_campaigns SET sent_count=?, failed_count=? WHERE id=?').run(sent, failed, campaignId);
+  logActivity({ userId: req.user!.id, actorUserId: req.user!.id, event: 'admin_email_campaign_send', entityType: 'email_campaign', entityId: campaignId, meta: { templateKey, segment, requested: recipientRows.length, sent, failed } });
+  res.json({ campaignId, requested: recipientRows.length, sent, failed, createdAt: now });
+}));
 
 adminRouter.post(
   '/users/full-access-bulk',
