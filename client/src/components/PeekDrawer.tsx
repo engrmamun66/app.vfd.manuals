@@ -61,14 +61,52 @@ export function PeekDrawer({ to, title, items, index, selectedModel, onClose, on
     return true;
   };
   const handleManualPageKey = (e: KeyboardEvent): boolean => {
-    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat) return false;
+    if (e.altKey || e.shiftKey || e.repeat) return false;
     const target = e.target as HTMLElement | null;
-    if (target?.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')) return false;
+    if (target?.isContentEditable || target?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]')) return false;
     const doc = iframeRef.current?.contentDocument;
     const win = iframeRef.current?.contentWindow;
     if (!doc || !win) return false;
     const tabs = Array.from(doc.querySelectorAll<HTMLButtonElement>('.page .tabs[role="tablist"] > button[role="tab"]'));
     if (tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true') !== 2) return false;
+    const verticalKey = e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key.toLowerCase() === 'w' || e.key.toLowerCase() === 's';
+    const key = e.key.toLowerCase();
+    if (!e.ctrlKey && !e.metaKey && (key === 't' || key === 'b')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const sidebarViewport = doc.querySelector<HTMLElement>('.main');
+      const distance = Math.max(120, (sidebarViewport?.clientHeight ?? win.innerHeight) * 0.75);
+      const behavior: ScrollBehavior = win.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      if (sidebarViewport) sidebarViewport.scrollBy({ top: key === 'b' ? distance : -distance, behavior });
+      else win.scrollBy({ top: key === 'b' ? distance : -distance, behavior });
+      return true;
+    }
+    if (e.ctrlKey || e.metaKey) {
+      if (!verticalKey) return false;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const sidebarViewport = doc.querySelector<HTMLElement>('.main');
+      const distance = Math.max(120, (sidebarViewport?.clientHeight ?? win.innerHeight) * 0.75);
+      const down = e.key === 'ArrowDown' || key === 's';
+      const behavior: ScrollBehavior = win.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      if (sidebarViewport) sidebarViewport.scrollBy({ top: down ? distance : -distance, behavior });
+      else win.scrollBy({ top: down ? distance : -distance, behavior });
+      return true;
+    }
+    if (verticalKey) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const manualViewport = doc.querySelector<HTMLElement>('.page-img-wrap');
+      const distance = Math.max(120, (manualViewport?.clientHeight ?? win.innerHeight) * 0.75);
+      const down = e.key === 'ArrowDown' || e.key.toLowerCase() === 's';
+      const behavior: ScrollBehavior = win.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      if (manualViewport) manualViewport.scrollBy({ top: down ? distance : -distance, behavior });
+      else win.scrollBy({ top: down ? distance : -distance, behavior });
+      return true;
+    }
+    // Inside the iframe, the viewer already handles left/right and page digits.
+    // Only forward those keys when they originate in the parent document.
+    if (e.currentTarget === doc) return false;
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && !/^\d$/.test(e.key)) return false;
     e.preventDefault();
     e.stopImmediatePropagation();
@@ -117,6 +155,7 @@ export function PeekDrawer({ to, title, items, index, selectedModel, onClose, on
           <iframe ref={iframeRef} key={src} className="peek-frame" src={src} title={title ?? 'Preview'} onLoad={(e) => { try {
             const doc = e.currentTarget.contentDocument;
             if (doc) {
+              doc.addEventListener('keydown', handleManualPageKey, true);
               doc.addEventListener('keydown', handleNavigationKey, true);
               doc.addEventListener('keydown', (event) => {
                 if (event.key !== 'Escape' || doc.querySelector('[role="dialog"], .modal-bg, .fs-modal')) return;
