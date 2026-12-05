@@ -330,6 +330,19 @@ function ShellInner() {
   const mine = useMyCategories();
   const isAdmin = user?.role === 'super_admin';
   const nav = useNavigate();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== 'q' && e.code !== 'KeyQ') return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat || e.defaultPrevented) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.isContentEditable || target?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]')) return;
+      if (((window.history.state?.idx as number | undefined) ?? 0) <= 0) return;
+      e.preventDefault();
+      nav(-1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [nav]);
   const inAdmin = isAdmin && isAdminPath(loc.pathname);
   const { isPro, openPlans, menuLocked, categoryLocked } = usePremium();
   const sections = useMemo(() => (inAdmin ? adminSections : mainSections(tax)), [tax, inAdmin]);
@@ -527,7 +540,7 @@ function ShellInner() {
         <TitleLinePdf scrollRef={mainRef} />
         <div className={`topbar ${tbOpen ? 'tb-open' : ''}`}>
           <button className="ghost icon-btn" onClick={toggleSidebar} aria-label={(isMobile ? !navOpen : collapsed) ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={isMobile ? navOpen : !collapsed} title={compactMobile ? (navOpen ? 'Collapse sidebar' : 'Expand sidebar') : `${collapsed ? 'Expand sidebar' : 'Collapse sidebar'} (${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} + /)`}>☰</button>
-          {settings?.ui_settings?.compact_ui === true && ((window.history.state?.idx as number | undefined) ?? 0) > 0 && <button type="button" className="small topbar-back" onClick={() => nav(-1)} title="Back to the previous page (keeps its filters)" aria-label="Back"><svg className="back-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg><svg className="back-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" /></svg><span className="back-txt">Back</span></button>}
+          {settings?.ui_settings?.compact_ui === true && ((window.history.state?.idx as number | undefined) ?? 0) > 0 && <button type="button" className="small topbar-back" onClick={() => nav(-1)} title="Back Now (Q)" aria-label="Back" aria-keyshortcuts="Q"><svg className="back-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg><svg className="back-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" /></svg><span className="back-txt">Back</span></button>}
           <GlobalSearch />
           <button type="button" className="ghost icon-btn tb-toggle" aria-expanded={tbOpen} aria-label={tbOpen ? 'Hide page tools' : 'Show page tools'} title={tbOpen ? 'Hide Annotations, Save and Open PDF' : 'Show Annotations, Save and Open PDF'} onClick={() => setTbOpen((o) => !o)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: tbOpen ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }}><path d="M6 9l6 6 6-6" /></svg></button>
           <span className="spacer" />

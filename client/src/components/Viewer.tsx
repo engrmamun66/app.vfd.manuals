@@ -234,7 +234,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
         return;
       }
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || key === 'a' || key === 'd') {
-        if (document.documentElement.classList.contains('embed') && document.querySelector('.mt-wrap')) return;
+        if (document.documentElement.classList.contains('embed') && document.querySelector('.mt-wrap') && (key === 'a' || key === 'd')) return;
         clearDigits();
         const delta = e.key === 'ArrowLeft' || key === 'a' ? -1 : 1;
         const targetPage = current.page + delta;
@@ -279,8 +279,8 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   </>);
   const controlsEl = (
   <div className="row" style={{ marginBottom: 8 }}>
-    <button type="button" className="small" disabled={!onPage || page <= 1} title={mobile ? 'Previous PDF page' : 'Previous PDF page (Left Arrow or A)'} aria-keyshortcuts="ArrowLeft A" onClick={() => onPage?.(page - 1)} aria-label="Previous page">← <span className="pv-lbl">Prev page</span></button>
-    <button type="button" className="small" disabled={!onPage || page >= rev.page_count} title={mobile ? 'Next PDF page' : 'Next PDF page (Right Arrow or D)'} aria-keyshortcuts="ArrowRight D" onClick={() => onPage?.(page + 1)} aria-label="Next page"><span className="pv-lbl">Next page</span> →</button>
+    <button type="button" className="small" disabled={!onPage || page <= 1} title={mobile ? 'Previous PDF page' : inDrawer ? 'Previous PDF page (Left Arrow)' : 'Previous PDF page (Left Arrow or A)'} aria-keyshortcuts={inDrawer ? 'ArrowLeft' : 'ArrowLeft A'} onClick={() => onPage?.(page - 1)} aria-label="Previous page">← <span className="pv-lbl">Prev page</span></button>
+    <button type="button" className="small" disabled={!onPage || page >= rev.page_count} title={mobile ? 'Next PDF page' : inDrawer ? 'Next PDF page (Right Arrow)' : 'Next PDF page (Right Arrow or D)'} aria-keyshortcuts={inDrawer ? 'ArrowRight' : 'ArrowRight D'} onClick={() => onPage?.(page + 1)} aria-label="Next page"><span className="pv-lbl">Next page</span> →</button>
     <span className="small-text" style={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }} title="Current page / total pages">{page}/{rev.page_count}</span>
     {resetShortcut && <span className="small-text muted pv-reset-hint">Press 0 to reset</span>}
     <span className="viewer-actions">

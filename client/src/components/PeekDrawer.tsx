@@ -44,27 +44,41 @@ export function PeekDrawer({ to, title, items, index, selectedModel, onClose, on
     const target = e.target as HTMLElement | null;
     if (target?.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')) return false;
     const key = e.key.toLowerCase();
-    const direction = key === 'arrowleft' || key === 'a' || e.code === 'KeyA' ? -1 : key === 'arrowright' || key === 'd' || e.code === 'KeyD' ? 1 : 0;
-    if (!direction) return false;
+    const index = key === 'z' || e.code === 'KeyZ' ? 0 : key === 'x' || e.code === 'KeyX' ? 1 : key === 'c' || e.code === 'KeyC' ? 2 : -1;
+    if (index < 0) return false;
     const doc = iframeRef.current?.contentDocument;
     if (!doc) return false;
     // These are the record tabs (Details / Explanation / Manual page), not the
     // model tabs above them. The keyboard event runs in the embedded document.
     const tabs = Array.from(doc.querySelectorAll<HTMLButtonElement>('.tabs[role="tablist"] > button[role="tab"]'));
     if (!tabs.length) return false;
-    const current = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
-    if (current < 0) return false;
-    const destination = tabs[current + direction];
+    const destination = tabs[index];
     if (!destination) return false;
     e.preventDefault();
     e.stopImmediatePropagation();
     destination.click();
+    destination.focus();
+    return true;
+  };
+  const handleManualPageKey = (e: KeyboardEvent): boolean => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat) return false;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')) return false;
+    const doc = iframeRef.current?.contentDocument;
+    const win = iframeRef.current?.contentWindow;
+    if (!doc || !win) return false;
+    const tabs = Array.from(doc.querySelectorAll<HTMLButtonElement>('.page .tabs[role="tablist"] > button[role="tab"]'));
+    if (tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true') !== 2) return false;
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && !/^\d$/.test(e.key)) return false;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    win.dispatchEvent(new KeyboardEvent('keydown', { key: e.key, code: e.code, bubbles: true, cancelable: true }));
     return true;
   };
   useEffect(() => {
     const keydown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close();
-      else if (!handleDrawerTabKey(e)) handleNavigationKey(e);
+      else if (!handleDrawerTabKey(e) && !handleManualPageKey(e)) handleNavigationKey(e);
     };
     document.addEventListener('keydown', keydown, true);
     return () => document.removeEventListener('keydown', keydown, true);

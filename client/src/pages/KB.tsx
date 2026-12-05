@@ -10,7 +10,7 @@ import { ImportanceBadge } from './Knowledge';
 import { useModels } from '../lib/models';
 import { useUiSettings } from '../lib/auth';
 import { CompactModal, PageMenu, SimpleTable, PageNoteBar, PageNoteModal, usePageNote, isDefaultOption, renderDefaultTextMatches } from '../components/PageMenu';
-import { Crumbs, ModelName, Tip, truncate, ErrorBox, EquivBadge, EvBadge, InfoIcon, Loading, Pager, QuoteBadge, SearchBox, Val, VerifBadge, download, useAsync } from '../components/ui';
+import { Crumbs, ModelName, Tip, truncate, ErrorBox, EquivBadge, EvBadge, InfoIcon, Loading, Pager, QuoteBadge, SearchBox, Val, VerifBadge, download, useAsync, useMobileViewport } from '../components/ui';
 import { useRowPeek } from '../components/PeekDrawer';
 import { pdfUrl } from '../components/OriginalPdfButton';
 import { usePageInfo } from '../components/PageTools';
@@ -428,14 +428,16 @@ function EvidenceList({ evidence, selected, onSelect }: { evidence: any[]; selec
 
 /** Vertical tabs: section names on the left, the chosen section's content on the right. */
 function VTabs({ tabs }: { tabs: { key: string; label: string; count?: number; empty?: boolean; hint?: string; body: ReactNode }[] }) {
-  const [k, setK] = useState(tabs[0]?.key);
-  const cur = tabs.find((t) => t.key === k) ?? tabs[0];
+  const visibleTabs = tabs.filter((t) => !t.empty);
+  const [k, setK] = useState(visibleTabs[0]?.key);
+  const cur = visibleTabs.find((t) => t.key === k) ?? visibleTabs[0];
+  if (!cur) return null;
   return (
     <div className="vtabs">
       <div className="vtabs-list" role="tablist" aria-orientation="vertical">
-        {tabs.map((t) => (
+        {visibleTabs.map((t) => (
           <button key={t.key} role="tab" type="button" aria-selected={cur.key === t.key} className={`vtab ${cur.key === t.key ? 'active' : ''}`} onClick={() => setK(t.key)}>
-            <span>{t.label}</span>{t.count != null && <span className="badge dashed">{t.count}</span>}{t.empty && <span className="vtab-empty">Empty</span>}
+            <span>{t.label}</span>{t.count != null && <span className="badge dashed">{t.count}</span>}
           </button>
         ))}
       </div>
@@ -525,7 +527,7 @@ function RecordPreview({ kind, id }: { kind: 'parameter' | 'register'; id: numbe
           <Field k="Description">{d.description ?? <Val v={null} />}</Field>
         </>)}
       </tbody></table></div>
-      {ev ? <PageViewer overlay revisionId={ev.revision_id} page={po ?? ev.page_index ?? 1} onPage={setPo} quoteMatch={ev.quote_match} highlightQuote={ev.extracted_text} /> : <p className="muted small-text">No source page is linked to this record.</p>}
+      {ev ? <PageViewer overlay revisionId={ev.revision_id} page={po ?? ev.page_index ?? 1} onPage={setPo} resetPage={() => setPo(null)} quoteMatch={ev.quote_match} highlightQuote={ev.extracted_text} /> : <p className="muted small-text">No source page is linked to this record.</p>}
     </div>
   );
 }
@@ -537,36 +539,15 @@ function ResearchFrame({ crumbs, title, subtitle, level, base, evidence, childre
   const [sel, setSel] = useState<number | null>(0);
   const [pageOverride, setPageOverride] = useState<number | null>(null);
   const [rightMode, setRightMode] = useState<'source' | number>('source');
-  useEffect(() => {
-    // The drawer is a same-origin embedded page, so handle the shortcut here
-    // beside the tabs instead of relying on the parent page to reach into it.
-    if (!document.documentElement.classList.contains('embed')) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat) return;
-      const target = e.target as HTMLElement | null;
-      if (target?.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')) return;
-      const key = e.key.toLowerCase();
-      const direction = key === 'arrowleft' || key === 'a' || e.code === 'KeyA' ? -1 : key === 'arrowright' || key === 'd' || e.code === 'KeyD' ? 1 : 0;
-      if (!direction) return;
-      const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.page .tabs[role="tablist"] > button[role="tab"]'));
-      const current = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
-      const destination = tabs[current + direction];
-      if (!destination) return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      destination.click();
-    };
-    document.addEventListener('keydown', onKey, true);
-    return () => document.removeEventListener('keydown', onKey, true);
-  }, []);
+  useResearchTabShortcuts();
   const ev = evidence[sel ?? 0];
   const split = settings?.split_view?.enabled;
   usePageInfo({ title: typeof title === 'string' ? title : undefined, context: { ...contextExtra, depth: level }, modelId: modelTabs?.modelId });
   useEffect(() => setPageOverride(null), [sel]);
   const body = (
     <>
-      <div className="tabs" role="tablist">{LEVELS.map(([k, l]) => <button key={k} role="tab" aria-selected={level === k} className={`tab ${level === k ? 'active' : ''}`} onClick={() => nav(`${base}/${k === 'overview' ? '' : k}`.replace(/\/$/, ''))}>{l}</button>)}</div>
-      {typeof children === 'function' ? children({ sel, setSel, ev }) : children}
+      <ResearchLevelTabs level={level} onSelect={(k) => nav(`${base}/${k === 'overview' ? '' : k}`.replace(/\/$/, ''))} />
+      {typeof children === 'function' ? children({ sel, setSel, ev, pageOverride, setPageOverride }) : children}
     </>
   );
   return (
@@ -589,10 +570,44 @@ function ResearchFrame({ crumbs, title, subtitle, level, base, evidence, childre
             </span>
           }
           left={body}
-          right={rightMode !== 'source' ? <RecordSummary id={rightMode} /> : ev ? <PageViewer overlay revisionId={ev.revision_id} page={pageOverride ?? ev.page_index ?? 1} onPage={setPageOverride} quoteMatch={ev.quote_match} highlightQuote={ev.extracted_text} /> : null}
+          right={rightMode !== 'source' ? <RecordSummary id={rightMode} /> : ev ? <PageViewer overlay revisionId={ev.revision_id} page={pageOverride ?? ev.page_index ?? 1} onPage={setPageOverride} resetPage={() => setPageOverride(null)} quoteMatch={ev.quote_match} highlightQuote={ev.extracted_text} /> : null}
         />
       </div>
     </AnnotationScope>
+  );
+}
+
+function useResearchTabShortcuts() {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')) return;
+      const key = e.key.toLowerCase();
+      const index = key === 'z' || e.code === 'KeyZ' ? 0 : key === 'x' || e.code === 'KeyX' ? 1 : key === 'c' || e.code === 'KeyC' ? 2 : -1;
+      if (index < 0) return;
+      const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.page .tabs[role="tablist"] > button[role="tab"]'));
+      const destination = tabs[index];
+      if (!destination) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      destination.click();
+      destination.focus();
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
+  }, []);
+}
+
+function ResearchLevelTabs({ level, onSelect }: { level: string; onSelect: (level: string) => void }) {
+  const mobile = useMobileViewport();
+  const shortcuts = ['Z', 'X', 'C'];
+  return (
+    <div className="tabs" role="tablist">
+      {LEVELS.map(([key, label], index) => (
+        <button key={key} role="tab" aria-selected={level === key} aria-keyshortcuts={shortcuts[index]} title={mobile ? undefined : `${label} (${shortcuts[index]})`} className={`tab ${level === key ? 'active' : ''}`} onClick={() => onSelect(key)}>{label}</button>
+      ))}
+    </div>
   );
 }
 
@@ -618,7 +633,7 @@ export function ParameterResearch() {
       modelTabs={{ kind: 'parameter', modelId: d.model_id, level, counterparts: d.otherBrandImplementations }}
       contextExtra={{ entityType: 'parameter', entityId: d.id, parameterId: d.id, brandId: d.brand_id, modelId: d.model_id }}
     >
-      {({ sel, setSel }: any) => (
+      {({ sel, setSel, pageOverride, setPageOverride }: any) => (
         <>
           {level === 'overview' && (
             <div className="stack">
@@ -656,7 +671,7 @@ export function ParameterResearch() {
               ]} />
             </div>
           )}
-          {level === 'original' && (d.evidence.length ? <div className="stack">{d.evidence.length > 1 && <EvidenceList evidence={d.evidence} selected={sel} onSelect={setSel} />}{d.evidence[sel ?? 0] && <PageViewer compact overlay revisionId={d.evidence[sel ?? 0].revision_id} page={d.evidence[sel ?? 0].page_index ?? 1} quoteMatch={d.evidence[sel ?? 0].quote_match} highlightQuote={d.evidence[sel ?? 0].extracted_text} />}</div> : <EvidenceList evidence={[]} selected={null} onSelect={() => {}} />)}
+          {level === 'original' && (d.evidence.length ? <div className="stack">{d.evidence.length > 1 && <EvidenceList evidence={d.evidence} selected={sel} onSelect={setSel} />}{d.evidence[sel ?? 0] && <PageViewer compact overlay revisionId={d.evidence[sel ?? 0].revision_id} page={pageOverride ?? d.evidence[sel ?? 0].page_index ?? 1} onPage={setPageOverride} resetPage={() => setPageOverride(null)} quoteMatch={d.evidence[sel ?? 0].quote_match} highlightQuote={d.evidence[sel ?? 0].extracted_text} />}</div> : <EvidenceList evidence={[]} selected={null} onSelect={() => {}} />)}
         </>
       )}
     </ResearchFrame>
@@ -684,12 +699,13 @@ function RegisterBody({ d, base, level, nav }: any) {
   const ev = d.evidence[sel ?? 0];
   const split = settings?.split_view?.enabled;
   const [po, setPo] = useState<number | null>(null);
+  useResearchTabShortcuts();
   usePageInfo({ title: `${d.brand} ${d.model} — ${d.original_address} ${d.name}`, context: { entityType: 'modbus_register', entityId: d.id, brandId: d.brand_id, modelId: d.model_id, depth: level }, modelId: d.model_id });
   useEffect(() => setPo(null), [sel]);
   const loc = useLocation();
   const body = (
     <>
-      <div className="tabs" role="tablist">{LEVELS.map(([k, l]) => <button key={k} role="tab" aria-selected={level === k} className={`tab ${level === k ? 'active' : ''}`} onClick={() => nav(k === 'overview' ? base : `${base}/${k}`)}>{l}</button>)}</div>
+      <ResearchLevelTabs level={level} onSelect={(k) => nav(k === 'overview' ? base : `${base}/${k}`)} />
       {level === 'overview' && (<div className="stack">
         <div className="table-wrap"><table><tbody>
           <Field k="Original manufacturer address" help="Kept exactly as printed. Never altered by conversion.">{d.original_address}</Field>
@@ -711,7 +727,7 @@ function RegisterBody({ d, base, level, nav }: any) {
         <EvidenceList evidence={d.evidence} selected={sel} onSelect={setSel} />
       </div>)}
       {level === 'explanation' && <div className="stack"><Explanations items={d.explanations} />{d.restrictions && <><h3>Communication restrictions</h3><p>{d.restrictions}</p></>}</div>}
-      {level === 'original' && (d.evidence.length ? <div className="stack">{d.evidence.length > 1 && <EvidenceList evidence={d.evidence} selected={sel} onSelect={setSel} />}{ev && <PageViewer compact overlay revisionId={ev.revision_id} page={ev.page_index ?? 1} quoteMatch={ev.quote_match} highlightQuote={ev.extracted_text} />}</div> : <div className="err">Page Reference Not Verified — no source recorded.</div>)}
+      {level === 'original' && (d.evidence.length ? <div className="stack">{d.evidence.length > 1 && <EvidenceList evidence={d.evidence} selected={sel} onSelect={setSel} />}{ev && <PageViewer compact overlay revisionId={ev.revision_id} page={po ?? ev.page_index ?? 1} onPage={setPo} resetPage={() => setPo(null)} quoteMatch={ev.quote_match} highlightQuote={ev.extracted_text} />}</div> : <div className="err">Page Reference Not Verified — no source recorded.</div>)}
     </>
   );
   return (
@@ -722,7 +738,7 @@ function RegisterBody({ d, base, level, nav }: any) {
       </div>
       <ModelTabs record={{ kind: 'register', modelId: d.model_id, level, counterparts: d.otherBrandImplementations ?? [] }} />
       <SplitView enabled={!!split && !!ev} leftTitle="Research" rightTitle={<span>Original manual {ev ? `· p.${po ?? ev.page_index}` : ''}</span>} left={body}
-        right={ev ? <PageViewer overlay revisionId={ev.revision_id} page={po ?? ev.page_index ?? 1} onPage={setPo} quoteMatch={ev.quote_match} highlightQuote={ev.extracted_text} /> : null} />
+        right={ev ? <PageViewer overlay revisionId={ev.revision_id} page={po ?? ev.page_index ?? 1} onPage={setPo} resetPage={() => setPo(null)} quoteMatch={ev.quote_match} highlightQuote={ev.extracted_text} /> : null} />
       <span hidden>{loc.key}</span>
     </div>
   );
