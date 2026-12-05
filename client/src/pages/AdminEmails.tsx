@@ -26,8 +26,8 @@ export function AdminEmails() {
   const template = TEMPLATES.find((t) => t.key === templateKey)!;
   const [segment, setSegment] = useState<Segment>('all');
   const [q, setQ] = useState('');
-  const [subject, setSubject] = useState(template.subject);
-  const [body, setBody] = useState(template.body);
+  const [subject, setSubject] = useState<string>(template.subject);
+  const [body, setBody] = useState<string>(template.body);
   const [selected, setSelected] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
   const { data: recipients, error: recipientError, loading } = useAsync<Recipient[]>(() => get('/admin/email-campaigns/recipients', { segment, q }), [segment, q]);

@@ -166,7 +166,7 @@ adminRouter.post('/email-campaigns', ah(async (req, res) => {
   let recipients: ReturnType<typeof emailRecipients>;
   if (mode === 'selected') {
     if (!Array.isArray(req.body.userIds) || req.body.userIds.length === 0 || req.body.userIds.length > 500) throw badRequest('Select between 1 and 500 users');
-    const ids = [...new Set(req.body.userIds.map((v: unknown) => intParam(v, 'userId', { required: true, min: 1 })!))];
+    const ids: number[] = [...new Set<number>((req.body.userIds as unknown[]).map((v) => intParam(v, 'userId', { required: true, min: 1 })!))];
     recipients = emailRecipients(segment, '', ids);
     if (recipients.length !== ids.length) throw badRequest('One or more selected users are no longer eligible for this recipient group. Refresh the list and select users again.');
   } else {
@@ -289,7 +289,7 @@ adminRouter.post(
     const id = Number(
       db
         .prepare("INSERT INTO users(email, email_normalized, password_hash, role, status, must_change_password, display_name, company, designation, phone, is_advisor) VALUES (?,?,?,?, ?, 1, ?,?,?,?,?)")
-        .run(emailRaw, email, await hashPassword(pw), role, startStatus, str(req.body.displayName, 'Full name', { required: true, max: 100 })!, str(req.body.company, 'company', { max: 150 }), str(req.body.designation, 'designation', { max: 150 }), str(req.body.phone, 'phone', { max: 30 }), advisor).lastInsertRowId,
+        .run(emailRaw, email, await hashPassword(pw), role, startStatus, str(req.body.displayName, 'Full name', { required: true, max: 100 })!, str(req.body.company, 'company', { max: 150 }), str(req.body.designation, 'designation', { max: 150 }), str(req.body.phone, 'phone', { max: 30 }), advisor).lastInsertRowid,
     );
     ensureUserDirs(id);
     logActivity({ userId: id, actorUserId: req.user!.id, event: 'admin_create_user', entityType: 'user', entityId: id, meta: { role: selectedRole } });
