@@ -1115,4 +1115,21 @@ ALTER TABLE models ADD COLUMN new_until TEXT;
       PRIMARY KEY (user_id, scope, parameter_id)
     );`,
   },
+  {
+    version: 38,
+    name: 'registration_trial_30_days',
+    // Upgrade the previous default for installations that had already saved Premium Settings.
+    sql: `SELECT 1;`,
+    run: (db) => {
+      const row = db.prepare("SELECT value_json FROM app_settings WHERE key = 'premium_config'").get() as { value_json: string } | undefined;
+      if (!row) return;
+      try {
+        const config = JSON.parse(row.value_json);
+        if (config && typeof config === 'object' && Number(config.trial_days) === 2) {
+          config.trial_days = 30;
+          db.prepare("UPDATE app_settings SET value_json = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE key = 'premium_config'").run(JSON.stringify(config));
+        }
+      } catch { /* Ignore malformed settings and let the defaults apply. */ }
+    },
+  },
 ];

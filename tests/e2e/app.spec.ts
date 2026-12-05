@@ -729,7 +729,7 @@ test.describe('premium: free limits, plans dialog, subscription review (Super Ad
     const st0 = await (await alice.request.get('/api/premium/status')).json();
     expect(st0.isPro).toBe(true);
     expect(st0.plan).toBe('trial');
-    expect(new Date(st0.trialEndsAt).getTime()).toBeGreaterThan(Date.now() + 36 * 3600_000); // default: 2 days
+    expect(new Date(st0.trialEndsAt).getTime()).toBeGreaterThan(Date.now() + 29 * 86400_000); // default: 30 days
     const list = await (await admin.request.get(`/api/admin/users?q=${encodeURIComponent(ALICE.email)}`)).json();
     const row = (list.rows ?? list).find((u: any) => u.email === ALICE.email);
     expect(row.full_access_until).toBeTruthy();

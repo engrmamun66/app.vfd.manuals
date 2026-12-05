@@ -34,7 +34,7 @@ Stored in `app_settings.premium_config` (Super Admin → Premium Settings). Pro 
 | `lock_search`, `lock_custom_category`, `lock_requests` | Server answers HTTP 402 `PREMIUM_REQUIRED` |
 | `max_comments`, `max_highlights`, `max_bookmarks`, `max_upload_mb` | Server answers 402 when the count/size is exceeded |
 | `lock_text_mapping`, `lock_highlight_matched` | Selectable text layer / yellow quote mark on manual page images are off |
-| `trial_days` | Free full access given at registration (default 2, 0 = none) |
+| `trial_days` | Free full access given at registration (default 30, 0 = none) |
 | `payment` | bKash number/type, bank accounts, receipt e-mail, instructions shown in the payment form |
 
 The client turns every 402 with `code: 'PREMIUM_REQUIRED'` into the pricing dialog (`setPremiumHandler`).
