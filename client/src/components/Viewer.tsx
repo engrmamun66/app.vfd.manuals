@@ -214,6 +214,16 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
         current.closeFull();
         return;
       }
+      if (inModal && (e.key === 'ArrowUp' || e.key === 'ArrowDown' || ['w', 's', 't', 'b'].includes(key))) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const manualViewport = document.querySelector<HTMLElement>('.fs-modal.pv-full .page-img-wrap');
+        const distance = Math.max(120, (manualViewport?.clientHeight ?? window.innerHeight) * 0.75);
+        const down = e.key === 'ArrowDown' || key === 's' || key === 'b';
+        const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+        if (manualViewport) manualViewport.scrollBy({ top: down ? distance : -distance, behavior });
+        return;
+      }
       if (!current.onPage) return;
       if (/^[0-9]$/.test(e.key)) {
         e.preventDefault();

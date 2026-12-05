@@ -71,18 +71,18 @@ export function PeekDrawer({ to, title, items, index, selectedModel, onClose, on
     if (tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true') !== 2) return false;
     const verticalKey = e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key.toLowerCase() === 'w' || e.key.toLowerCase() === 's';
     const key = e.key.toLowerCase();
+    if (e.ctrlKey || e.metaKey) return false;
     if (!e.ctrlKey && !e.metaKey && (key === 't' || key === 'b')) {
       e.preventDefault();
       e.stopImmediatePropagation();
-      const sidebarViewport = doc.querySelector<HTMLElement>('.main');
-      const distance = Math.max(120, (sidebarViewport?.clientHeight ?? win.innerHeight) * 0.75);
+      const manualViewport = doc.querySelector<HTMLElement>('.page-img-wrap');
+      const distance = Math.max(120, (manualViewport?.clientHeight ?? win.innerHeight) * 0.75);
       const behavior: ScrollBehavior = win.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-      if (sidebarViewport) sidebarViewport.scrollBy({ top: key === 'b' ? distance : -distance, behavior });
+      if (manualViewport) manualViewport.scrollBy({ top: key === 'b' ? distance : -distance, behavior });
       else win.scrollBy({ top: key === 'b' ? distance : -distance, behavior });
       return true;
     }
-    if (e.ctrlKey || e.metaKey) {
-      if (!verticalKey) return false;
+    if (verticalKey) {
       e.preventDefault();
       e.stopImmediatePropagation();
       const sidebarViewport = doc.querySelector<HTMLElement>('.main');
@@ -90,17 +90,6 @@ export function PeekDrawer({ to, title, items, index, selectedModel, onClose, on
       const down = e.key === 'ArrowDown' || key === 's';
       const behavior: ScrollBehavior = win.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
       if (sidebarViewport) sidebarViewport.scrollBy({ top: down ? distance : -distance, behavior });
-      else win.scrollBy({ top: down ? distance : -distance, behavior });
-      return true;
-    }
-    if (verticalKey) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      const manualViewport = doc.querySelector<HTMLElement>('.page-img-wrap');
-      const distance = Math.max(120, (manualViewport?.clientHeight ?? win.innerHeight) * 0.75);
-      const down = e.key === 'ArrowDown' || e.key.toLowerCase() === 's';
-      const behavior: ScrollBehavior = win.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-      if (manualViewport) manualViewport.scrollBy({ top: down ? distance : -distance, behavior });
       else win.scrollBy({ top: down ? distance : -distance, behavior });
       return true;
     }

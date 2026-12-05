@@ -95,7 +95,8 @@ export function KnowledgePage() {
       const key = e.key.toLowerCase();
       const target = e.target as HTMLElement | null;
       if (target?.isContentEditable || target?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]')) return;
-      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
+      const shiftRowNav = e.shiftKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || key === 's' || key === 'w');
+      if (e.ctrlKey || e.metaKey || e.altKey || (e.shiftKey && !shiftRowNav) || e.defaultPrevented) return;
       if (document.querySelector('[role="dialog"]')) return;
       const clearNumber = () => { rowNumberDigits.current = ''; clearTimeout(rowNumberTimer.current); };
       const hideNumbers = () => { clearTimeout(rowNumberHideTimer.current); rowNumberModeRef.current = false; setRowNumberMode(false); };
@@ -145,6 +146,31 @@ export function KnowledgePage() {
           moveTo(destination.id);
         }, 650);
         return;
+      }
+      if (shiftRowNav) {
+        const { open: openId, rows, toggle: moveTo } = rowNav.current;
+        const currentIndex = openId === null ? -1 : rows.findIndex((r: any) => r.id === openId);
+        if (currentIndex < 0) return;
+        const down = e.key === 'ArrowDown' || key === 's';
+        const destination = rows[currentIndex + (down ? 1 : -1)];
+        if (!destination) return;
+        e.preventDefault();
+        clearTimeout(rowMoveTimer.current);
+        setRowMove({ from: openId, to: destination.id, direction: down ? 'down' : 'up' });
+        rowMoveTimer.current = setTimeout(() => setRowMove(null), 900);
+        moveTo(destination.id);
+        return;
+      }
+      if (key === 't' || key === 'b') {
+        const manualViewport = document.querySelector<HTMLElement>('.kn-detail .page-img-wrap');
+        if (manualViewport) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          const distance = Math.max(120, manualViewport.clientHeight * 0.75);
+          const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+          manualViewport.scrollBy({ top: key === 'b' ? distance : -distance, behavior });
+          return;
+        }
       }
       const down = e.key === 'ArrowDown' || key === 's';
       const up = e.key === 'ArrowUp' || key === 'w';
