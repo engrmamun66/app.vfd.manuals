@@ -81,6 +81,28 @@ adminRouter.get(
   }),
 );
 
+adminRouter.post(
+  '/users/full-access-bulk',
+  ah(async (req, res) => {
+    const db = getDb();
+    const days = intParam(req.body.days, 'days', { required: true, min: 0, max: 36500 })!;
+    const all = bool(req.body.all);
+    let where = 'deleted_at IS NULL';
+    let args: unknown[] = [];
+    if (!all) {
+      if (!Array.isArray(req.body.userIds) || req.body.userIds.length === 0) throw badRequest('Select at least one user');
+      const ids = [...new Set(req.body.userIds.map((id: unknown) => intParam(id, 'userId', { required: true, min: 1 })!))];
+      where += ` AND id IN (${ids.map(() => '?').join(',')})`;
+      args = ids;
+    }
+    const now = new Date();
+    const fullAccessUntil = days === 0 ? null : new Date(now.getTime() + days * 86_400_000).toISOString();
+    const updated = db.prepare(`UPDATE users SET full_access_until = ?, updated_at = ? WHERE ${where}`).run(fullAccessUntil, now.toISOString(), ...args).changes;
+    logActivity({ userId: req.user!.id, actorUserId: req.user!.id, event: 'admin_bulk_full_access', entityType: 'user', meta: { days, all, updated } });
+    res.json({ updated, fullAccessUntil });
+  }),
+);
+
 adminRouter.get(
   '/users/:id',
   ah(async (req, res) => {

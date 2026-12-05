@@ -53,6 +53,7 @@ export function AdminUsers() {
   const { data: sum, reload: reloadSum, setData: setSum } = useAsync(() => get('/admin/users/summary'), []);
   const [detail, setDetail] = useState<number | null>(null);
   const [create, setCreate] = useState(false);
+  const [setAccessibility, setSetAccessibility] = useState(false);
   const [msg, setMsg] = useState<any>(null);
   useEffect(() => {
     if (!socket) return;
@@ -123,7 +124,8 @@ export function AdminUsers() {
         <input placeholder="Search users…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search users" />
         <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status"><option value="">Any status</option><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select>
         <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort"><option value="">Sort: id</option><option value="storage_bytes">Sort: storage used</option><option value="last_login_at">Sort: last login</option><option value="created_at">Sort: registered</option><option value="files">Sort: uploads</option><option value="comments_active">Sort: comments</option></select>
-        <button type="button" className="small" style={{ marginLeft: 'auto' }} onClick={reloadUsers} title="Reload the page in every browser of the signed-in users">Reload Users</button>
+        <button type="button" className="small" style={{ marginLeft: 'auto' }} onClick={reloadUsers} title="Reload the page in every browser of the signed-in users">Reload users</button>
+        <button type="button" className="small" onClick={() => setSetAccessibility(true)}>Set accessibility</button>
       </div>
       <div className="table-wrap"><table className="rtable users-table"><thead><tr><th>User</th><th>Status</th><th>Last login</th><th>Activity</th><th>Storage</th><th></th></tr></thead><tbody>
         {users?.map((u) => {
@@ -147,7 +149,39 @@ export function AdminUsers() {
       {loginAs && <LoginAsModal u={loginAs} onClose={() => setLoginAs(null)} />}
       {detail && <UserDetail id={detail} onClose={() => { setDetail(null); refresh(); }} />}
       {create && <CreateUser onClose={() => { setCreate(false); refresh(); }} />}
+      {setAccessibility && <BulkAccessibility userIds={users?.map((u) => u.id) ?? []} onClose={() => setSetAccessibility(false)} onApplied={() => { setSetAccessibility(false); refresh(); }} />}
     </div>
+  );
+}
+
+function BulkAccessibility({ userIds, onClose, onApplied }: { userIds: number[]; onClose: () => void; onApplied: () => void }) {
+  const [days, setDays] = useState('30');
+  const [err, setErr] = useState<any>(null);
+  const [saving, setSaving] = useState(false);
+  const apply = async (all: boolean) => {
+    const value = Number(days);
+    if (!Number.isInteger(value) || value < 0 || value > 36500) { setErr(new Error('Enter a whole number from 0 to 36500.')); return; }
+    setSaving(true);
+    try {
+      const result = await post('/admin/users/full-access-bulk', all ? { days: value, all: true } : { days: value, userIds });
+      toast(value === 0 ? `Free access removed for ${result.updated} users` : `Free access set for ${result.updated} users`);
+      onApplied();
+    } catch (e) { setErr(e); setSaving(false); }
+  };
+  return (
+    <Modal title="Set accessibility" onClose={onClose}>
+      <div className="field">
+        <label htmlFor="bulk-access-days">Free full access (days)</label>
+        <input id="bulk-access-days" type="number" min={0} max={36500} step={1} value={days} onChange={(e) => setDays(e.target.value)} />
+        <p className="small-text muted">0 removes free full access. Save applies to the {userIds.length} users matching the current filters; Apply for all updates every account.</p>
+      </div>
+      <ErrorBox e={err} />
+      <div className="row" style={{ justifyContent: 'flex-end', marginTop: 12 }}>
+        <button type="button" onClick={onClose} disabled={saving}>Cancel</button>
+        <button type="button" className="small primary" onClick={() => apply(false)} disabled={saving || userIds.length === 0}>Save</button>
+        <button type="button" className="small primary" onClick={() => apply(true)} disabled={saving}>Apply for all</button>
+      </div>
+    </Modal>
   );
 }
 
