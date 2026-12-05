@@ -160,8 +160,9 @@ export function Parameters({ category, userCategory }: { category?: string; user
       if (!window.location.pathname.startsWith('/kb/')) return;
       if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
       const target = e.target as HTMLElement | null;
-      if (target?.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')) return;
+      if (target?.isContentEditable || target?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]')) return;
       if (document.querySelector('[role="dialog"]') || sidebarActiveRef.current) return;
+      const key = e.key.toLowerCase();
       if (e.key === 'Escape' && rowNumberModeRef.current) { e.preventDefault(); clearDigits(); hideNumbers(); return; }
       if (e.key.toLowerCase() === 'r' || e.code === 'KeyR') {
         e.preventDefault();
@@ -173,6 +174,15 @@ export function Parameters({ category, userCategory }: { category?: string; user
           window.clearTimeout(rowNumberHideTimer.current);
           rowNumberHideTimer.current = window.setTimeout(hideNumbers, 5000);
         }
+        return;
+      }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || key === 'w' || key === 's') {
+        e.preventDefault();
+        const main = document.querySelector<HTMLElement>('.main');
+        const distance = Math.max(120, (main?.clientHeight ?? window.innerHeight) * 0.75);
+        const top = e.key === 'ArrowDown' || key === 's' ? distance : -distance;
+        const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+        if (main) main.scrollBy({ top, behavior }); else window.scrollBy({ top, behavior });
         return;
       }
       if (!rowNumberModeRef.current || !/^\d$/.test(e.key)) return;
@@ -826,7 +836,7 @@ export function Compare() {
 
 // ============ Register explorer ============
 export function Registers() {
-  const { peekClick } = useRowPeek();
+  const { peekClick, openPeek, currentPeek } = useRowPeek();
   const [sp, setSp] = useSearchParams();
   const q = Object.fromEntries(sp.entries());
   const { selected } = useModels();
@@ -835,6 +845,67 @@ export function Registers() {
   const { settings } = useAuth();
   const split = !!settings?.split_view?.enabled;
   const [preview, setPreview] = useState<number | null>(null);
+  const [rowNumberMode, setRowNumberMode] = useState(false);
+  const rowNumberModeRef = useRef(false);
+  rowNumberModeRef.current = rowNumberMode;
+  const rowDigits = useRef('');
+  const rowTimer = useRef<number | undefined>(undefined);
+  const hideTimer = useRef<number | undefined>(undefined);
+  const rowsRef = useRef<any[]>([]);
+  rowsRef.current = data?.rows ?? [];
+  const selectRowRef = useRef<(row: any) => void>(() => {});
+  selectRowRef.current = (row) => {
+    if (split) { setPreview(row.id); return; }
+    const rows = data?.rows ?? [];
+    const items = rows.map((r: any) => ({ to: `/register/${r.id}`, title: `${r.original_address}${r.name ? ` — ${r.name}` : ''}` }));
+    const index = rows.findIndex((r: any) => r.id === row.id);
+    if (index >= 0) openPeek(items[index].to, items[index].title, { items, index, selectedModel: selected });
+  };
+  const activeRef = useRef(false);
+  activeRef.current = preview !== null || !!currentPeek;
+  useEffect(() => {
+    const clearDigits = () => { rowDigits.current = ''; window.clearTimeout(rowTimer.current); };
+    const hideNumbers = () => { window.clearTimeout(hideTimer.current); rowNumberModeRef.current = false; setRowNumberMode(false); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.isContentEditable || target?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]')) return;
+      if (document.querySelector('[role="dialog"]') || activeRef.current) return;
+      const key = e.key.toLowerCase();
+      if (e.key === 'Escape' && rowNumberModeRef.current) { e.preventDefault(); clearDigits(); hideNumbers(); return; }
+      if (key === 'r' || e.code === 'KeyR') {
+        e.preventDefault(); clearDigits();
+        if (rowNumberModeRef.current) hideNumbers();
+        else { rowNumberModeRef.current = true; setRowNumberMode(true); window.clearTimeout(hideTimer.current); hideTimer.current = window.setTimeout(hideNumbers, 5000); }
+        return;
+      }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || key === 'w' || key === 's') {
+        e.preventDefault();
+        const main = document.querySelector<HTMLElement>('.main');
+        const distance = Math.max(120, (main?.clientHeight ?? window.innerHeight) * 0.75);
+        const top = e.key === 'ArrowDown' || key === 's' ? distance : -distance;
+        const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+        if (main) main.scrollBy({ top, behavior }); else window.scrollBy({ top, behavior });
+        return;
+      }
+      if (rowNumberModeRef.current && /^\d$/.test(e.key)) {
+        e.preventDefault(); window.clearTimeout(hideTimer.current);
+        rowDigits.current = `${rowDigits.current}${e.key}`.slice(0, 6);
+        window.clearTimeout(rowTimer.current);
+        rowTimer.current = window.setTimeout(() => {
+          const row = rowsRef.current[Number(rowDigits.current) - 1]; clearDigits();
+          if (!row) return;
+          hideNumbers(); selectRowRef.current(row);
+        }, 650);
+        return;
+      }
+      if (!rowNumberModeRef.current && (e.key === 'ArrowRight' || key === 'd') && rowsRef.current.length) {
+        e.preventDefault(); selectRowRef.current(rowsRef.current[0]);
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => { window.removeEventListener('keydown', onKey, true); clearDigits(); window.clearTimeout(hideTimer.current); };
+  }, []);
   const set = (k: string, v: string) => { const n = new URLSearchParams(sp); v ? n.set(k, v) : n.delete(k); n.delete('page'); setSp(n, { replace: true }); };
   return (
     <div className="page">
@@ -852,8 +923,8 @@ export function Registers() {
       <ErrorBox e={error} />
       {loading && !data ? <Loading /> : (<>
         <div className="table-wrap"><table><thead><tr><th>Brand / Model</th><th>Original address</th><th>Math. conversion</th><th>Name</th><th>FC</th><th>Access</th><th>Type</th><th>Scaling</th>{showVerificationCol && <th>Verification</th>}<th>Action</th></tr></thead>
-          <tbody>{data?.rows.map((r: any) => (
-            <tr key={r.id} className={split && preview === r.id ? 'sel' : ''} style={{ cursor: 'pointer' }} onClick={(e) => { if (split) { if (!(e.target as HTMLElement).closest('a')) setPreview(r.id); } else peekClick(e, `/register/${r.id}`, `${r.original_address}${r.name ? ' — ' + r.name : ''}`); }}><td>{r.brand}<div className="small-text muted"><ModelName name={r.model} brand={r.brand} /></div></td>
+          <tbody>{data?.rows.map((r: any, rowIndex: number) => (
+            <tr key={r.id} className={split && preview === r.id ? 'sel' : ''} style={{ cursor: 'pointer' }} onClick={(e) => { if (split) { if (!(e.target as HTMLElement).closest('a')) setPreview(r.id); } else peekClick(e, `/register/${r.id}`, `${r.original_address}${r.name ? ' — ' + r.name : ''}`); }}><td className={rowNumberMode ? 'row-number-cell' : undefined}>{rowNumberMode && <span className="row-number-hint">{rowIndex + 1}</span>}<div className={rowNumberMode ? 'row-number-content' : undefined}>{r.brand}<div className="small-text muted"><ModelName name={r.model} brand={r.brand} /></div></div></td>
               <td className="code"><Link to={`/register/${r.id}`} onClick={(e) => { if (split) { e.preventDefault(); setPreview(r.id); } }}>{r.original_address}</Link><div className="small-text faint">{r.address_format ?? ''}</div></td>
               <td className="code small-text">{r.conversions.length ? r.conversions.map((c: any) => <div key={c.representation}>{c.representation}: {c.value}</div>) : <span className="faint">—</span>}</td>
               <td>{r.name}{r.function_name && <div className="small-text muted">{r.function_name}</div>}</td><td className="code"><Val v={r.function_codes} /></td><td><Val v={r.access} /></td><td><Val v={r.data_type} /></td><td><Val v={r.scaling} /></td>{showVerificationCol && <td><VerifBadge s={r.verification_status} /></td>}<td><ManualButton rowId={`r${r.id}`} manual={r.manual} /></td></tr>))}

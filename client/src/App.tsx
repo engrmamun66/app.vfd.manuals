@@ -331,6 +331,28 @@ function ShellInner() {
   const isAdmin = user?.role === 'super_admin';
   const nav = useNavigate();
   useEffect(() => {
+    if (!/^\/(knowledge|modbus)(\/|$)/.test(loc.pathname)) return;
+    const onScrollKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      const key = e.key.toLowerCase();
+      const down = e.key === 'ArrowDown' || key === 's';
+      const up = e.key === 'ArrowUp' || key === 'w';
+      if (!down && !up) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.isContentEditable || target?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]')) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      if (document.querySelector('.drawer-bg')) return;
+      e.preventDefault();
+      const main = document.querySelector<HTMLElement>('.main');
+      const distance = Math.max(120, (main?.clientHeight ?? window.innerHeight) * 0.75);
+      const top = down ? distance : -distance;
+      const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      if (main) main.scrollBy({ top, behavior }); else window.scrollBy({ top, behavior });
+    };
+    window.addEventListener('keydown', onScrollKey);
+    return () => window.removeEventListener('keydown', onScrollKey);
+  }, [loc.pathname]);
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() !== 'q' && e.code !== 'KeyQ') return;
       if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat || e.defaultPrevented) return;
@@ -392,10 +414,12 @@ function ShellInner() {
   const firstMatch = q ? (sections.flatMap((sec) => sec.items.filter(([, l]) => hit(l)).map(([to]) => to))[0] ?? (mine.categories.find((c) => hit(c.name)) ? `/my/${mine.categories.find((c) => hit(c.name))!.id}` : null)) : null;
   const keys = useMemo(() => assignHotkeys(sections.flatMap((s) => s.items.filter(([to]) => to !== '/knowledge').map(([to, label]): [string, string] => [to, label]))), [sections]);
 
-  // Ctrl/Cmd + / toggles the sidebar.
+  // / toggles the sidebar when focus is not in a text-entry control.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key === '/') { e.preventDefault(); toggleSidebar(); }
+      const target = e.target as HTMLElement | null;
+      const typing = target?.isContentEditable || !!target?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]');
+      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !typing) { e.preventDefault(); toggleSidebar(); }
       // Ctrl/Cmd + ; collapses / expands all menu groups.
       if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key === ';') { e.preventDefault(); toggleAllRef.current(); }
       // Ctrl/Cmd + . toggles split view.
@@ -539,7 +563,7 @@ function ShellInner() {
       <div className="main" ref={mainRef}>
         <TitleLinePdf scrollRef={mainRef} />
         <div className={`topbar ${tbOpen ? 'tb-open' : ''}`}>
-          <button className="ghost icon-btn" onClick={toggleSidebar} aria-label={(isMobile ? !navOpen : collapsed) ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={isMobile ? navOpen : !collapsed} title={compactMobile ? (navOpen ? 'Collapse sidebar' : 'Expand sidebar') : `${collapsed ? 'Expand sidebar' : 'Collapse sidebar'} (${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} + /)`}>☰</button>
+          <button className="ghost icon-btn" onClick={toggleSidebar} aria-label={(isMobile ? !navOpen : collapsed) ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={isMobile ? navOpen : !collapsed} aria-keyshortcuts="/" title={isMobile ? (navOpen ? 'Collapse sidebar' : 'Expand sidebar') : `${collapsed ? 'Expand sidebar' : 'Collapse sidebar'} (/)`}>☰</button>
           {settings?.ui_settings?.compact_ui === true && ((window.history.state?.idx as number | undefined) ?? 0) > 0 && <button type="button" className="small topbar-back" onClick={() => nav(-1)} title="Back Now (Q)" aria-label="Back" aria-keyshortcuts="Q"><svg className="back-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg><svg className="back-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" /></svg><span className="back-txt">Back</span></button>}
           <GlobalSearch />
           <button type="button" className="ghost icon-btn tb-toggle" aria-expanded={tbOpen} aria-label={tbOpen ? 'Hide page tools' : 'Show page tools'} title={tbOpen ? 'Hide Annotations, Save and Open PDF' : 'Show Annotations, Save and Open PDF'} onClick={() => setTbOpen((o) => !o)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: tbOpen ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }}><path d="M6 9l6 6 6-6" /></svg></button>

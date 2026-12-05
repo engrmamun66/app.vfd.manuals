@@ -94,7 +94,7 @@ export function KnowledgePage() {
     const onKey = (e: KeyboardEvent) => {
       const key = e.key.toLowerCase();
       const target = e.target as HTMLElement | null;
-      if (target?.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')) return;
+      if (target?.isContentEditable || target?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]')) return;
       if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
       if (document.querySelector('[role="dialog"]')) return;
       const clearNumber = () => { rowNumberDigits.current = ''; clearTimeout(rowNumberTimer.current); };
@@ -103,6 +103,11 @@ export function KnowledgePage() {
         e.preventDefault();
         clearNumber();
         hideNumbers();
+        return;
+      }
+      if (e.key === 'Escape') {
+        const { open: openId, toggle: toggleRow } = rowNav.current;
+        if (openId !== null) { e.preventDefault(); toggleRow(openId); }
         return;
       }
       if (key === 'r' || e.code === 'KeyR') {
@@ -143,21 +148,23 @@ export function KnowledgePage() {
       }
       const down = e.key === 'ArrowDown' || key === 's';
       const up = e.key === 'ArrowUp' || key === 'w';
-      const firstRowKey = e.key === 'ArrowDown' || e.key === 'ArrowRight' || key === 'w' || key === 'd';
-      if ((!down && !up && !firstRowKey) || e.ctrlKey || e.metaKey || e.altKey || (e.shiftKey && !['w', 's', 'd'].includes(key)) || e.defaultPrevented) return;
-      if (rowNumberModeRef.current) return;
+      if (down || up) {
+        e.preventDefault();
+        const main = document.querySelector<HTMLElement>('.main');
+        const distance = Math.max(120, (main?.clientHeight ?? window.innerHeight) * 0.75);
+        const top = down ? distance : -distance;
+        const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+        if (main) main.scrollBy({ top, behavior }); else window.scrollBy({ top, behavior });
+        return;
+      }
+      if (rowNumberModeRef.current || (e.key !== 'ArrowRight' && key !== 'd')) return;
       const { open: openId, rows, toggle: moveTo } = rowNav.current;
-      const index = openId === null ? -1 : rows.findIndex((r: any) => r.id === openId);
-      if (openId === null && !firstRowKey) return;
-      if (openId !== null && !down && !up) return;
-      const direction = openId === null || down ? 'down' : 'up';
-      const next = openId === null ? rows[0] : rows[index + (down ? 1 : -1)];
-      if (!next) return;
+      if (openId !== null || !rows.length) return;
       e.preventDefault();
       clearTimeout(rowMoveTimer.current);
-      setRowMove({ from: openId, to: next.id, direction });
+      setRowMove({ from: null, to: rows[0].id, direction: 'down' });
       rowMoveTimer.current = setTimeout(() => setRowMove(null), 900);
-      moveTo(next.id);
+      moveTo(rows[0].id);
     };
     window.addEventListener('keydown', onKey, true);
     return () => { window.removeEventListener('keydown', onKey, true); clearTimeout(rowMoveTimer.current); clearTimeout(rowNumberTimer.current); clearTimeout(rowNumberHideTimer.current); };

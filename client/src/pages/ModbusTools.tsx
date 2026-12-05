@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { get } from '../lib/api';
 import { Crumbs, InfoIcon, useAsync, ModelName } from '../components/ui';
@@ -65,11 +65,70 @@ export function AddressConverter() {
 }
 
 export function CommSettings() {
-  const { peekClick } = useRowPeek();
+  const { peekClick, openPeek, currentPeek } = useRowPeek();
   const { showVerificationCol } = useUiSettings();
   const { data } = useAsync(() => get('/parameters', { category: 'modbus-rs485', limit: 500 }), []);
   const { selected } = useModels();
   const rows = data?.rows.filter((p: any) => selected == null || p.model_id === selected) ?? [];
+  const [rowNumberMode, setRowNumberMode] = useState(false);
+  const rowNumberModeRef = useRef(false);
+  rowNumberModeRef.current = rowNumberMode;
+  const digits = useRef('');
+  const digitTimer = useRef<number | undefined>(undefined);
+  const hideTimer = useRef<number | undefined>(undefined);
+  const rowsRef = useRef<any[]>([]);
+  rowsRef.current = rows;
+  const openRowRef = useRef<(row: any) => void>(() => {});
+  openRowRef.current = (row) => {
+    const items = rows.map((r: any) => ({ to: `/parameter/${r.id}`, title: `${r.code}${r.name ? ` — ${r.name}` : ''}` }));
+    const index = rows.findIndex((r: any) => r.id === row.id);
+    if (index >= 0) openPeek(items[index].to, items[index].title, { items, index, selectedModel: selected });
+  };
+  const sidebarActiveRef = useRef(!!currentPeek);
+  sidebarActiveRef.current = !!currentPeek;
+  useEffect(() => {
+    const clearDigits = () => { digits.current = ''; window.clearTimeout(digitTimer.current); };
+    const hideNumbers = () => { window.clearTimeout(hideTimer.current); rowNumberModeRef.current = false; setRowNumberMode(false); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.isContentEditable || target?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]')) return;
+      if (document.querySelector('[role="dialog"]') || sidebarActiveRef.current) return;
+      const key = e.key.toLowerCase();
+      if (e.key === 'Escape' && rowNumberModeRef.current) { e.preventDefault(); clearDigits(); hideNumbers(); return; }
+      if (key === 'r' || e.code === 'KeyR') {
+        e.preventDefault(); clearDigits();
+        if (rowNumberModeRef.current) hideNumbers();
+        else { rowNumberModeRef.current = true; setRowNumberMode(true); window.clearTimeout(hideTimer.current); hideTimer.current = window.setTimeout(hideNumbers, 5000); }
+        return;
+      }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || key === 'w' || key === 's') {
+        e.preventDefault();
+        const main = document.querySelector<HTMLElement>('.main');
+        const distance = Math.max(120, (main?.clientHeight ?? window.innerHeight) * 0.75);
+        const top = e.key === 'ArrowDown' || key === 's' ? distance : -distance;
+        const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+        if (main) main.scrollBy({ top, behavior }); else window.scrollBy({ top, behavior });
+        return;
+      }
+      if (rowNumberModeRef.current && /^\d$/.test(e.key)) {
+        e.preventDefault(); window.clearTimeout(hideTimer.current);
+        digits.current = `${digits.current}${e.key}`.slice(0, 6);
+        window.clearTimeout(digitTimer.current);
+        digitTimer.current = window.setTimeout(() => {
+          const row = rowsRef.current[Number(digits.current) - 1]; clearDigits();
+          if (!row) return;
+          hideNumbers(); openRowRef.current(row);
+        }, 650);
+        return;
+      }
+      if (!rowNumberModeRef.current && (e.key === 'ArrowRight' || key === 'd') && rowsRef.current.length) {
+        e.preventDefault(); openRowRef.current(rowsRef.current[0]);
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => { window.removeEventListener('keydown', onKey, true); clearDigits(); window.clearTimeout(hideTimer.current); };
+  }, []);
   const byFn = new Map<string, any[]>();
   rows.forEach((p: any) => byFn.set(p.function_name ?? 'Unmapped', [...(byFn.get(p.function_name ?? 'Unmapped') ?? []), p]));
   return (
@@ -79,7 +138,7 @@ export function CommSettings() {
       <p className="muted">Slave address, baud rate, parity/stop bits, timeouts and loss behavior — only parameters from approved records.</p>
       <ModelTabs />
       <div className="table-wrap"><table><thead><tr><th>Function</th><th>Brand / Model</th><th>Code</th><th>Name</th><th>Default</th><th>Range</th>{showVerificationCol && <th>Verification</th>}</tr></thead><tbody>
-        {rows.map((p: any) => <tr key={p.id} style={{ cursor: 'pointer' }} onClick={(e) => peekClick(e, `/parameter/${p.id}`, `${p.code}${p.name ? ' — ' + p.name : ''}`)}><td>{p.function_name ?? '—'}</td><td>{p.brand} <span className="muted"><ModelName name={p.model} /></span></td><td className="code"><Link to={`/parameter/${p.id}`}>{p.code}</Link></td><td>{p.name}</td><td>{p.default_value ?? <span className="faint">Not Documented</span>}</td><td>{p.min_value || p.max_value ? `${p.min_value ?? '?'} … ${p.max_value ?? '?'}` : <span className="faint">Not Documented</span>}</td>{showVerificationCol && <td><span className="badge dashed">{p.verification_status}</span></td>}</tr>)}
+        {rows.map((p: any, rowIndex: number) => <tr key={p.id} style={{ cursor: 'pointer' }} onClick={(e) => peekClick(e, `/parameter/${p.id}`, `${p.code}${p.name ? ' — ' + p.name : ''}`)}><td className={rowNumberMode ? 'row-number-cell' : undefined}>{rowNumberMode && <span className="row-number-hint">{rowIndex + 1}</span>}<div className={rowNumberMode ? 'row-number-content' : undefined}>{p.function_name ?? '—'}</div></td><td>{p.brand} <span className="muted"><ModelName name={p.model} /></span></td><td className="code"><Link to={`/parameter/${p.id}`}>{p.code}</Link></td><td>{p.name}</td><td>{p.default_value ?? <span className="faint">Not Documented</span>}</td><td>{p.min_value || p.max_value ? `${p.min_value ?? '?'} … ${p.max_value ?? '?'}` : <span className="faint">Not Documented</span>}</td>{showVerificationCol && <td><span className="badge dashed">{p.verification_status}</span></td>}</tr>)}
         {!rows.length && <tr><td colSpan={showVerificationCol ? 7 : 6} className="empty">No communication parameters approved yet.</td></tr>}
       </tbody></table></div>
     </div>
