@@ -173,12 +173,11 @@ function BulkAccessibility({ userIds, onClose, onApplied }: { userIds: number[];
       <div className="field">
         <label htmlFor="bulk-access-days">Free full access (days)</label>
         <input id="bulk-access-days" type="number" min={0} max={36500} step={1} value={days} onChange={(e) => setDays(e.target.value)} />
-        <p className="small-text muted">0 removes free full access. Save applies to the {userIds.length} users matching the current filters; Apply for all updates every account.</p>
+        <p className="small-text muted">0 removes free full access. Apply for all recalculates the expiration date for every account from now.</p>
       </div>
       <ErrorBox e={err} />
       <div className="row" style={{ justifyContent: 'flex-end', marginTop: 12 }}>
         <button type="button" onClick={onClose} disabled={saving}>Cancel</button>
-        <button type="button" className="small primary" onClick={() => apply(false)} disabled={saving || userIds.length === 0}>Save</button>
         <button type="button" className="small primary" onClick={() => apply(true)} disabled={saving}>Apply for all</button>
       </div>
     </Modal>
