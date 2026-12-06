@@ -320,6 +320,19 @@ function ShellInner() {
   const [tutOpen, setTutOpen] = useState(false);
   const { list: tutorials, reload: reloadTutorials } = useTutorials('in'); // In-app video tutorials (the menu item shows only when there are some)
   const [moreOpen, setMoreOpen] = useState(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== 'o' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat || e.defaultPrevented) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.isContentEditable || target?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]')) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      setMoreOpen(!moreOpen);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [moreOpen]);
   useEffect(() => { if (moreOpen) reloadTutorials(); }, [moreOpen]); // eslint-disable-line react-hooks/exhaustive-deps // sidebar "overlay menu" (Settings, Get Pro, Bookmarks, Annotations)
   const [tbOpen, setTbOpen] = useState(false); // mobile header: Annotations / Save / Open PDF row
   useEffect(() => { setMoreOpen(false); }, [loc.pathname]);

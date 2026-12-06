@@ -21,6 +21,7 @@ export const APP_SETTING_DEFAULTS: Record<string, unknown> = {
   default_model_aliases: {}, // Super Admin default tab labels { [modelId]: label }; users' own aliases win
   default_model_order: [], // Super Admin default tab order (model ids); users' own order wins
   hidden_incoming: [], // Incoming (not yet imported) models the Super Admin hides from users: keys "brand|name" as in data/incoming-models.json
+  bulk_full_access_days: 30,
   allowed_image_types: ['image/jpeg', 'image/png', 'image/webp'],
 };
 

@@ -158,6 +158,7 @@ function BulkAccessibility({ userIds, onClose, onApplied }: { userIds: number[];
   const [days, setDays] = useState('30');
   const [err, setErr] = useState<any>(null);
   const [saving, setSaving] = useState(false);
+  useEffect(() => { get('/admin/users/full-access-bulk').then((result: any) => { if (Number.isInteger(result?.days) && result.days >= 0 && result.days <= 36500) setDays(String(result.days)); }).catch(setErr); }, []);
   const apply = async (all: boolean) => {
     const value = Number(days);
     if (!Number.isInteger(value) || value < 0 || value > 36500) { setErr(new Error('Enter a whole number from 0 to 36500.')); return; }

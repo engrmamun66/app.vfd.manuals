@@ -8,7 +8,7 @@ import { ah, badRequest, conflict, intParam, notFound, oneOf, paging, str, bool 
 import { audit, logActivity } from '../lib/audit.js';
 import { hashPassword, isValidEmail, normalizeEmail, passwordProblems } from '../auth/password.js';
 import { createImpersonationSession, deviceLimits, enforceDeviceLimits, IMPERSONATION_TTL_MS, revokeSessions } from '../auth/sessions.js';
-import { getAllAppSettings, setAppSetting, userLimits } from '../services/settings.js';
+import { getAllAppSettings, getAppSetting, setAppSetting, userLimits } from '../services/settings.js';
 import { ensureUserDirs, reconcileStorage, storageUsage } from '../services/storage.js';
 import { broadcastReload, presenceSnapshot } from '../services/presence.js';
 import { createBackup, listBackups, verifyBackup } from '../services/backup.js';
@@ -206,6 +206,10 @@ adminRouter.post('/email-campaigns', ah(async (req, res) => {
   res.json({ campaignId, requested: recipientRows.length, sent, failed, createdAt: now });
 }));
 
+adminRouter.get('/users/full-access-bulk', ah(async (_req, res) => {
+  res.json({ days: getAppSetting<number>('bulk_full_access_days') });
+}));
+
 adminRouter.post(
   '/users/full-access-bulk',
   ah(async (req, res) => {
@@ -235,6 +239,7 @@ adminRouter.post(
     });
     apply();
     const updated = accounts.length;
+    setAppSetting('bulk_full_access_days', days, req.user!.id);
     logActivity({ userId: req.user!.id, actorUserId: req.user!.id, event: 'admin_bulk_full_access', entityType: 'user', meta: { days, all, updated } });
     res.json({ updated });
   }),

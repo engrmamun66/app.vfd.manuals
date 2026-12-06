@@ -344,7 +344,7 @@ input[type="range"].range:focus-visible { outline: 2px solid var(--line-strong);
 .theme-switch button:not(.active):hover { background: var(--bg-hover); }
 
 /* User box: pinned at the bottom of the sidebar while the menu scrolls; one compact line */
-.sidebar .userbox { position: sticky; bottom: 0; z-index: 2; margin-top: auto; display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--sidebar-bg); border-top: 1px solid var(--line); box-shadow: 0 -6px 10px -8px rgba(0,0,0,.25); font-size: .85rem; color: var(--fg); }
+.sidebar .userbox { position: sticky; bottom: 0; z-index: 2; margin-top: auto; display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--sidebar-bg); border-top: 1px solid var(--line); box-shadow: none; font-size: .85rem; color: var(--fg); }
 .userbox .avatar { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .8rem; background: var(--fg); color: var(--bg); }
 .userbox .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .userbox .role-chip { flex: none; font-size: .68rem; text-transform: uppercase; letter-spacing: .04em; padding: 2px 6px; border: 1px solid var(--line); color: var(--fg-muted); white-space: nowrap; }
@@ -1221,8 +1221,9 @@ body:has(.impersonation-bar) .pv-full .page-img-wrap { max-height: calc(100vh - 
 .more-toggle:hover { background: var(--sidebar-hover, var(--bg-hover)); color: var(--fg); }
 .more-wrap:not(.open) .more-toggle:hover svg { animation: more-up .7s ease-in-out infinite; }
 @keyframes more-up { 0%, 100% { transform: translateY(1px); } 50% { transform: translateY(-4px); } }
-.more-panel { position: absolute; left: 0; right: 0; bottom: 100%; z-index: 6; background: var(--sidebar-bg, var(--bg-alt)); border: 1px solid var(--line); border-bottom: 0; box-shadow: 0 -8px 20px -8px rgba(0,0,0,.3); padding: 6px 0; transform: translateY(14px); opacity: 0; visibility: hidden; pointer-events: none; transition: transform .22s ease, opacity .22s ease, visibility 0s linear .22s; }
-.more-wrap.open .more-panel { transform: none; opacity: 1; visibility: visible; pointer-events: auto; transition: transform .22s ease, opacity .22s ease; }
+.more-panel { position: absolute; left: 0; right: 0; bottom: 100%; z-index: 6; background: var(--sidebar-bg, var(--bg-alt)); border: 1px solid var(--line-strong, var(--line)); border-bottom: 0; border-radius: 12px 12px 0 0; box-shadow: 0 -12px 28px rgba(0,0,0,.24); padding: 12px 0 6px; transform: translateY(100%); visibility: hidden; pointer-events: none; transition: transform .22s ease, visibility 0s linear .22s; }
+.more-panel::before { content: ''; position: absolute; top: 5px; left: 50%; width: 26px; height: 3px; border-radius: 99px; background: var(--fg-muted); opacity: .45; transform: translateX(-50%); }
+.more-wrap.open .more-panel { transform: none; visibility: visible; pointer-events: auto; transition: transform .22s ease; }
 .more-item { display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 16px; border: 0; border-radius: 0; background: none; color: var(--fg); font-size: .92rem; text-align: left; text-decoration: none; cursor: pointer; }
 .more-item:hover { background: var(--sidebar-hover, var(--bg-hover)); }
 .more-item .nav-ico { flex: none; color: var(--fg-muted); }
