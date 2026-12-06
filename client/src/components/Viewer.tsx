@@ -172,6 +172,13 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   const canText = isSuper && showSearchableText; // the Super Admin switches it on in Settings → UI settings (off by default)
   const inDrawer = document.documentElement.classList.contains('embed'); // search side drawer: always the page image with its selectable text layer
   const overlayRoot = getOverlayRoot();
+  const [controlsHost, setControlsHost] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!inDrawer || inModal) { setControlsHost(null); return; }
+    const host = document.querySelector<HTMLElement>('.research-controls-slot');
+    setControlsHost(host);
+    return () => setControlsHost(null);
+  }, [inDrawer, inModal]);
   const urlTab: 'image' | 'text' = !inDrawer && canText && onPageRoute && new URLSearchParams(loc.search).get('tab') === 'text' ? 'text' : 'image';
   const [tab, setTabState] = useState<'image' | 'text'>(urlTab);
   useEffect(() => { setTabState(urlTab); }, [urlTab, page]);
@@ -308,22 +315,24 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   )}
   </>);
   const controlsEl = (
-  <div className="row" style={{ marginBottom: 8 }}>
-    <button type="button" className="small" disabled={!onPage || page <= 1} title={mobile ? 'Previous PDF page' : inDrawer ? 'Previous PDF page (Left Arrow)' : 'Previous PDF page (Left Arrow or A)'} aria-keyshortcuts={inDrawer ? 'ArrowLeft' : 'ArrowLeft A'} onClick={() => onPage?.(page - 1)} aria-label="Previous page">← <span className="pv-lbl">Prev page</span></button>
-    <button type="button" className="small" disabled={!onPage || page >= rev.page_count} title={mobile ? 'Next PDF page' : inDrawer ? 'Next PDF page (Right Arrow)' : 'Next PDF page (Right Arrow or D)'} aria-keyshortcuts={inDrawer ? 'ArrowRight' : 'ArrowRight D'} onClick={() => onPage?.(page + 1)} aria-label="Next page"><span className="pv-lbl">Next page</span> →</button>
+  <div className="row pv-controls" style={{ marginBottom: controlsHost ? 0 : 8 }}>
     <span className="small-text" style={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }} title="Current page / total pages">{page}/{rev.page_count}</span>
+    <button type="button" className="small pv-page-nav" disabled={!onPage || page <= 1} title={mobile ? 'Previous PDF page' : inDrawer ? 'Previous PDF page (Left Arrow)' : 'Previous PDF page (Left Arrow or A)'} aria-keyshortcuts={inDrawer ? 'ArrowLeft' : 'ArrowLeft A'} onClick={() => onPage?.(page - 1)} aria-label="Previous page">← <span className="pv-lbl">Prev page</span></button>
+    <button type="button" className="small pv-page-nav" disabled={!onPage || page >= rev.page_count} title={mobile ? 'Next PDF page' : inDrawer ? 'Next PDF page (Right Arrow)' : 'Next PDF page (Right Arrow or D)'} aria-keyshortcuts={inDrawer ? 'ArrowRight' : 'ArrowRight D'} onClick={() => onPage?.(page + 1)} aria-label="Next page"><span className="pv-lbl">Next page</span> →</button>
     {resetShortcut && <span className="small-text muted pv-reset-hint">Press 0 to reset</span>}
     <span className="viewer-actions">
       {!inModal && quoteMatch !== undefined && quoteMatch !== 'normalized' && <QuoteBadge s={quoteMatch} />}
       <PdfSplitButton revisionId={revisionId} label={rev.title ?? 'manual'} page={page} />
-      {canOpenFull && <button type="button" className="small" onClick={() => setFull(true)} aria-label="Full screen" aria-keyshortcuts="F" title={mobile ? 'Show this manual page in full screen' : 'Show this manual page in full screen (F)'}><FullscreenIcon /> Full Screen</button>}
+      {canOpenFull && <button type="button" className="small" onClick={() => setFull(true)} aria-label="Full screen" aria-keyshortcuts="F" title={mobile ? 'Show this manual page in full screen' : 'Show this manual page in full screen (F)'}><FullscreenIcon /> <span className="pv-lbl">Full Screen</span></button>}
     </span>
   </div>
   );
   const inHead = !!(inModal && headSlot);
+  const controlsInTabs = inDrawer && !inModal && !!controlsHost;
   return (
-    <div>
-      {inHead ? createPortal(<div className="pv-head-bar">{headerEl}{controlsEl}</div>, headSlot!) : <>{headerEl}{quoteEl}{controlsEl}</>}
+    <div className={inModal ? 'pv-content-full' : undefined}>
+      {inHead ? createPortal(<div className="pv-head-bar">{headerEl}{controlsEl}</div>, headSlot!) : <>{headerEl}{quoteEl}{!controlsInTabs && controlsEl}</>}
+      {controlsInTabs && createPortal(controlsEl, controlsHost!)}
       {pageLoading ? (
         <div className="page-img-wrap pv-page-loading" aria-busy="true" role="status" aria-label={`Loading page ${page}`}>
           <div className="pv-image-skeleton"><span className="sk" /></div>
@@ -349,7 +358,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
       ) : (
         <div className="empty">No extractable text for this page. Use the page image; selection-based annotation is unavailable without a text layer.</div>
       )}
-      {data.references?.length > 0 && (
+      {!inModal && !inDrawer && data.references?.length > 0 && (
         <details style={{ marginTop: 10 }}>
           <summary>{data.references.length} record(s) cite this page</summary>
           {data.references.map((r: any) => (

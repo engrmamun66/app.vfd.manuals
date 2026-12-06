@@ -134,7 +134,7 @@ export function PeekDrawer({ to, title, items, index, selectedModel, onClose, on
         <div className="peek-resize" role="separator" aria-orientation="vertical" aria-label="Drag to resize" title="Drag to resize" onPointerDown={startDrag} onPointerMove={onDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onDoubleClick={() => { setWidth(820); try { localStorage.removeItem('peek_width'); } catch { /* ignore */ } }} />
         <div className="peek-head">
           <b className="peek-title">{title ?? 'Preview'}</b>
-          <Link to={to} className="btn small" onClick={close} title="Open this page in the main window">Open full page ↗</Link>
+          <Link to={to} className="btn small peek-open-full" onClick={close} title="Open this page in the main window">Open full page ↗</Link>
           <button type="button" className="small" onClick={close} aria-label="Close preview">Close</button>
         </div>
         <div className="peek-content" aria-busy={frameLoading}>

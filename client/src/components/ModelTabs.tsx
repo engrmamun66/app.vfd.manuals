@@ -150,7 +150,8 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
     }
     flip.current = { rects: now, active: activeIdx, rowsMode: true };
   }, [ordered, activeIdx]);
-  if (!models.length) return null;
+  const inDrawer = document.documentElement.classList.contains('embed');
+  if (!models.length || (inDrawer && settings?.ui_settings?.show_model_tabs_in_drawer !== true)) return null;
   // standard tooltip: shown on hover AND keyboard focus, rendered in a portal so the scrolling tab bar cannot clip it
   const show = (el: HTMLElement, text: string) => {
     const r = el.getBoundingClientRect();

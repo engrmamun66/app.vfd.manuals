@@ -134,7 +134,7 @@ export function ModelAliases({ defaultMode = false }: { defaultMode?: boolean } 
 
 function UiSettings() {
   const { settings, updateSettings, user } = useAuth();
-  const u = (settings?.ui_settings ?? {}) as { show_verification_filter?: boolean; show_evidence_filter?: boolean; show_export_csv?: boolean; show_export_json?: boolean; show_searchable_text?: boolean; show_verification_column?: boolean; importance_filter_style?: 'dropdown' | 'stars'; access_filter_style?: 'dropdown' | 'buttons'; selection_menu_autohide?: boolean; compact_ui?: boolean; multi_tab_view?: boolean; multi_tab_view_mobile?: boolean; tab_tooltip_pos?: 'top' | 'bottom'; sticky_model_tabs?: boolean; use_regex_search?: boolean; show_regex_mobile?: boolean };
+  const u = (settings?.ui_settings ?? {}) as { show_verification_filter?: boolean; show_evidence_filter?: boolean; show_export_csv?: boolean; show_export_json?: boolean; show_searchable_text?: boolean; show_verification_column?: boolean; importance_filter_style?: 'dropdown' | 'stars'; access_filter_style?: 'dropdown' | 'buttons'; selection_menu_autohide?: boolean; compact_ui?: boolean; multi_tab_view?: boolean; multi_tab_view_mobile?: boolean; tab_tooltip_pos?: 'top' | 'bottom'; sticky_model_tabs?: boolean; show_model_tabs_in_drawer?: boolean; use_regex_search?: boolean; show_regex_mobile?: boolean };
   const [err, setErr] = useState<string | null>(null);
   const set = async (k: keyof typeof u, v: boolean | string) => {
     try { setErr(null); await updateSettings({ ui_settings: { ...u, [k]: v } } as any); } catch (e: any) { setErr(e.message); }
@@ -142,6 +142,7 @@ function UiSettings() {
   type RowKey = Exclude<keyof typeof u, 'importance_filter_style' | 'access_filter_style' | 'selection_menu_autohide' | 'show_verification_column' | 'compact_ui' | 'multi_tab_view' | 'multi_tab_view_mobile' | 'tab_tooltip_pos' | 'sticky_model_tabs' | 'use_regex_search' | 'show_regex_mobile'>;
   const rows: [RowKey, string, string][] = [
     ['show_verification_filter', 'Show verification dropdown', 'Adds the "Any verification" filter to the Parameters and Modbus Register lists.'],
+    ['show_model_tabs_in_drawer', 'Show model tabs in side drawer', 'Shows the model tabs when a page is opened in the side drawer. Hidden by default to leave more room for the page.'],
   ];
   return (
     <div style={{ maxWidth: 720 }}>

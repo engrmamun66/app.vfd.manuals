@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { get, patch, post, put, fmtDate } from '../lib/api';
 import { toast } from '../components/toast';
@@ -613,10 +614,13 @@ function ResearchLevelTabs({ level, onSelect }: { level: string; onSelect: (leve
   const mobile = useMobileViewport();
   const shortcuts = ['Z', 'X', 'C'];
   return (
-    <div className="tabs" role="tablist">
-      {LEVELS.map(([key, label], index) => (
-        <button key={key} role="tab" aria-selected={level === key} aria-keyshortcuts={shortcuts[index]} title={mobile ? undefined : `${label} (${shortcuts[index]})`} className={`tab ${level === key ? 'active' : ''}`} onClick={() => onSelect(key)}>{label}</button>
-      ))}
+    <div className="research-level-bar">
+      <div className="tabs research-level-tabs" role="tablist">
+        {LEVELS.map(([key, label], index) => (
+          <button key={key} role="tab" aria-selected={level === key} aria-keyshortcuts={shortcuts[index]} title={mobile ? undefined : `${label} (${shortcuts[index]})`} className={`tab ${level === key ? 'active' : ''}`} onClick={() => onSelect(key)}>{label}</button>
+        ))}
+      </div>
+      <div className="research-controls-slot" />
     </div>
   );
 }
