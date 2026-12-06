@@ -104,7 +104,11 @@ export function PeekDrawer({ to, title, items, index, selectedModel, onClose, on
   };
   useEffect(() => {
     const keydown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close();
+      if (e.key === 'Escape') {
+        // Let a viewer/dialog opened above the drawer consume Escape first.
+        if (document.querySelector('.fs-modal, .modal-bg, .drawer-bg')) return;
+        close();
+      }
       else if (!handleDrawerTabKey(e) && !handleManualPageKey(e)) handleNavigationKey(e);
     };
     document.addEventListener('keydown', keydown, true);

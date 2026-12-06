@@ -174,7 +174,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 }
 
 /* ---------- document / page viewer ---------- */
-.page-img-wrap { overflow: auto; border: 1px solid var(--line); background: var(--bg-alt); max-height: calc(100vh - 220px); }
+.page-img-wrap { display: flex; align-items: safe center; justify-content: safe center; overflow: auto; border: 1px solid var(--line); background: var(--bg-alt); height: calc(100vh - 220px); max-height: calc(100vh - 220px); }
 .page-img-wrap img { display: block; transform-origin: top left; max-width: none; }
 .evidence-quote { font-family: var(--mono); font-size: .84rem; white-space: pre-wrap; background: var(--bg-alt); border-left: 3px solid var(--fg); padding: 8px 12px; margin: 6px 0; overflow-wrap: anywhere; }
 mark.snip, .snippet mark { background: var(--inv-bg); color: var(--inv-fg); padding: 0 2px; }
@@ -1156,9 +1156,9 @@ body:has(.impersonation-bar) .modal-bg { top: 36px; }
 .pv-reset-hint { white-space: nowrap; margin-left: 4px; padding-left: 10px; border-left: 1px solid var(--line-strong); }
 
 /* Full-screen manual page: the image takes all the height left under the top bar */
-.pv-full .page-img-wrap { max-height: calc(100vh - 150px); }
+.pv-full .page-img-wrap { height: calc(100vh - 150px); max-height: calc(100vh - 150px); }
 .pv-full .page-img-wrap[aria-busy="true"] { min-height: calc(100vh - 150px) !important; }
-body:has(.impersonation-bar) .pv-full .page-img-wrap { max-height: calc(100vh - 186px); }
+body:has(.impersonation-bar) .pv-full .page-img-wrap { height: calc(100vh - 186px); max-height: calc(100vh - 186px); }
 .pv-full details { margin-top: 6px; }
 
 /* "Powered by NETA" under the sign-in / register card */
@@ -1598,7 +1598,7 @@ label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; fo
   .pv-full .viewer-actions { margin-left: auto; gap: 5px; }
   .pv-full .viewer-actions .btn-group { display: inline-flex; }
   .pv-full > div:last-child { padding: 4px 6px !important; }
-  .pv-full .page-img-wrap { max-height: calc(100vh - 118px); }
+  .pv-full .page-img-wrap { height: calc(100vh - 118px); max-height: calc(100vh - 118px); }
   .pv-full .page-img-wrap[aria-busy="true"] { min-height: calc(100vh - 118px) !important; }
 }
 

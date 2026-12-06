@@ -780,6 +780,7 @@ export function ModelPage() {
 // ============ Comparison ============
 export function Compare() {
   const { showExportCsv, showExportJson } = useUiSettings();
+  const { label: modelLabel } = useModels();
   const { data: models } = useAsync(() => get('/models'), []);
   const { data: tax } = useAsync(() => get('/taxonomy'), []);
   const [sp, setSp] = useSearchParams();
@@ -796,7 +797,7 @@ export function Compare() {
       <h1>Multi-Brand Comparison</h1>
       <div className="card alt" style={{ marginBottom: 12 }}>
         <b>Select 2–10 models</b>
-        <div className="row" style={{ marginTop: 6 }}>{models?.map((m: any) => <label key={m.id} style={{ display: 'inline-flex', gap: 5, alignItems: 'center', margin: 0, color: 'var(--fg)', fontWeight: 400 }}><input type="checkbox" checked={sel.includes(m.id)} onChange={() => toggle(m.id)} />{m.brand} {m.name} <span className="faint small-text">({m.param_count}p/{m.register_count}r)</span></label>)}</div>
+        <div className="row" style={{ marginTop: 6 }}>{models?.map((m: any) => <label key={m.id} title={`${m.brand} ${m.name}`} style={{ display: 'inline-flex', gap: 5, alignItems: 'center', margin: 0, color: 'var(--fg)', fontWeight: 400 }}><input type="checkbox" checked={sel.includes(m.id)} onChange={() => toggle(m.id)} />{m.brand} {modelLabel(m)} <span className="faint small-text">({m.param_count}p/{m.register_count}r)</span></label>)}</div>
         <div className="row" style={{ marginTop: 10 }}>
           <select className="ctl" value={category} onChange={(e) => { upd('category', e.target.value); upd('function', ''); }} aria-label="Category"><option value="">All categories</option>{tax?.map((c: any) => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select>
           <select className="ctl" value={fn} onChange={(e) => upd('function', e.target.value)} aria-label="Common function"><option value="">All functions</option>{fns.map((f: any) => <option key={f.slug} value={f.slug}>{f.name}</option>)}</select>
@@ -807,7 +808,7 @@ export function Compare() {
       <ErrorBox e={error} />
       {!sel.length ? <div className="empty">Choose at least one model to start.</div> : loading ? <Loading /> : data && (
         <div className="table-wrap"><table className="cmp">
-          <thead><tr><th>Category / Function</th>{data.models.map((m: any) => <th className="model" key={m.id}>{m.brand}<br /><ModelName name={m.name} brand={m.brand} /></th>)}</tr></thead>
+          <thead><tr><th>Category / Function</th>{data.models.map((m: any) => <th className="model" key={m.id} title={`${m.brand} ${m.name}`}>{m.brand}<br />{modelLabel(m)}</th>)}</tr></thead>
           <tbody>{data.rows.map((r: any) => (
             <tr key={r.function.id}>
               <td><div className="small-text muted">{r.function.category}</div><Link to={`/function/${r.function.slug}`}><b>{r.function.name}</b></Link> <InfoIcon title={r.function.name} text={r.function.short_description || ''} more={`/function/${r.function.slug}`} /></td>

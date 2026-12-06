@@ -1,4 +1,5 @@
 import { PdfSplitButton } from './OriginalPdfButton';
+import { getOverlayRoot } from '../lib/overlayRoot';
 import { useSplitAvailable } from './PageTools';
 import { FullscreenIcon, SplitIcon } from './icons';
 import { createPortal } from 'react-dom';
@@ -170,6 +171,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   const { showSearchableText } = useUiSettings();
   const canText = isSuper && showSearchableText; // the Super Admin switches it on in Settings → UI settings (off by default)
   const inDrawer = document.documentElement.classList.contains('embed'); // search side drawer: always the page image with its selectable text layer
+  const overlayRoot = getOverlayRoot();
   const urlTab: 'image' | 'text' = !inDrawer && canText && onPageRoute && new URLSearchParams(loc.search).get('tab') === 'text' ? 'text' : 'image';
   const [tab, setTabState] = useState<'image' | 'text'>(urlTab);
   useEffect(() => { setTabState(urlTab); }, [urlTab, page]);
@@ -189,6 +191,8 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   useEffect(() => {
     if (!onPage && !canOpenFull) return;
     const keyId = pageKeys.current;
+    const keyWindow = inDrawer ? overlayRoot.ownerDocument.defaultView ?? window : window;
+    const keyWindows = keyWindow === window ? [window] : [window, keyWindow];
     pageViewerKeyStack.push(keyId);
     let digits = '';
     let digitTimer: ReturnType<typeof setTimeout> | undefined;
@@ -196,11 +200,27 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
     const onKey = (e: KeyboardEvent) => {
       if (pageViewerKeyStack[pageViewerKeyStack.length - 1] !== keyId) return;
       const key = e.key.toLowerCase();
-      const shiftShortcut = ['w', 'a', 's', 'd', 'f'].includes(key);
-      if (e.ctrlKey || e.metaKey || e.altKey || (e.shiftKey && !shiftShortcut) || e.defaultPrevented) return;
-      if (!inModal && document.querySelector('.fs-modal.pv-full')) return; // the full-screen copy handles the keys
+      const zoomIn = e.key === '+' || e.key === '=' || e.code === 'Equal' || e.code === 'NumpadAdd';
+      const zoomOut = e.key === '-' || e.key === '_' || e.code === 'Minus' || e.code === 'NumpadSubtract';
+      const shiftShortcut = ['w', 'a', 's', 'd', 'f'].includes(key) || zoomIn || zoomOut;
       const t = e.target as HTMLElement | null;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key === '0') {
+        clearDigits();
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        setZoom(1);
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey || (e.shiftKey && !shiftShortcut) || e.defaultPrevented) return;
+      if (!inModal && keyWindow.document.querySelector('.fs-modal.pv-full')) return; // the full-screen copy handles the keys
+      if (zoomIn || zoomOut) {
+        clearDigits();
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        setZoom((currentZoom) => Math.min(3, Math.max(0.5, currentZoom + (zoomIn ? 0.25 : -0.25))));
+        return;
+      }
       const current = pageKeysActive.current;
       if (canOpenFull && key === 'f') {
         clearDigits();
@@ -217,10 +237,10 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
       if (inModal && (e.key === 'ArrowUp' || e.key === 'ArrowDown' || ['w', 's', 't', 'b'].includes(key))) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        const manualViewport = document.querySelector<HTMLElement>('.fs-modal.pv-full .page-img-wrap');
-        const distance = Math.max(120, (manualViewport?.clientHeight ?? window.innerHeight) * 0.75);
+        const manualViewport = keyWindow.document.querySelector<HTMLElement>('.fs-modal.pv-full .page-img-wrap');
+        const distance = Math.max(120, (manualViewport?.clientHeight ?? keyWindow.innerHeight) * 0.75);
         const down = e.key === 'ArrowDown' || key === 's' || key === 'b';
-        const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+        const behavior: ScrollBehavior = keyWindow.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
         if (manualViewport) manualViewport.scrollBy({ top: down ? distance : -distance, behavior });
         return;
       }
@@ -254,14 +274,14 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
         }
       } else if (e.key === 'Escape' && digits) clearDigits();
     };
-    window.addEventListener('keydown', onKey, true);
+    keyWindows.forEach((targetWindow) => targetWindow.addEventListener('keydown', onKey, true));
     return () => {
-      window.removeEventListener('keydown', onKey, true);
+      keyWindows.forEach((targetWindow) => targetWindow.removeEventListener('keydown', onKey, true));
       clearDigits();
       const index = pageViewerKeyStack.indexOf(keyId);
       if (index >= 0) pageViewerKeyStack.splice(index, 1);
     };
-  }, [Boolean(onPage), canOpenFull, inModal]);
+  }, [Boolean(onPage), canOpenFull, inModal, inDrawer, overlayRoot]);
   if (error) return <ErrorBox e={error} />;
   if (!data) return <PageViewerSkeleton />;
   const rev = data.revision;
@@ -296,7 +316,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
     <span className="viewer-actions">
       {!inModal && quoteMatch !== undefined && quoteMatch !== 'normalized' && <QuoteBadge s={quoteMatch} />}
       <PdfSplitButton revisionId={revisionId} label={rev.title ?? 'manual'} page={page} />
-      {canOpenFull && !inDrawer && <button type="button" className="small" onClick={() => setFull(true)} aria-label="Full screen" aria-keyshortcuts="F" title={mobile ? 'Show this manual page in full screen' : 'Show this manual page in full screen (F)'}><FullscreenIcon /> Full Screen</button>}
+      {canOpenFull && <button type="button" className="small" onClick={() => setFull(true)} aria-label="Full screen" aria-keyshortcuts="F" title={mobile ? 'Show this manual page in full screen' : 'Show this manual page in full screen (F)'}><FullscreenIcon /> Full Screen</button>}
     </span>
   </div>
   );
@@ -314,7 +334,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
         ) : (
           <div className="page-img-wrap" aria-busy={!imgLoaded} style={!imgLoaded ? { minHeight: 'calc(100vh - 220px)', position: 'relative' } : undefined}>
             {!imgLoaded && <div className="pv-image-skeleton" role="status" aria-label={`Loading page image ${page}`}><span className="sk" /></div>}
-            <div style={{ position: 'relative', width: `${zoom * 100}%`, minWidth: '50%' }}>
+            <div style={{ position: 'relative', flex: 'none', width: `${zoom * 100}%`, minWidth: '50%' }}>
               <img key={imgSrc} src={imgSrc} alt={`Manufacturer manual page ${page}`} style={{ display: 'block', width: '100%', opacity: imgLoaded ? 1 : 0, transition: 'opacity .2s ease' }} onLoad={() => setLoadedSrc(imgSrc)} onError={() => setImgErr(true)} ref={(el) => { if (el?.complete && el.naturalWidth > 0 && loadedSrc !== imgSrc) setLoadedSrc(imgSrc); }} />
               {overlay && mapOn && imgLoaded && <TextOverlay revisionId={revisionId} page={page} quote={hlOn ? highlightQuote : null} />}
             </div>
@@ -350,13 +370,14 @@ export function FullPage({ revisionId, page, quoteMatch, highlightQuote, overlay
   const [p, setP] = useState(page);
   const [closing, onClose] = useAnimatedClose(onClosed);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const overlayRoot = getOverlayRoot();
   const first = useRef(page);
   useEffect(() => { onPageChange?.(p); }, [p]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && !e.defaultPrevented && onClose();
-    document.addEventListener('keydown', esc);
-    return () => document.removeEventListener('keydown', esc);
-  }, [onClose]);
+    overlayRoot.ownerDocument.addEventListener('keydown', esc);
+    return () => overlayRoot.ownerDocument.removeEventListener('keydown', esc);
+  }, [onClose, overlayRoot]);
   return createPortal(
     <div className={`fs-modal pv-full ${closing ? 'closing' : ''}`} role="dialog" aria-modal="true" aria-label="Manual page">
       <div className="fs-head pv-fs-head"><div className="pv-head-slot" ref={setSlot} /><button type="button" className="pv-close" onClick={onClose} aria-label="Close full screen" aria-keyshortcuts="F Escape" title={mobile ? 'Close full screen' : 'Close full screen (F)'} autoFocus><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div>
@@ -364,7 +385,7 @@ export function FullPage({ revisionId, page, quoteMatch, highlightQuote, overlay
         <PageViewer revisionId={revisionId} page={p} onPage={setP} resetPage={() => setP(first.current)} closeFull={onClose} quoteMatch={p === first.current ? quoteMatch : undefined} highlightQuote={p === first.current ? highlightQuote : undefined} overlay={overlay} inModal headSlot={slot} />
       </div>
     </div>,
-    document.body,
+    overlayRoot,
   );
 }
 

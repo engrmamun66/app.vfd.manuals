@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { get } from '../lib/api';
+import { getOverlayRoot } from '../lib/overlayRoot';
 import { useModels } from '../lib/models';
 import { useAnimatedClose, useAsync } from './ui';
 
@@ -39,11 +40,12 @@ export function PdfSplitButton({ revisionId, label, page }: { revisionId: number
 
 function PdfModal({ url, title, onClose: onClosed }: { url: string; title: string; onClose: () => void }) {
   const [closing, onClose] = useAnimatedClose(onClosed);
+  const overlayRoot = getOverlayRoot();
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', esc);
-    return () => document.removeEventListener('keydown', esc);
-  }, [onClose]);
+    overlayRoot.ownerDocument.addEventListener('keydown', esc);
+    return () => overlayRoot.ownerDocument.removeEventListener('keydown', esc);
+  }, [onClose, overlayRoot]);
   return createPortal(
     <div className={`fs-modal ${closing ? 'closing' : ''}`} role="dialog" aria-modal="true" aria-label="Original manual">
       <div className="fs-head">
@@ -55,6 +57,6 @@ function PdfModal({ url, title, onClose: onClosed }: { url: string; title: strin
       </div>
       <iframe title={title} src={url} style={{ flex: 1, width: '100%', border: 0 }} />
     </div>,
-    document.body,
+    overlayRoot,
   );
 }
