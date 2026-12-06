@@ -146,6 +146,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .crumbs .sep { color: var(--fg-faint); }
 .tabs { display: flex; border-bottom: 1px solid var(--line); margin-bottom: 14px; gap: 2px; flex-wrap: wrap; }
 .research-level-bar { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); margin-bottom: 14px; min-width: 0; }
+.research-view-shake { animation: research-view-shake .32s ease-in-out; }
+@keyframes research-view-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
+@media (prefers-reduced-motion: reduce) { .research-view-shake { animation: none; } }
 .research-level-tabs { flex: 0 1 auto; min-width: 0; border-bottom: 0; margin: 0; }
 .research-controls-slot { display: flex; align-items: center; min-width: 0; margin-left: auto; }
 .research-controls-slot .pv-controls { margin-bottom: 0 !important; flex-wrap: nowrap; }

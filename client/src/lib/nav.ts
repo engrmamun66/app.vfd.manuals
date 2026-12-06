@@ -9,7 +9,7 @@ export function mainSections(taxonomy: any[] | null | undefined): NavSection[] {
     { title: 'Diagnostics', items: [['/knowledge/fault', 'Faults / Alarms'], ['/knowledge/warning', 'Warnings'], ['/knowledge/troubleshooting', 'Troubleshooting']] },
     { title: 'Installation & Wiring', items: [['/knowledge/wiring', 'Wiring & Terminals'], ['/knowledge/installation', 'Installation'], ['/knowledge/safety', 'Safety']] },
     { title: 'Technical Reference', items: [['/knowledge/specification', 'Specifications'], ['/knowledge/communication', 'Communication'], ['/knowledge/maintenance', 'Maintenance'], ['/knowledge/note', 'Notes']] },
-    { title: 'Modbus & RS485', items: [['/modbus/registers', 'Register Explorer'], ['/modbus/communication', 'Communication Settings'], ['/modbus/converter', 'Address Converter']] },
+    { title: 'Modbus & RS485', items: [['/rtu-data-registers', 'RTU - Data Registers'], ['/modbus/communication', 'Communication Settings'], ['/modbus/converter', 'Address Converter']] },
     { title: 'Research', items: [['/compare', 'Multi-Brand Comparison'], ['/bookmarks', 'Research Bookmarks'], ['/annotations', 'My Annotations']] },
     { title: 'Documentation Library', items: [['/library', 'Manuals']] },
   ];

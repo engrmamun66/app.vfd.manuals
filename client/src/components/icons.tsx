@@ -39,7 +39,7 @@ const NAV_PATHS: Record<string, string> = {
   '/knowledge/communication': 'M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h0M2 9a15 15 0 0 1 20 0',
   '/knowledge/maintenance': 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1',
   '/knowledge/note': 'M4 4h16v12H8l-4 4z',
-  '/modbus/registers': 'M3 5h18v14H3zM3 10h18M9 5v14',
+  '/rtu-data-registers': 'M3 5h18v14H3zM3 10h18M9 5v14',
   '/modbus/communication': 'M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h0M2 9a15 15 0 0 1 20 0',
   '/modbus/converter': 'M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7',
   '/compare': 'M4 4h6v16H4zM14 4h6v16h-6z',

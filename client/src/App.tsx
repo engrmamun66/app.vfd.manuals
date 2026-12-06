@@ -639,7 +639,9 @@ export default function App() {
         <Route path="/register/:id" element={<ResolveEntity kind="register" />} />
         <Route path="/research/parameters/:brand/:model/:id/:level?" element={<ParameterResearch />} />
         <Route path="/research/modbus/:brand/:model/registers/:id/:level?" element={<RegisterResearch />} />
-        <Route path="/modbus/registers" element={<Registers />} />
+        <Route path="/rtu-data-registers" element={<Registers />} />
+        <Route path="/modbus/rtu-data-registers" element={<MovedTo to="/rtu-data-registers" />} />
+        <Route path="/modbus/registers" element={<MovedTo to="/rtu-data-registers" />} />
         <Route path="/modbus/communication" element={<CommSettings />} />
         <Route path="/modbus/converter" element={<AddressConverter />} />
         <Route path="/compare" element={<Compare />} />

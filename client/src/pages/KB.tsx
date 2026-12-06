@@ -550,11 +550,24 @@ function ResearchFrame({ crumbs, title, subtitle, level, base, evidence, childre
   const [sel, setSel] = useState<number | null>(0);
   const [pageOverride, setPageOverride] = useState<number | null>(null);
   const [rightMode, setRightMode] = useState<'source' | number>('source');
+  const pageRef = useRef<HTMLDivElement>(null);
+  const previousLevel = useRef(level);
   useResearchTabShortcuts();
   const ev = evidence[sel ?? 0];
   const split = settings?.split_view?.enabled;
   usePageInfo({ title: typeof title === 'string' ? title : undefined, context: { ...contextExtra, depth: level }, modelId: modelTabs?.modelId });
   useEffect(() => setPageOverride(null), [sel]);
+  useLayoutEffect(() => {
+    if (previousLevel.current === level) return;
+    previousLevel.current = level;
+    const page = pageRef.current;
+    if (!page) return;
+    page.classList.remove('research-view-shake');
+    void page.offsetWidth;
+    page.classList.add('research-view-shake');
+    const timer = setTimeout(() => page.classList.remove('research-view-shake'), 320);
+    return () => clearTimeout(timer);
+  }, [level]);
   const body = (
     <>
       <ResearchLevelTabs level={level} onSelect={(k) => nav(`${base}/${k === 'overview' ? '' : k}`.replace(/\/$/, ''))} />
@@ -563,7 +576,7 @@ function ResearchFrame({ crumbs, title, subtitle, level, base, evidence, childre
   );
   return (
     <AnnotationScope researchUrl={loc.pathname} context={{ ...contextExtra, level }}>
-      <div className="page">
+      <div ref={pageRef} className="page">
         <Crumbs items={crumbs} />
         <div className="row between" style={{ marginBottom: 8 }}>
           <div><h1 style={{ marginBottom: 2 }}>{title}</h1><div className="muted">{subtitle}</div></div>
@@ -746,7 +759,7 @@ function RegisterBody({ d, base, level, nav }: any) {
   );
   return (
     <div className="page">
-      <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Modbus', to: '/modbus/registers' }, { label: d.brand, to: `/modbus/registers?brand=${d.brand_slug}` }, { label: <ModelName name={d.model} brand={d.brand} />, to: `/model/${d.model_id}` }, { label: `Register ${d.original_address}` }, { label: level }]} />
+      <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Modbus', to: '/rtu-data-registers' }, { label: d.brand, to: `/rtu-data-registers?brand=${d.brand_slug}` }, { label: <ModelName name={d.model} brand={d.brand} />, to: `/model/${d.model_id}` }, { label: `Register ${d.original_address}` }, { label: level }]} />
       <div className="row between" style={{ marginBottom: 8 }}>
         <div><h1 style={{ marginBottom: 2 }}><span className="mono">{d.original_address}</span> — {d.name} <InfoIcon title={d.name} text={d.description || 'No description recorded.'} more={`${base}/purpose`} /></h1><div className="muted">{d.brand} {d.model}</div></div>
       </div>
@@ -914,8 +927,8 @@ export function Registers() {
   const set = (k: string, v: string) => { const n = new URLSearchParams(sp); v ? n.set(k, v) : n.delete(k); n.delete('page'); setSp(n, { replace: true }); };
   return (
     <div className="page">
-      <Crumbs items={[{ label: 'Modbus & RS485' }, { label: 'Register Explorer' }]} />
-      <div className="row between"><h1>Modbus Register Explorer</h1><div className="row">{showExportCsv && <button className="small" onClick={() => download('/export?scope=registers&format=csv')}>Export CSV</button>}{showExportJson && <button className="small" onClick={() => download('/export?scope=registers&format=json')}>Export JSON</button>}</div></div>
+      <Crumbs items={[{ label: 'Modbus & RS485' }, { label: 'RTU - Data Registers' }]} />
+      <div className="row between"><h1>RTU - Data Registers</h1><div className="row">{showExportCsv && <button className="small" onClick={() => download('/export?scope=registers&format=csv')}>Export CSV</button>}{showExportJson && <button className="small" onClick={() => download('/export?scope=registers&format=json')}>Export JSON</button>}</div></div>
       <ModelTabs />
       <SplitView enabled={split} leftTitle="Registers" rightTitle="Record preview" right={<RecordPreview kind="register" id={preview} />} left={<>
       <div className="row" style={{ marginBottom: 12 }}>
