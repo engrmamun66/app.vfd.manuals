@@ -201,11 +201,35 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   };
   const [zoom, setZoom] = useState(1);
   const [pagePickerOpen, setPagePickerOpen] = useState(false);
+  const [pagePickerClosing, setPagePickerClosing] = useState(false);
+  const pagePickerCloseTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const pagePickerState = useRef({ open: false, closing: false });
+  pagePickerState.current = { open: pagePickerOpen, closing: pagePickerClosing };
   const selectedPageButton = useRef<HTMLButtonElement>(null);
+  const galleryControlRef = useRef<HTMLDivElement>(null);
   const galleryRef = useRef<HTMLDivElement>(null);
   const galleryDebounce = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [visibleGalleryPages, setVisibleGalleryPages] = useState<Set<number>>(() => new Set());
   const [requestedGalleryPages, setRequestedGalleryPages] = useState<Set<number>>(() => new Set());
+  const openPagePicker = () => {
+    if (pagePickerCloseTimer.current) clearTimeout(pagePickerCloseTimer.current);
+    pagePickerCloseTimer.current = undefined;
+    pagePickerState.current = { open: true, closing: false };
+    setPagePickerClosing(false);
+    setPagePickerOpen(true);
+  };
+  const closePagePicker = () => {
+    if (!pagePickerState.current.open || pagePickerState.current.closing) return;
+    pagePickerState.current.closing = true;
+    setPagePickerClosing(true);
+    pagePickerCloseTimer.current = setTimeout(() => {
+      pagePickerState.current = { open: false, closing: false };
+      setPagePickerOpen(false);
+      setPagePickerClosing(false);
+      pagePickerCloseTimer.current = undefined;
+    }, 300);
+  };
+  useEffect(() => () => { if (pagePickerCloseTimer.current) clearTimeout(pagePickerCloseTimer.current); }, []);
   const getVisibleGalleryPages = () => {
     const root = galleryRef.current;
     if (!root) return new Set<number>();
@@ -289,14 +313,14 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
         clearDigits();
         e.preventDefault();
         e.stopImmediatePropagation();
-        setPagePickerOpen(true);
+        openPagePicker();
         return;
       }
       if (closePageTray) {
         clearDigits();
         e.preventDefault();
         e.stopImmediatePropagation();
-        setPagePickerOpen(false);
+        closePagePicker();
         return;
       }
       if (inModal && (e.key === 'ArrowUp' || e.key === 'ArrowDown' || ['w', 's', 't', 'b'].includes(key))) {
@@ -325,7 +349,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
             return;
           }
           if (requested <= state.pageCount && requested !== state.page) {
-            setPagePickerOpen(true);
+            openPagePicker();
             state.onPage(requested);
           }
         }, 700);
@@ -359,6 +383,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
       setRequestedGalleryPages(new Set());
       return;
     }
+    if (pagePickerClosing) return;
     if (!pageDataReady) return;
     const frame = requestAnimationFrame(() => {
       const gallery = galleryRef.current;
@@ -377,7 +402,15 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
       if (galleryDebounce.current) clearTimeout(galleryDebounce.current);
       galleryDebounce.current = undefined;
     };
-  }, [pagePickerOpen, page, pageDataReady]);
+  }, [pagePickerOpen, pagePickerClosing, page, pageDataReady]);
+  useEffect(() => {
+    if (!pagePickerOpen) return;
+    const closeOnOutsideClick = (event: MouseEvent) => {
+      if (!galleryControlRef.current?.contains(event.target as Node)) closePagePicker();
+    };
+    document.addEventListener('click', closeOnOutsideClick);
+    return () => document.removeEventListener('click', closeOnOutsideClick);
+  }, [pagePickerOpen, pagePickerClosing]);
   if (error) return <ErrorBox e={error} />;
   if (!data) return <PageViewerSkeleton embedded={inDrawer && tab === 'image'} />;
   const rev = data.revision;
@@ -431,13 +464,13 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
           <div className="err">The page image could not be rendered. The original file may be missing — check the Documentation Library.</div>
         ) : (
           <div className="page-img-wrap pv-page-gallery" aria-busy={!imgLoaded} style={!imgLoaded ? { minHeight: 'calc(100vh - 220px)', position: 'relative' } : undefined}>
-            {onPage && pageCount && pageCount > 1 && <div className="pv-page-gallery-control">
-              <button type="button" className="pv-page-gallery-toggle" onClick={() => setPagePickerOpen((open) => !open)} aria-label={pagePickerOpen ? 'Hide manual pages' : 'Show all manual pages'} aria-expanded={pagePickerOpen} title="Browse pages (., > to open; , or < to close)">
+            {onPage && pageCount && pageCount > 1 && <div ref={galleryControlRef} className="pv-page-gallery-control">
+              <button type="button" className="pv-page-gallery-toggle" onClick={() => pagePickerOpen && !pagePickerClosing ? closePagePicker() : openPagePicker()} aria-label={pagePickerOpen ? 'Hide manual pages' : 'Show all manual pages'} aria-expanded={pagePickerOpen && !pagePickerClosing} title="Browse pages (., > to open; , or < to close)">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
               </button>
-              {pagePickerOpen && <div ref={galleryRef} className="pv-page-gallery-list" role="group" aria-label="Manual pages" onScroll={scheduleVisibleGalleryPages}>
+              {pagePickerOpen && <div ref={galleryRef} className={`pv-page-gallery-list${pagePickerClosing ? ' closing' : ''}`} role="group" aria-label="Manual pages" onScroll={scheduleVisibleGalleryPages}>
                 {Array.from({ length: pageCount }, (_, index) => index + 1).map((pageNumber) => (
-                  <ManualPageThumbnail key={pageNumber} revisionId={revisionId} page={pageNumber} selected={pageNumber === page} selectedRef={pageNumber === page ? (element) => { selectedPageButton.current = element; } : undefined} visible={visibleGalleryPages.has(pageNumber)} loadImage={requestedGalleryPages.has(pageNumber)} onSelect={() => { onPage?.(pageNumber); setPagePickerOpen(false); }} />
+                  <ManualPageThumbnail key={pageNumber} revisionId={revisionId} page={pageNumber} selected={pageNumber === page} selectedRef={pageNumber === page ? (element) => { selectedPageButton.current = element; } : undefined} visible={visibleGalleryPages.has(pageNumber)} loadImage={requestedGalleryPages.has(pageNumber)} onSelect={() => { onPage?.(pageNumber); closePagePicker(); }} />
                 ))}
               </div>}
             </div>}
