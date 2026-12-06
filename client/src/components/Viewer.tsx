@@ -151,6 +151,46 @@ function PageViewerSkeleton() {
   );
 }
 
+function ManualPageThumbnail({ revisionId, page, selected, selectedRef, onSelect }: { revisionId: number; page: number; selected: boolean; selectedRef?: (element: HTMLButtonElement | null) => void; onSelect: () => void }) {
+  const card = useRef<HTMLButtonElement>(null);
+  const requested = useRef(false);
+  const [visible, setVisible] = useState(false);
+  const [loadImage, setLoadImage] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    const el = card.current;
+    if (!el) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      const isVisible = entry.isIntersecting;
+      setVisible(isVisible);
+      if (isVisible && !requested.current && !timer) {
+        timer = setTimeout(() => {
+          requested.current = true;
+          setLoadImage(true);
+        }, 100);
+      } else if (!isVisible && timer) {
+        clearTimeout(timer);
+        timer = undefined;
+      }
+    }, { root: el.closest('.pv-page-gallery-list'), threshold: 0.01 });
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      if (timer) clearTimeout(timer);
+    };
+  }, []);
+  return (
+    <button ref={(element) => { card.current = element; selectedRef?.(element); }} type="button" aria-pressed={selected} className={`pv-page-gallery-item${selected ? ' selected' : ''}`} onClick={onSelect} title={`Go to PDF page ${page}`}>
+      <span className="pv-page-thumbnail">
+        {loadImage && <img src={`/api/revisions/${revisionId}/pages/${page}/image?scale=0.5`} alt="" onLoad={() => setLoaded(true)} onError={() => setLoaded(true)} style={{ opacity: loaded ? 1 : 0 }} />}
+        {visible && !loaded && <span className="pv-page-thumb-skeleton sk" aria-hidden="true" />}
+      </span>
+      <span>{page}</span>
+    </button>
+  );
+}
+
 const pageViewerKeyStack: symbol[] = [];
 
 /** Original manufacturer page: image (zoom/pan) and extracted text (annotatable). Never replaces the image with OCR. */
@@ -187,6 +227,11 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
     if (onPageRoute) navigate({ pathname: loc.pathname, search: t === 'text' ? '?tab=text' : '' }, { replace: true });
   };
   const [zoom, setZoom] = useState(1);
+  const [pagePickerOpen, setPagePickerOpen] = useState(false);
+  const selectedPageButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (pagePickerOpen) selectedPageButton.current?.scrollIntoView({ block: 'nearest' });
+  }, [pagePickerOpen, page]);
   const { data, error, loading } = useAsync(() => get(`/revisions/${revisionId}/pages/${page}`), [revisionId, page]);
   const [imgErr, setImgErr] = useState(false);
   const [loadedSrc, setLoadedSrc] = useState(''); // the image URL that has finished loading
@@ -341,7 +386,17 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
         imgErr ? (
           <div className="err">The page image could not be rendered. The original file may be missing — check the Documentation Library.</div>
         ) : (
-          <div className="page-img-wrap" aria-busy={!imgLoaded} style={!imgLoaded ? { minHeight: 'calc(100vh - 220px)', position: 'relative' } : undefined}>
+          <div className="page-img-wrap pv-page-gallery" aria-busy={!imgLoaded} style={!imgLoaded ? { minHeight: 'calc(100vh - 220px)', position: 'relative' } : undefined}>
+            {onPage && pageCount && pageCount > 1 && <>
+              <button type="button" className="pv-page-gallery-toggle" onClick={() => setPagePickerOpen((open) => !open)} aria-label={pagePickerOpen ? 'Hide manual pages' : 'Show all manual pages'} aria-expanded={pagePickerOpen} title="Browse all manual pages">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+              </button>
+              {pagePickerOpen && <div className="pv-page-gallery-list" role="group" aria-label="Manual pages">
+                {Array.from({ length: pageCount }, (_, index) => index + 1).map((pageNumber) => (
+                  <ManualPageThumbnail key={pageNumber} revisionId={revisionId} page={pageNumber} selected={pageNumber === page} selectedRef={pageNumber === page ? (element) => { selectedPageButton.current = element; } : undefined} onSelect={() => { onPage?.(pageNumber); setPagePickerOpen(false); }} />
+                ))}
+              </div>}
+            </>}
             {!imgLoaded && <div className="pv-image-skeleton" role="status" aria-label={`Loading page image ${page}`}><span className="sk" /></div>}
             <div style={{ position: 'relative', flex: 'none', width: `${zoom * 100}%`, minWidth: '50%' }}>
               <img key={imgSrc} src={imgSrc} alt={`Manufacturer manual page ${page}`} style={{ display: 'block', width: '100%', opacity: imgLoaded ? 1 : 0, transition: 'opacity .2s ease' }} onLoad={() => setLoadedSrc(imgSrc)} onError={() => setImgErr(true)} ref={(el) => { if (el?.complete && el.naturalWidth > 0 && loadedSrc !== imgSrc) setLoadedSrc(imgSrc); }} />
