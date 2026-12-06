@@ -181,7 +181,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 /* ---------- document / page viewer ---------- */
 .page-img-wrap { display: flex; align-items: safe center; justify-content: safe center; overflow: auto; border: 1px solid var(--line); background: var(--bg-alt); height: calc(100vh - 220px); max-height: calc(100vh - 220px); }
 .page-img-wrap img { display: block; transform-origin: top left; max-width: none; }
-.pv-page-gallery { position: relative; }
+.pv-page-gallery { position: relative; justify-content: flex-start; }
+.pv-page-image { margin-inline: auto; }
 .pv-page-gallery-control { position: sticky; z-index: 4; top: 8px; left: 8px; align-self: flex-start; flex: 0 0 28px; width: 28px; height: 28px; margin: 8px -36px 0 8px; }
 .pv-page-gallery-toggle { width: 28px; height: 28px; justify-content: center; padding: 0; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.18); }
 .pv-page-gallery-list { position: absolute; top: 36px; left: 0; width: min(300px, calc(100vw - 56px)); max-height: min(68vh, 640px); overflow: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--bg); box-shadow: 0 4px 18px rgba(0,0,0,.28); }
@@ -1446,6 +1447,13 @@ html.embed body:has(.impersonation-bar) .app { height: 100%; }
   html.embed .page-img-wrap { height: calc(100vh - 150px); max-height: calc(100vh - 150px); }
   html.embed .page-img-wrap[aria-busy="true"] { min-height: calc(100vh - 150px) !important; }
 }
+html.embed .main:has(.pv-embed-manual) { overflow-y: hidden; }
+html.embed .main > div:has(.pv-embed-manual) { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; height: 100%; }
+html.embed .main .page:has(.pv-embed-manual) { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; height: 100%; padding-bottom: 0; }
+html.embed .main .page:has(> .pv-embed-manual) > .pv-embed-manual,
+html.embed .main .page:has(> .stack > .pv-embed-manual) > .stack { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }
+html.embed .main .page .stack:has(> .pv-embed-manual) > .pv-embed-manual { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }
+html.embed .pv-embed-manual > .page-img-wrap { flex: 1 1 0; height: auto; min-height: 0 !important; max-height: none; }
 
 .sr-chip .sr-ico, .sr-group-title .sr-ico { margin-right: 4px; color: initial; opacity: 1; }
 .sr-chip span.sr-ico { margin-left: 0; }

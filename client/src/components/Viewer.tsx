@@ -141,9 +141,9 @@ function TextOverlay({ revisionId, page, quote }: { revisionId: number; page: nu
   );
 }
 
-function PageViewerSkeleton() {
+function PageViewerSkeleton({ embedded = false }: { embedded?: boolean }) {
   return (
-    <div className="pv-skeleton" role="status" aria-label="Loading manual page">
+    <div className={`pv-skeleton${embedded ? ' pv-embed-manual' : ''}`} role="status" aria-label="Loading manual page">
       <div className="pv-skeleton-heading"><span className="sk" /><span className="sk" /></div>
       <div className="pv-skeleton-controls"><span className="sk" /><span className="sk" /><span className="sk" /></div>
       <div className="page-img-wrap pv-page-loading"><div className="pv-image-skeleton"><span className="sk" /></div></div>
@@ -379,7 +379,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
     };
   }, [pagePickerOpen, page, pageDataReady]);
   if (error) return <ErrorBox e={error} />;
-  if (!data) return <PageViewerSkeleton />;
+  if (!data) return <PageViewerSkeleton embedded={inDrawer && tab === 'image'} />;
   const rev = data.revision;
   const p = data.page;
   const pageMatches = Number(data.revision.id) === Number(revisionId) && Number(p.page_index) === Number(page);
@@ -419,7 +419,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   const inHead = !!(inModal && headSlot);
   const controlsInTabs = inDrawer && !inModal && !!controlsHost;
   return (
-    <div className={inModal ? 'pv-content-full' : undefined}>
+    <div className={inModal ? 'pv-content-full' : inDrawer && tab === 'image' ? 'pv-embed-manual' : undefined}>
       {inHead ? createPortal(<div className="pv-head-bar">{headerEl}{controlsEl}</div>, headSlot!) : <>{headerEl}{quoteEl}{!controlsInTabs && controlsEl}</>}
       {controlsInTabs && createPortal(controlsEl, controlsHost!)}
       {pageLoading ? (
@@ -442,7 +442,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
               </div>}
             </div>}
             {!imgLoaded && <div className="pv-image-skeleton" role="status" aria-label={`Loading page image ${page}`}><span className="sk" /></div>}
-            <div style={{ position: 'relative', flex: 'none', width: `${zoom * 100}%`, minWidth: '50%' }}>
+            <div className="pv-page-image" style={{ position: 'relative', flex: 'none', width: `${zoom * 100}%`, minWidth: '50%' }}>
               <img key={imgSrc} src={imgSrc} alt={`Manufacturer manual page ${page}`} style={{ display: 'block', width: '100%', opacity: imgLoaded ? 1 : 0, transition: 'opacity .2s ease' }} onLoad={() => setLoadedSrc(imgSrc)} onError={() => setImgErr(true)} ref={(el) => { if (el?.complete && el.naturalWidth > 0 && loadedSrc !== imgSrc) setLoadedSrc(imgSrc); }} />
               {overlay && mapOn && imgLoaded && <TextOverlay revisionId={revisionId} page={page} quote={hlOn ? highlightQuote : null} />}
             </div>
