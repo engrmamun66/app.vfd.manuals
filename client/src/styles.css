@@ -182,8 +182,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .page-img-wrap { display: flex; align-items: safe center; justify-content: safe center; overflow: auto; border: 1px solid var(--line); background: var(--bg-alt); height: calc(100vh - 220px); max-height: calc(100vh - 220px); }
 .page-img-wrap img { display: block; transform-origin: top left; max-width: none; }
 .pv-page-gallery { position: relative; }
-.pv-page-gallery-toggle { position: absolute; z-index: 4; top: 8px; left: 8px; width: 34px; height: 34px; justify-content: center; padding: 0; border-radius: 4px; box-shadow: 0 1px 5px rgba(0,0,0,.2); }
-.pv-page-gallery-list { position: absolute; z-index: 3; top: 48px; left: 8px; width: min(300px, calc(100% - 16px)); max-height: min(68vh, 640px); overflow: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--bg); box-shadow: 0 4px 18px rgba(0,0,0,.28); }
+.pv-page-gallery-control { position: sticky; z-index: 4; top: 8px; left: 8px; align-self: flex-start; flex: 0 0 28px; width: 28px; height: 28px; margin: 8px -36px 0 8px; }
+.pv-page-gallery-toggle { width: 28px; height: 28px; justify-content: center; padding: 0; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+.pv-page-gallery-list { position: absolute; top: 36px; left: 0; width: min(300px, calc(100vw - 56px)); max-height: min(68vh, 640px); overflow: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--bg); box-shadow: 0 4px 18px rgba(0,0,0,.28); }
 .pv-page-gallery-item { min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 4px; background: var(--bg-alt); border-color: var(--line); }
 .pv-page-thumbnail { position: relative; display: block; width: 100%; height: 92px; overflow: hidden; background: var(--bg); }
 .pv-page-thumbnail img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--bg); transition: opacity .15s ease; }

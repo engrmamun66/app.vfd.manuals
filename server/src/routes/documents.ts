@@ -14,8 +14,15 @@ import { pdfPageWords, renderPdfPage } from '../services/ingestion/pdf.js';
 import { approveStaged, rejectStaged } from '../services/review.js';
 import { listCuratedFiles } from '../services/ingestion/curated.js';
 import { sniff } from '../services/storage.js';
+import { getAppSetting } from '../services/settings.js';
 
 export const docsRouter = Router();
+
+function setPageCacheHeader(res: import('express').Response) {
+  const days = getAppSetting<number>('manual_page_cache_days');
+  const maxAge = Math.max(0, Math.min(365, Number(days) || 0)) * 86_400;
+  res.setHeader('Cache-Control', maxAge ? `private, max-age=${maxAge}` : 'private, no-store');
+}
 
 // ---------------- library ----------------
 docsRouter.get(
@@ -132,6 +139,7 @@ docsRouter.get(
     const r = getRevision(id);
     const p = db.prepare('SELECT * FROM document_pages WHERE revision_id = ? AND page_index = ?').get(id, page) as any;
     if (!p) throw notFound(`Page ${page} does not exist in this document (1-${r.page_count})`);
+    setPageCacheHeader(res);
     const refs = db
       .prepare(
         `SELECT s.id, s.section, s.table_ref, s.extracted_text, s.quote_match, s.printed_page, e.entity_type, e.entity_id, e.role
@@ -152,6 +160,7 @@ docsRouter.get(
     const scale = Math.min(Math.max(Number(req.query.scale) || 1.5, 0.5), 3);
     const r = getRevision(id);
     const abs = revisionFile(r);
+    setPageCacheHeader(res);
     if (r.file_format !== 'pdf') {
       if (page !== 1) throw notFound();
       res.setHeader('Content-Type', r.mime);
@@ -164,7 +173,6 @@ docsRouter.get(
     renderQueue.push(job);
     try {
       const file = (await job) as string;
-      res.setHeader('Cache-Control', 'private, max-age=86400');
       res.type('png').sendFile(file);
     } finally {
       renderQueue.splice(renderQueue.indexOf(job), 1);
@@ -179,9 +187,9 @@ docsRouter.get(
     const id = intParam(req.params.id, 'id', { required: true })!;
     const page = intParam(req.params.page, 'page', { required: true, min: 1 })!;
     const r = getRevision(id);
+    setPageCacheHeader(res);
     if (r.file_format !== 'pdf' || page > r.page_count) return res.json({ width: 0, height: 0, items: [] });
     const words = await pdfPageWords(revisionFile(r), page, `sha-${r.sha256.slice(0, 16)}`);
-    res.setHeader('Cache-Control', 'private, max-age=86400');
     res.json(words);
   }),
 );

@@ -57,6 +57,7 @@ const NAV_PATHS: Record<string, string> = {
   '/superadmin/emails': 'M3 5h18v14H3zM3 6l9 7 9-7M7 9l5 4 5-4',
   '/superadmin/requests': 'M22 2L11 13M22 2l-7 20-4-9-9-4z',
   '/superadmin/tutorials': 'M2 7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM16 10l6-3v10l-6-3',
+  '/superadmin/cache': 'M3 5h18v14H3zM3 9h18M7 9v10M17 9v10M7 5V3h10v2',
   '/superadmin/settings': 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.4 2.6h4l.4-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z',
   '/superadmin/logs': 'M22 12h-4l-3 9L9 3l-3 9H2',
 };

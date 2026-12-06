@@ -2,7 +2,7 @@ import { Router } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { config } from '../config.js';
+import { config, storagePaths } from '../config.js';
 import { getDb } from '../db/index.js';
 import { ah, badRequest, conflict, intParam, notFound, oneOf, paging, str, bool } from '../lib/http.js';
 import { audit, logActivity } from '../lib/audit.js';
@@ -600,6 +600,7 @@ adminRouter.patch(
     const allowed: Record<string, (v: unknown) => unknown> = {
       default_max_pcs: (v) => { const n = Number(v); if (!Number.isInteger(n) || n < 1 || n > 20) throw badRequest('PC limit must be 1-20'); return n; },
       default_max_phones: (v) => { const n = Number(v); if (!Number.isInteger(n) || n < 1 || n > 20) throw badRequest('Phone limit must be 1-20'); return n; },
+      manual_page_cache_days: (v) => { const n = Number(v); if (!Number.isInteger(n) || n < 0 || n > 365) throw badRequest('Manual page cache duration must be 0-365 days'); return n; },
       registration_enabled: (v) => !!v,
       registration_otp_enabled: (v) => !!v,
       google_login_enabled: (v) => !!v,
@@ -783,6 +784,23 @@ adminRouter.post(
 
 // ---------------- backups ----------------
 adminRouter.get('/backups', ah(async (_req, res) => res.json(listBackups(getDb()))));
+adminRouter.post('/cache/manual-pages/clear', ah(async (req, res) => {
+  const cacheDir = path.resolve(storagePaths.pageImages());
+  const storageRoot = path.resolve(config.storageDir);
+  if (!cacheDir.startsWith(storageRoot + path.sep)) throw badRequest('Invalid manual page cache directory');
+  const countFiles = (dir: string): number => {
+    if (!fs.existsSync(dir)) return 0;
+    return fs.readdirSync(dir, { withFileTypes: true }).reduce((total, entry) => {
+      const full = path.join(dir, entry.name);
+      return total + (entry.isDirectory() ? countFiles(full) : 1);
+    }, 0);
+  };
+  const files = countFiles(cacheDir);
+  fs.rmSync(cacheDir, { recursive: true, force: true });
+  fs.mkdirSync(cacheDir, { recursive: true });
+  logActivity({ userId: req.user!.id, event: 'manual_page_cache_cleared', meta: { files } });
+  res.json({ ok: true, files });
+}));
 adminRouter.post(
   '/backups',
   ah(async (req, res) => {

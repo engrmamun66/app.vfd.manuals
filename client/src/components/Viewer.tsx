@@ -151,37 +151,10 @@ function PageViewerSkeleton() {
   );
 }
 
-function ManualPageThumbnail({ revisionId, page, selected, selectedRef, onSelect }: { revisionId: number; page: number; selected: boolean; selectedRef?: (element: HTMLButtonElement | null) => void; onSelect: () => void }) {
-  const card = useRef<HTMLButtonElement>(null);
-  const requested = useRef(false);
-  const [visible, setVisible] = useState(false);
-  const [loadImage, setLoadImage] = useState(false);
+function ManualPageThumbnail({ revisionId, page, selected, selectedRef, loadImage, visible, onSelect }: { revisionId: number; page: number; selected: boolean; selectedRef?: (element: HTMLButtonElement | null) => void; loadImage: boolean; visible: boolean; onSelect: () => void }) {
   const [loaded, setLoaded] = useState(false);
-  useEffect(() => {
-    const el = card.current;
-    if (!el) return;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const observer = new IntersectionObserver(([entry]) => {
-      const isVisible = entry.isIntersecting;
-      setVisible(isVisible);
-      if (isVisible && !requested.current && !timer) {
-        timer = setTimeout(() => {
-          requested.current = true;
-          setLoadImage(true);
-        }, 100);
-      } else if (!isVisible && timer) {
-        clearTimeout(timer);
-        timer = undefined;
-      }
-    }, { root: el.closest('.pv-page-gallery-list'), threshold: 0.01 });
-    observer.observe(el);
-    return () => {
-      observer.disconnect();
-      if (timer) clearTimeout(timer);
-    };
-  }, []);
   return (
-    <button ref={(element) => { card.current = element; selectedRef?.(element); }} type="button" aria-pressed={selected} className={`pv-page-gallery-item${selected ? ' selected' : ''}`} onClick={onSelect} title={`Go to PDF page ${page}`}>
+    <button ref={selectedRef} data-manual-page={page} type="button" aria-pressed={selected} className={`pv-page-gallery-item${selected ? ' selected' : ''}`} onClick={onSelect} title={`Go to PDF page ${page}`}>
       <span className="pv-page-thumbnail">
         {loadImage && <img src={`/api/revisions/${revisionId}/pages/${page}/image?scale=0.5`} alt="" onLoad={() => setLoaded(true)} onError={() => setLoaded(true)} style={{ opacity: loaded ? 1 : 0 }} />}
         {visible && !loaded && <span className="pv-page-thumb-skeleton sk" aria-hidden="true" />}
@@ -229,9 +202,33 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   const [zoom, setZoom] = useState(1);
   const [pagePickerOpen, setPagePickerOpen] = useState(false);
   const selectedPageButton = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (pagePickerOpen) selectedPageButton.current?.scrollIntoView({ block: 'nearest' });
-  }, [pagePickerOpen, page]);
+  const galleryRef = useRef<HTMLDivElement>(null);
+  const galleryDebounce = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [visibleGalleryPages, setVisibleGalleryPages] = useState<Set<number>>(() => new Set());
+  const [requestedGalleryPages, setRequestedGalleryPages] = useState<Set<number>>(() => new Set());
+  const getVisibleGalleryPages = () => {
+    const root = galleryRef.current;
+    if (!root) return new Set<number>();
+    const bounds = root.getBoundingClientRect();
+    const pages = new Set<number>();
+    root.querySelectorAll<HTMLElement>('[data-manual-page]').forEach((card) => {
+      const rect = card.getBoundingClientRect();
+      if (rect.bottom > bounds.top && rect.top < bounds.bottom && rect.right > bounds.left && rect.left < bounds.right) {
+        pages.add(Number(card.dataset.manualPage));
+      }
+    });
+    return pages;
+  };
+  const scheduleVisibleGalleryPages = () => {
+    if (galleryDebounce.current) clearTimeout(galleryDebounce.current);
+    setVisibleGalleryPages((current) => current.size ? new Set() : current);
+    galleryDebounce.current = setTimeout(() => {
+      const visiblePages = getVisibleGalleryPages();
+      setVisibleGalleryPages(visiblePages);
+      setRequestedGalleryPages((current) => new Set([...current, ...visiblePages]));
+      galleryDebounce.current = undefined;
+    }, 100);
+  };
   const { data, error, loading } = useAsync(() => get(`/revisions/${revisionId}/pages/${page}`), [revisionId, page]);
   const [imgErr, setImgErr] = useState(false);
   const [loadedSrc, setLoadedSrc] = useState(''); // the image URL that has finished loading
@@ -254,7 +251,9 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
       const key = e.key.toLowerCase();
       const zoomIn = e.key === '+' || e.key === '=' || e.code === 'Equal' || e.code === 'NumpadAdd';
       const zoomOut = e.key === '-' || e.key === '_' || e.code === 'Minus' || e.code === 'NumpadSubtract';
-      const shiftShortcut = ['w', 'a', 's', 'd', 'f'].includes(key) || zoomIn || zoomOut;
+      const openPageTray = e.key === '.' || e.key === '>';
+      const closePageTray = e.key === ',' || e.key === '<';
+      const shiftShortcut = ['w', 'a', 's', 'd', 'f'].includes(key) || zoomIn || zoomOut || openPageTray || closePageTray;
       const t = e.target as HTMLElement | null;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key === '0') {
@@ -286,6 +285,20 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
         current.closeFull();
         return;
       }
+      if (openPageTray && current.onPage && current.pageCount && current.pageCount > 1) {
+        clearDigits();
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        setPagePickerOpen(true);
+        return;
+      }
+      if (closePageTray) {
+        clearDigits();
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        setPagePickerOpen(false);
+        return;
+      }
       if (inModal && (e.key === 'ArrowUp' || e.key === 'ArrowDown' || ['w', 's', 't', 'b'].includes(key))) {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -311,7 +324,10 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
             else if (state.page !== 1) state.onPage(1);
             return;
           }
-          if (requested <= state.pageCount && requested !== state.page) state.onPage(requested);
+          if (requested <= state.pageCount && requested !== state.page) {
+            setPagePickerOpen(true);
+            state.onPage(requested);
+          }
         }, 700);
         return;
       }
@@ -334,6 +350,34 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
       if (index >= 0) pageViewerKeyStack.splice(index, 1);
     };
   }, [Boolean(onPage), canOpenFull, inModal, inDrawer, overlayRoot]);
+  const pageDataReady = !!data && Number(data.revision.id) === Number(revisionId) && Number(data.page.page_index) === Number(page);
+  useEffect(() => {
+    if (!pagePickerOpen) {
+      if (galleryDebounce.current) clearTimeout(galleryDebounce.current);
+      galleryDebounce.current = undefined;
+      setVisibleGalleryPages(new Set());
+      setRequestedGalleryPages(new Set());
+      return;
+    }
+    if (!pageDataReady) return;
+    const frame = requestAnimationFrame(() => {
+      const gallery = galleryRef.current;
+      const selected = selectedPageButton.current;
+      if (gallery && selected) {
+        const galleryBounds = gallery.getBoundingClientRect();
+        const selectedBounds = selected.getBoundingClientRect();
+        if (selectedBounds.top < galleryBounds.top) gallery.scrollTop -= galleryBounds.top - selectedBounds.top;
+        else if (selectedBounds.bottom > galleryBounds.bottom) gallery.scrollTop += selectedBounds.bottom - galleryBounds.bottom;
+        selected.focus({ preventScroll: true });
+      }
+      scheduleVisibleGalleryPages();
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      if (galleryDebounce.current) clearTimeout(galleryDebounce.current);
+      galleryDebounce.current = undefined;
+    };
+  }, [pagePickerOpen, page, pageDataReady]);
   if (error) return <ErrorBox e={error} />;
   if (!data) return <PageViewerSkeleton />;
   const rev = data.revision;
@@ -387,16 +431,16 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
           <div className="err">The page image could not be rendered. The original file may be missing — check the Documentation Library.</div>
         ) : (
           <div className="page-img-wrap pv-page-gallery" aria-busy={!imgLoaded} style={!imgLoaded ? { minHeight: 'calc(100vh - 220px)', position: 'relative' } : undefined}>
-            {onPage && pageCount && pageCount > 1 && <>
-              <button type="button" className="pv-page-gallery-toggle" onClick={() => setPagePickerOpen((open) => !open)} aria-label={pagePickerOpen ? 'Hide manual pages' : 'Show all manual pages'} aria-expanded={pagePickerOpen} title="Browse all manual pages">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+            {onPage && pageCount && pageCount > 1 && <div className="pv-page-gallery-control">
+              <button type="button" className="pv-page-gallery-toggle" onClick={() => setPagePickerOpen((open) => !open)} aria-label={pagePickerOpen ? 'Hide manual pages' : 'Show all manual pages'} aria-expanded={pagePickerOpen} title="Browse pages (., > to open; , or < to close)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
               </button>
-              {pagePickerOpen && <div className="pv-page-gallery-list" role="group" aria-label="Manual pages">
+              {pagePickerOpen && <div ref={galleryRef} className="pv-page-gallery-list" role="group" aria-label="Manual pages" onScroll={scheduleVisibleGalleryPages}>
                 {Array.from({ length: pageCount }, (_, index) => index + 1).map((pageNumber) => (
-                  <ManualPageThumbnail key={pageNumber} revisionId={revisionId} page={pageNumber} selected={pageNumber === page} selectedRef={pageNumber === page ? (element) => { selectedPageButton.current = element; } : undefined} onSelect={() => { onPage?.(pageNumber); setPagePickerOpen(false); }} />
+                  <ManualPageThumbnail key={pageNumber} revisionId={revisionId} page={pageNumber} selected={pageNumber === page} selectedRef={pageNumber === page ? (element) => { selectedPageButton.current = element; } : undefined} visible={visibleGalleryPages.has(pageNumber)} loadImage={requestedGalleryPages.has(pageNumber)} onSelect={() => { onPage?.(pageNumber); setPagePickerOpen(false); }} />
                 ))}
               </div>}
-            </>}
+            </div>}
             {!imgLoaded && <div className="pv-image-skeleton" role="status" aria-label={`Loading page image ${page}`}><span className="sk" /></div>}
             <div style={{ position: 'relative', flex: 'none', width: `${zoom * 100}%`, minWidth: '50%' }}>
               <img key={imgSrc} src={imgSrc} alt={`Manufacturer manual page ${page}`} style={{ display: 'block', width: '100%', opacity: imgLoaded ? 1 : 0, transition: 'opacity .2s ease' }} onLoad={() => setLoadedSrc(imgSrc)} onError={() => setImgErr(true)} ref={(el) => { if (el?.complete && el.naturalWidth > 0 && loadedSrc !== imgSrc) setLoadedSrc(imgSrc); }} />

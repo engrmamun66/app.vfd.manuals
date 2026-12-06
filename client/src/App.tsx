@@ -18,7 +18,7 @@ import { TutorialsModal, VideoIcon, useTutorials } from './components/Tutorials'
 import { AdminTutorials } from './pages/AdminTutorials';
 import { PageAnnotations } from './components/PageAnnotations';
 import { FeedbackModal } from './components/FeedbackModal';
-import { AdminContent, AdminLogs, AdminSettings, AdminUsers, MySettings } from './pages/Admin';
+import { AdminCache, AdminContent, AdminLogs, AdminSettings, AdminUsers, MySettings } from './pages/Admin';
 import { AdminEmails } from './pages/AdminEmails';
 import { Loading, SearchBox, useAsync } from './components/ui';
 import { ModelsProvider, incomingKey, useModels, type IncomingRow, type ModelRow } from './lib/models';
@@ -662,6 +662,7 @@ export default function App() {
         <Route path="/superadmin/logs" element={<AdminOnly><AdminLogs /></AdminOnly>} />
         <Route path="/superadmin/model-tabs" element={<AdminOnly><ModelTabsAdmin /></AdminOnly>} />
         <Route path="/superadmin/tutorials" element={<AdminOnly><AdminTutorials /></AdminOnly>} />
+        <Route path="/superadmin/cache" element={<AdminOnly><AdminCache /></AdminOnly>} />
         <Route path="/superadmin/settings" element={<AdminOnly><AdminSettings /></AdminOnly>} />
         {/* earlier addresses keep working */}
         <Route path="/verification" element={<MovedTo to="/superadmin/verification" />} />

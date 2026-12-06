@@ -437,6 +437,65 @@ export function AdminSettings({ embedded }: { embedded?: boolean } = {}) {
   );
 }
 
+/** Super Admin: HTTP cache duration and generated manual-page cache cleanup. */
+export function AdminCache() {
+  const { data: settings, error, setData } = useAsync<any>(() => get('/admin/settings'), []);
+  const [days, setDays] = useState('1');
+  const [saving, setSaving] = useState(false);
+  const [clearing, setClearing] = useState(false);
+  const [message, setMessage] = useState('');
+  const [actionError, setActionError] = useState<any>(null);
+  useEffect(() => {
+    if (settings) setDays(String(settings.manual_page_cache_days ?? 1));
+  }, [settings?.manual_page_cache_days]);
+  const save = async () => {
+    setSaving(true); setActionError(null); setMessage('');
+    try {
+      const updated = await patch('/admin/settings', { manual_page_cache_days: Number(days) });
+      setData(updated);
+      setMessage('Cache duration saved.');
+      toast('Cache duration saved');
+    } catch (e) { setActionError(e); } finally { setSaving(false); }
+  };
+  const clear = async () => {
+    if (!(await confirmDialog('Delete the generated manual page images and text-position cache? They will be recreated as pages are requested.', { danger: true, confirmLabel: 'Delete page caches' }))) return;
+    setClearing(true); setActionError(null); setMessage('');
+    try {
+      const result = await post('/admin/cache/manual-pages/clear', {});
+      setMessage(`Cleared ${result.files} cached file${result.files === 1 ? '' : 's'}.`);
+      toast('Manual page cache cleared');
+    } catch (e) { setActionError(e); } finally { setClearing(false); }
+  };
+  const validDays = /^\d+$/.test(days) && Number(days) <= 365;
+  return (
+    <div className="page">
+      <Crumbs items={[{ label: 'Super Admin' }, { label: 'System' }, { label: 'Cache' }]} />
+      <h1>Cache</h1>
+      {error && <ErrorBox e={error} />}
+      <ErrorBox e={actionError instanceof Error ? actionError : null} />
+      {message && <div className="ok-box small-text">{message}</div>}
+      <section className="card stack" style={{ maxWidth: 680 }}>
+        <div>
+          <h2 style={{ margin: '0 0 6px' }}>Manual page API cache</h2>
+          <p className="small-text muted" style={{ margin: 0 }}>Set how long browsers may reuse manual page data, rendered page images, and selectable-text positions before requesting them again.</p>
+        </div>
+        <div className="field" style={{ maxWidth: 240 }}>
+          <label htmlFor="manual-page-cache-days">Cache duration (days)</label>
+          <input id="manual-page-cache-days" type="number" min={0} max={365} step={1} value={days} onChange={(e) => setDays(e.target.value)} />
+          <span className="small-text muted">0 disables browser caching. Maximum: 365 days.</span>
+        </div>
+        <div className="row"><button type="button" className="primary" disabled={!validDays || saving} onClick={save}>{saving ? 'Saving…' : 'Save cache duration'}</button></div>
+        <hr />
+        <div>
+          <h3 style={{ margin: '0 0 6px' }}>Generated page cache</h3>
+          <p className="small-text muted" style={{ margin: 0 }}>Delete server-side rendered page images and text-position files. They are regenerated when requested. Browsers may retain previously cached responses until their current cache duration expires.</p>
+        </div>
+        <div className="row"><button type="button" disabled={clearing} onClick={clear}>{clearing ? 'Deleting…' : 'Delete manual page caches'}</button></div>
+      </section>
+    </div>
+  );
+}
+
 // ============ User settings (self) ============
 export function MySettings({ embedded }: { embedded?: boolean } = {}) {
   const { user, settings, updateSettings, refresh } = useAuth();
