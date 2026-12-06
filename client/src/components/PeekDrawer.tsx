@@ -13,6 +13,9 @@ type Peek = PeekTarget & { items?: PeekTarget[]; index?: number; selectedModel?:
 
 export function PeekDrawer({ to, title, items, index, selectedModel, onClose, onNavigate }: { to: string; title?: string; items?: PeekTarget[]; index?: number; selectedModel?: number | null; onClose: () => void; onNavigate: (target: Peek) => void }) {
   const mobile = useMobileViewport();
+  const { allModels, selected: currentModelId, label: modelLabel } = useModels();
+  const titleModel = allModels.find((model) => model.id === (selectedModel ?? currentModelId));
+  const sidebarTitle = `${titleModel ? `${titleModel.brand} ${modelLabel(titleModel)} :: ` : ''}${title ?? 'Preview'}`;
   const [closing, close] = useAnimatedClose(onClose);
   const [width, setWidth] = useState(readWidth);
   const [dragging, setDragging] = useState(false);
@@ -126,14 +129,14 @@ export function PeekDrawer({ to, title, items, index, selectedModel, onClose, on
   useEffect(() => { setFrameLoading(true); }, [src]);
   return createPortal(
     <div className={`peek-bg ${closing ? 'closing' : ''} ${dragging ? 'dragging' : ''}`} onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
-      <aside className="peek" role="dialog" aria-label={title ?? 'Preview'} style={{ width: `min(${width}px, 100vw)` }}>
+      <aside className="peek" role="dialog" aria-label={sidebarTitle} style={{ width: `min(${width}px, 100vw)` }}>
         {items && <div className="peek-item-nav" aria-label="Navigate items">
           <button type="button" className="small icon-only" disabled={(index ?? 0) <= 0} aria-label="Previous item" title={mobile ? 'Previous item' : 'Previous item (W / ↑)'} onClick={() => navigationRef.current('prev')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6" /></svg></button>
           <button type="button" className="small icon-only" disabled={(index ?? 0) >= items.length - 1} aria-label="Next item" title={mobile ? 'Next item' : 'Next item (S / ↓)'} onClick={() => navigationRef.current('next')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 6 6 6-6" /></svg></button>
         </div>}
         <div className="peek-resize" role="separator" aria-orientation="vertical" aria-label="Drag to resize" title="Drag to resize" onPointerDown={startDrag} onPointerMove={onDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onDoubleClick={() => { setWidth(820); try { localStorage.removeItem('peek_width'); } catch { /* ignore */ } }} />
         <div className="peek-head">
-          <b className="peek-title">{title ?? 'Preview'}</b>
+          <b className="peek-title">{sidebarTitle}</b>
           <Link to={to} className="btn small peek-open-full" onClick={close} title="Open this page in the main window">Open full page ↗</Link>
           <button type="button" className="small" onClick={close} aria-label="Close preview">Close</button>
         </div>
@@ -145,7 +148,7 @@ export function PeekDrawer({ to, title, items, index, selectedModel, onClose, on
             <span className="sk" style={{ width: '100%', height: 42 }} />
             <span className="sk" style={{ width: '68%', height: 42 }} />
           </div>}
-          <iframe ref={iframeRef} key={src} className="peek-frame" src={src} title={title ?? 'Preview'} onLoad={(e) => { try {
+          <iframe ref={iframeRef} key={src} className="peek-frame" src={src} title={sidebarTitle} onLoad={(e) => { try {
             const doc = e.currentTarget.contentDocument;
             if (doc) {
               doc.addEventListener('keydown', handleManualPageKey, true);
