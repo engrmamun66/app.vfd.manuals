@@ -173,7 +173,7 @@ function BulkAccessibility({ userIds, onClose, onApplied }: { userIds: number[];
       <div className="field">
         <label htmlFor="bulk-access-days">Free full access (days)</label>
         <input id="bulk-access-days" type="number" min={0} max={36500} step={1} value={days} onChange={(e) => setDays(e.target.value)} />
-        <p className="small-text muted">0 removes free full access. Apply for all recalculates the expiration date for every account from now.</p>
+        <p className="small-text muted">Registered days are deducted from this allowance. Accounts older than the allowance get no free full access; 0 removes it.</p>
       </div>
       <ErrorBox e={err} />
       <div className="row" style={{ justifyContent: 'flex-end', marginTop: 12 }}>

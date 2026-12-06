@@ -221,10 +221,22 @@ adminRouter.post(
       args = ids;
     }
     const now = new Date();
-    const fullAccessUntil = days === 0 ? null : new Date(now.getTime() + days * 86_400_000).toISOString();
-    const updated = db.prepare(`UPDATE users SET full_access_until = ?, updated_at = ? WHERE ${where}`).run(fullAccessUntil, now.toISOString(), ...args).changes;
+    const nowIso = now.toISOString();
+    const accounts = db.prepare(`SELECT id, created_at FROM users WHERE ${where}`).all(...args) as { id: number; created_at: string }[];
+    const update = db.prepare('UPDATE users SET full_access_until = ?, updated_at = ? WHERE id = ?');
+    const apply = db.transaction(() => {
+      for (const account of accounts) {
+        const registeredAt = new Date(account.created_at).getTime();
+        const elapsedDays = Number.isFinite(registeredAt) ? Math.max(0, Math.floor((now.getTime() - registeredAt) / 86_400_000)) : days;
+        const remainingDays = Math.max(0, days - elapsedDays);
+        const fullAccessUntil = remainingDays > 0 ? new Date(now.getTime() + remainingDays * 86_400_000).toISOString() : null;
+        update.run(fullAccessUntil, nowIso, account.id);
+      }
+    });
+    apply();
+    const updated = accounts.length;
     logActivity({ userId: req.user!.id, actorUserId: req.user!.id, event: 'admin_bulk_full_access', entityType: 'user', meta: { days, all, updated } });
-    res.json({ updated, fullAccessUntil });
+    res.json({ updated });
   }),
 );
 
