@@ -295,10 +295,10 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   {!compact && <div className="row between" style={{ marginBottom: 8 }}>
     <div>
       <b>{rev.title}</b>
-      <div className="pv-page-meta">
+      {!inModal && <div className="pv-page-meta">
         <span>{rev.revision_label || 'Revision unlabelled'}</span>
         <span>PDF page {page} of {rev.page_count}</span>
-      </div>
+      </div>}
     </div>
   </div>}
   </>);

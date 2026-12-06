@@ -1116,8 +1116,9 @@ body:has(.impersonation-bar) .fs-modal { top: 36px; }
 body:has(.impersonation-bar) .modal-bg { top: 36px; }
 
 /* Full-screen manual page: title + controls live in the top bar so the page image gets the whole area */
-.pv-fs-head { align-items: flex-start; gap: 12px; padding: 8px 16px; }
-.pv-close { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; display: inline-grid; place-items: center; border: 0; background: transparent; box-shadow: none; }
+.pv-fs-head { align-items: center; gap: 12px; padding: 8px 16px; }
+.pv-close { width: 36px; min-width: 36px; height: 36px; min-height: 36px; padding: 0; display: inline-grid; place-items: center; border: 0; background: transparent; box-shadow: none; }
+.pv-close svg { width: 20px; height: 20px; }
 .pv-head-slot { flex: 1; min-width: 0; }
 .pv-head-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
 .pv-head-bar > .row { margin: 0 !important; flex: 1 1 auto; }
@@ -1608,7 +1609,7 @@ label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; fo
 /* phone manual modal: Close sits top-right and the PDF buttons right-aligned under it (same right edge, same height) */
 @media (max-width: 640px) {
   .pv-fs-head { position: relative; display: block; padding: 6px 8px; }
-  .pv-fs-head > button { position: absolute; top: 6px; right: 8px; z-index: 2; height: 30px; min-height: 30px; padding: 0 12px; display: inline-flex; align-items: center; }
+  .pv-fs-head > button { position: absolute; top: 50%; right: 8px; z-index: 2; height: 30px; min-height: 30px; padding: 0 12px; display: inline-flex; align-items: center; transform: translateY(-50%); }
   .pv-fs-head > button.pv-close { width: 36px; min-width: 36px; height: 36px; min-height: 36px; padding: 0; justify-content: center; }
   .pv-full .pv-head-slot { width: 100%; }
   .pv-full .pv-head-bar > .row.between { padding-right: 92px; box-sizing: border-box; }
