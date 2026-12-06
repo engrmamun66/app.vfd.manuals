@@ -15,7 +15,12 @@ export function PeekDrawer({ to, title, items, index, selectedModel, onClose, on
   const mobile = useMobileViewport();
   const { allModels, selected: currentModelId, label: modelLabel } = useModels();
   const titleModel = allModels.find((model) => model.id === (selectedModel ?? currentModelId));
-  const sidebarTitle = `${titleModel ? `${titleModel.brand} ${modelLabel(titleModel)} :: ` : ''}${title ?? 'Preview'}`;
+  const brand = titleModel?.brand.trim();
+  const modelName = titleModel ? modelLabel(titleModel).trim() : '';
+  const modelPrefix = brand && modelName
+    ? `${brand.toLocaleLowerCase() === modelName.toLocaleLowerCase() ? brand : `${brand} ${modelName}`} :: `
+    : '';
+  const sidebarTitle = `${modelPrefix}${title ?? 'Preview'}`;
   const [closing, close] = useAnimatedClose(onClose);
   const [width, setWidth] = useState(readWidth);
   const [dragging, setDragging] = useState(false);
