@@ -85,15 +85,33 @@ adminRouter.get(
     const q = req.query as any;
     const where = ['u.deleted_at IS NULL'];
     const args: unknown[] = [];
+    const now = new Date().toISOString();
     if (q.q) (where.push('(u.email LIKE ? OR u.display_name LIKE ? OR u.company LIKE ?)'), args.push(`%${q.q}%`, `%${q.q}%`, `%${q.q}%`));
     if (q.status) (where.push('u.status = ?'), args.push(String(q.status)));
     if (q.role === 'advisor') where.push('u.is_advisor = 1');
     else if (q.role) (where.push('u.role = ?'), args.push(String(q.role)));
-    const now = new Date().toISOString();
+    const online = oneOf(q.online, 'online', ['all', 'online', 'offline'] as const, 'all');
+    if (online !== 'all') {
+      const onlineIds = presenceSnapshot().users.map((u) => u.userId);
+      if (!onlineIds.length) where.push(online === 'online' ? '0=1' : '1=1');
+      else {
+        where.push(`u.id ${online === 'online' ? 'IN' : 'NOT IN'} (${onlineIds.map(() => '?').join(',')})`);
+        args.push(...onlineIds);
+      }
+    }
+    const access = oneOf(q.access, 'access', ['all', 'free', 'subscribed'] as const, 'all');
+    if (access !== 'all') {
+      const activeSubscription = "s.user_id=u.id AND s.status='active' AND s.deleted_at IS NULL AND s.starts_at <= ? AND s.ends_at > ?";
+      where.push(access === 'subscribed'
+        ? `EXISTS (SELECT 1 FROM subscriptions s WHERE ${activeSubscription})`
+        : `NOT EXISTS (SELECT 1 FROM subscriptions s WHERE ${activeSubscription})`);
+      args.push(now, now);
+    }
     const rows = db
       .prepare(
         `SELECT u.id, u.email, u.display_name, CASE WHEN u.is_advisor=1 THEN 'advisor' ELSE u.role END role, u.status, u.phone, u.company, u.designation, u.created_at, u.last_login_at, u.login_count, u.must_change_password, u.full_access_until,
            (SELECT COUNT(*) FROM user_sessions s WHERE s.user_id=u.id AND s.revoked_at IS NULL AND s.expires_at > ?) active_sessions,
+           EXISTS (SELECT 1 FROM subscriptions sub WHERE sub.user_id=u.id AND sub.status='active' AND sub.deleted_at IS NULL AND sub.starts_at <= ? AND sub.ends_at > ?) has_active_subscription,
            (SELECT COUNT(*) FROM research_annotations a WHERE a.user_id=u.id) annotations_total,
            (SELECT COUNT(*) FROM research_annotations a WHERE a.user_id=u.id AND a.comment_text IS NOT NULL AND a.deletion_status='active') comments_active,
            (SELECT COUNT(*) FROM research_annotations a WHERE a.user_id=u.id AND a.deletion_status='trashed') annotations_trashed,
@@ -104,7 +122,7 @@ adminRouter.get(
            (SELECT COALESCE(SUM(size_bytes + thumbnail_bytes),0) FROM user_uploads up WHERE up.user_id=u.id AND up.purged_at IS NULL) storage_bytes
          FROM users u WHERE ${where.join(' AND ')} ORDER BY (u.role = 'super_admin') DESC, (u.role = 'super_admin' AND u.status = 'enabled') DESC, u.id`,
       )
-      .all(now, ...args) as any[];
+      .all(now, now, now, ...args) as any[];
     const sortKey = String(q.sort || '');
     if (['storage_bytes', 'last_login_at', 'created_at', 'files', 'comments_active'].includes(sortKey)) rows.sort((a, b) => (b[sortKey] ?? '') > (a[sortKey] ?? '') ? 1 : -1);
     rows.sort((a, b) => Number(b.role === 'super_admin') - Number(a.role === 'super_admin')); // Super Admins always first (stable, keeps the chosen order inside each group)

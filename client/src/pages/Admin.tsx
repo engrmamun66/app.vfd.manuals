@@ -49,7 +49,9 @@ export function AdminUsers() {
   const [sort, setSort] = useState('');
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('');
-  const { data: users, reload, error } = useAsync<any[]>(() => get('/admin/users', { sort, q, status }), [sort, q, status]);
+  const [onlineFilter, setOnlineFilter] = useState('all');
+  const [accessFilter, setAccessFilter] = useState('all');
+  const { data: users, reload, error } = useAsync<any[]>(() => get('/admin/users', { sort, q, status, online: onlineFilter, access: accessFilter }), [sort, q, status, onlineFilter, accessFilter]);
   const { data: sum, reload: reloadSum, setData: setSum } = useAsync(() => get('/admin/users/summary'), []);
   const [detail, setDetail] = useState<number | null>(null);
   const [create, setCreate] = useState(false);
@@ -123,18 +125,22 @@ export function AdminUsers() {
       <div className="row users-filters" style={{ margin: '10px 0' }}>
         <input placeholder="Search users…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search users" />
         <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status"><option value="">Any status</option><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select>
+        <select value={onlineFilter} onChange={(e) => setOnlineFilter(e.target.value)} aria-label="Online status"><option value="all">Online: All</option><option value="online">Online</option><option value="offline">Offline</option></select>
+        <select value={accessFilter} onChange={(e) => setAccessFilter(e.target.value)} aria-label="Subscription access"><option value="all">Access: All</option><option value="free">Free</option><option value="subscribed">Subscribed</option></select>
         <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort"><option value="">Sort: id</option><option value="storage_bytes">Sort: storage used</option><option value="last_login_at">Sort: last login</option><option value="created_at">Sort: registered</option><option value="files">Sort: uploads</option><option value="comments_active">Sort: comments</option></select>
         <button type="button" className="small" style={{ marginLeft: 'auto' }} onClick={reloadUsers} title="Reload the page in every browser of the signed-in users">Reload users</button>
         <button type="button" className="small" onClick={() => setSetAccessibility(true)}>Set accessibility</button>
       </div>
-      <div className="table-wrap"><table className="rtable users-table"><thead><tr><th>User</th><th>Status</th><th>Last login</th><th>Activity</th><th>Storage</th><th></th></tr></thead><tbody>
+      <div className="table-wrap"><table className="rtable users-table"><thead><tr><th>User</th><th>Status</th><th>Type</th><th>Last login</th><th>Activity</th><th>Storage</th><th></th></tr></thead><tbody>
         {users?.map((u) => {
           const online = P?.users.find((x: any) => x.userId === u.id);
           const self = u.id === me?.id;
+          const accountType = u.role === 'super_admin' ? 'Superadmin' : u.role === 'advisor' ? 'Advisor' : u.has_active_subscription ? 'Paid' : 'Free';
           return (
             <tr key={u.id}>
               <td className="rt-main"><a href="#" onClick={(e) => { e.preventDefault(); setDetail(u.id); }}>{u.email}</a><div className="small-text muted">{[u.display_name, u.company].filter(Boolean).join(' · ') || `#${u.id}`}{u.role === 'super_admin' ? <> · <b>Super Admin</b></> : u.role === 'advisor' && <> · <b>Advisor</b></>}</div></td>
               <td data-label="Status">{u.status !== 'enabled' ? <span className="badge dashed">Disabled</span> : online ? <span className="badge solid">Online</span> : <span className="badge">Offline</span>}</td>
+              <td data-label="Type"><span className={`badge ${accountType === 'Paid' ? 'solid' : ''}`}>{accountType}</span></td>
               <td className="small-text" data-label="Last login">{u.last_login_at ? fmtDate(u.last_login_at) : 'Never'}<div className="muted">{u.login_count} logins</div></td>
               <td className="small-text" data-label="Activity">{u.comments_active} comments · {u.annotations_total} notes · {u.bookmarks} bookmarks</td>
               <td className="small-text rt-wide" data-label="Storage">{fmtBytes(u.storage_bytes)} / {fmtBytes(u.quota_bytes)}<div className="mini-bar"><i style={{ width: `${Math.min(100, (u.storage_bytes / (u.quota_bytes || 1)) * 100)}%` }} /></div></td>
@@ -145,7 +151,7 @@ export function AdminUsers() {
               </div></td>
             </tr>);
         })}
-        {users && !users.length && <tr><td colSpan={6} className="empty">No users found.</td></tr>}</tbody></table></div>
+        {users && !users.length && <tr><td colSpan={7} className="empty">No users found.</td></tr>}</tbody></table></div>
       {loginAs && <LoginAsModal u={loginAs} onClose={() => setLoginAs(null)} />}
       {detail && <UserDetail id={detail} onClose={() => { setDetail(null); refresh(); }} />}
       {create && <CreateUser onClose={() => { setCreate(false); refresh(); }} />}

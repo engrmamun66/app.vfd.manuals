@@ -1298,6 +1298,7 @@ body:has(.impersonation-bar) .pv-full .page-img-wrap { max-height: calc(100vh - 
   .users-stats > .stat { flex: 0 0 140px; }
 }
 .users-filters input { flex: 1 1 220px; max-width: 360px; }
+.users-filters select { flex: 0 1 auto; min-width: 112px; width: auto; padding-left: 9px; padding-right: 24px; }
 .mini-bar { height: 4px; margin-top: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
 .mini-bar i { display: block; height: 100%; background: var(--inv-bg); }
 .more-menu { position: relative; }
