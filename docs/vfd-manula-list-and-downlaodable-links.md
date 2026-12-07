@@ -22,7 +22,7 @@ Status: OK = HTTP 200 + application/pdf. OFFICIAL = manufacturer host. MIRROR = 
 | 10b | Yes | Yes | Omron | V1000 (CIMR-VZA) | V1000 Compact Vector Control Drive User's Manual TOEP C71060622-01-OY (454 pages; local file `vfd-manuals/OMRON/v1000_manual_eng.pdf`) | not recorded (local file only) | OK, local copy |
 | 11 | Yes | Yes | LS Electric | H100 | Operation / User Manual | https://www.wolfautomation.com/content/lsis-honehund-usermanual.pdf | OK, MIRROR |
 | 12 | Yes | Yes | Hitachi | WJ200 | Instruction Manual NT325DX | https://www.hitachi-iesa.com/sites/default/files/inverter-pdf/WJ200%20Manual%20NT325DX.pdf | OK, OFFICIAL |
-| 13 | No | Yes | Toshiba | VF-S15 | Instruction Manual E6581611 | https://www.toshiba.com/tic/datafiles/manuals/S15_Instruction_Manual.pdf | OK, OFFICIAL |
+| 13 | Yes | Yes | Toshiba | VF-S15 | Instruction Manual E6581611 | https://www.toshiba.com/tic/datafiles/manuals/S15_Instruction_Manual.pdf | OK, OFFICIAL |
 | 14 | No | Yes | Panasonic | VF200 (AVF200) | Instruction Manual WME-VF200-A 2013.01 | https://remontservodrive.ru/images/2023/remont-chastotnika-panasonic/vf200.pdf | OK, MIRROR (no official PDF found) |
 | 15 | No | Yes | WEG | CFW500 | Programming Manual (V2.0x) | https://cdn.automationdirect.com/static/manuals/wegdrives/cfw500_programming.pdf | OK, MIRROR |
 | 16 | No | Yes | Lenze | i550 cabinet | Operating instructions 05/2024 | https://elmark-automation.com/amfile/file/download/file/138730/product/83244 | OK (served as octet-stream, starts with %PDF), MIRROR |

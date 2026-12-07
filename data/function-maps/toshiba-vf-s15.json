@@ -1,0 +1,1028 @@
+{
+ "brand": "Toshiba",
+ "model": "VF-S15",
+ "parameters": [
+  {
+   "code": "cmod",
+   "common_function": "command-source",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "fmod",
+   "common_function": "frequency-source",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f207",
+   "common_function": "frequency-source",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Frequency setting mode selection 2"
+  },
+  {
+   "code": "f200",
+   "common_function": "frequency-source",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Frequency priority selection between fmod and f207"
+  },
+  {
+   "code": "acc",
+   "common_function": "acceleration-time-1",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "dec",
+   "common_function": "deceleration-time-1",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "fh",
+   "common_function": "maximum-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "ul",
+   "common_function": "frequency-upper-limit",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "ll",
+   "common_function": "frequency-lower-limit",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "vl",
+   "common_function": "base-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Base frequency 1"
+  },
+  {
+   "code": "f170",
+   "common_function": "base-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Base frequency 2"
+  },
+  {
+   "code": "pt",
+   "common_function": "vf-pattern",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "V/F control mode selection (constant, variable torque, automatic ...)"
+  },
+  {
+   "code": "f190",
+   "common_function": "vf-pattern",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "V/f 5-point setting"
+  },
+  {
+   "code": "f191",
+   "common_function": "vf-pattern",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "V/f 5-point setting"
+  },
+  {
+   "code": "f192",
+   "common_function": "vf-pattern",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "V/f 5-point setting"
+  },
+  {
+   "code": "f193",
+   "common_function": "vf-pattern",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "V/f 5-point setting"
+  },
+  {
+   "code": "f194",
+   "common_function": "vf-pattern",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "V/f 5-point setting"
+  },
+  {
+   "code": "f195",
+   "common_function": "vf-pattern",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "V/f 5-point setting"
+  },
+  {
+   "code": "f196",
+   "common_function": "vf-pattern",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "V/f 5-point setting"
+  },
+  {
+   "code": "f197",
+   "common_function": "vf-pattern",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "V/f 5-point setting"
+  },
+  {
+   "code": "f198",
+   "common_function": "vf-pattern",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "V/f 5-point setting"
+  },
+  {
+   "code": "f199",
+   "common_function": "vf-pattern",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "V/f 5-point setting"
+  },
+  {
+   "code": "vb",
+   "common_function": "torque-boost",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Torque boost value 1"
+  },
+  {
+   "code": "f172",
+   "common_function": "torque-boost",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Torque boost value 2"
+  },
+  {
+   "code": "au2",
+   "common_function": "torque-boost",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Torque boost setting macro function"
+  },
+  {
+   "code": "thr",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Motor electronic-thermal protection level 1"
+  },
+  {
+   "code": "f173",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Motor electronic-thermal protection level 2"
+  },
+  {
+   "code": "olm",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Electronic-thermal protection characteristic selection"
+  },
+  {
+   "code": "sr0",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Preset-speed frequency 0"
+  },
+  {
+   "code": "sr1",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Preset-speed frequency 1"
+  },
+  {
+   "code": "sr2",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Preset-speed frequency 2"
+  },
+  {
+   "code": "sr3",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Preset-speed frequency 3"
+  },
+  {
+   "code": "sr4",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Preset-speed frequency 4"
+  },
+  {
+   "code": "sr5",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Preset-speed frequency 5"
+  },
+  {
+   "code": "sr6",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Preset-speed frequency 6"
+  },
+  {
+   "code": "sr7",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Preset-speed frequency 7"
+  },
+  {
+   "code": "fp1d",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Set value of PID control"
+  },
+  {
+   "code": "f185",
+   "common_function": "stall-prevention",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Stall prevention level 2"
+  },
+  {
+   "code": "f201",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Analog input point setting / filter (VIA/VIB/VIC)"
+  },
+  {
+   "code": "f202",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Analog input point setting / filter (VIA/VIB/VIC)"
+  },
+  {
+   "code": "f203",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Analog input point setting / filter (VIA/VIB/VIC)"
+  },
+  {
+   "code": "f204",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Analog input point setting / filter (VIA/VIB/VIC)"
+  },
+  {
+   "code": "f205",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Analog input point setting / filter (VIA/VIB/VIC)"
+  },
+  {
+   "code": "f206",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Analog input point setting / filter (VIA/VIB/VIC)"
+  },
+  {
+   "code": "f209",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Analog input point setting / filter (VIA/VIB/VIC)"
+  },
+  {
+   "code": "f210",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Analog input point setting / filter (VIA/VIB/VIC)"
+  },
+  {
+   "code": "f211",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Analog input point setting / filter (VIA/VIB/VIC)"
+  },
+  {
+   "code": "f212",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Analog input point setting / filter (VIA/VIB/VIC)"
+  },
+  {
+   "code": "f213",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Analog input point setting / filter (VIA/VIB/VIC)"
+  },
+  {
+   "code": "f214",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Analog input point setting / filter (VIA/VIB/VIC)"
+  },
+  {
+   "code": "f215",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Analog input point setting / filter (VIA/VIB/VIC)"
+  },
+  {
+   "code": "f216",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Analog input point setting / filter (VIA/VIB/VIC)"
+  },
+  {
+   "code": "f217",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Analog input point setting / filter (VIA/VIB/VIC)"
+  },
+  {
+   "code": "f218",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Analog input point setting / filter (VIA/VIB/VIC)"
+  },
+  {
+   "code": "f219",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Analog input point setting / filter (VIA/VIB/VIC)"
+  },
+  {
+   "code": "f220",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Analog input point setting / filter (VIA/VIB/VIC)"
+  },
+  {
+   "code": "f221",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Analog input point setting / filter (VIA/VIB/VIC)"
+  },
+  {
+   "code": "f240",
+   "common_function": "starting-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Starting frequency"
+  },
+  {
+   "code": "f111",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Input terminal function selection"
+  },
+  {
+   "code": "f112",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Input terminal function selection"
+  },
+  {
+   "code": "f113",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Input terminal function selection"
+  },
+  {
+   "code": "f114",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Input terminal function selection"
+  },
+  {
+   "code": "f115",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Input terminal function selection"
+  },
+  {
+   "code": "f116",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Input terminal function selection"
+  },
+  {
+   "code": "f117",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Input terminal function selection"
+  },
+  {
+   "code": "f118",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Input terminal function selection"
+  },
+  {
+   "code": "f151",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Input terminal function selection"
+  },
+  {
+   "code": "f152",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Input terminal function selection"
+  },
+  {
+   "code": "f153",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Input terminal function selection"
+  },
+  {
+   "code": "f154",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Input terminal function selection"
+  },
+  {
+   "code": "f155",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Input terminal function selection"
+  },
+  {
+   "code": "f156",
+   "common_function": "digital-input-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Input terminal function selection"
+  },
+  {
+   "code": "f104",
+   "common_function": "digital-input-function",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Always active function selection"
+  },
+  {
+   "code": "f108",
+   "common_function": "digital-input-function",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Always active function selection"
+  },
+  {
+   "code": "f110",
+   "common_function": "digital-input-function",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Always active function selection"
+  },
+  {
+   "code": "f130",
+   "common_function": "relay-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Output terminal function selection"
+  },
+  {
+   "code": "f131",
+   "common_function": "relay-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Output terminal function selection"
+  },
+  {
+   "code": "f132",
+   "common_function": "relay-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Output terminal function selection"
+  },
+  {
+   "code": "f137",
+   "common_function": "relay-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Output terminal function selection"
+  },
+  {
+   "code": "f138",
+   "common_function": "relay-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Output terminal function selection"
+  },
+  {
+   "code": "f139",
+   "common_function": "relay-output-function",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Output terminal logic selection"
+  },
+  {
+   "code": "fmsl",
+   "common_function": "analog-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Meter selection"
+  },
+  {
+   "code": "fm",
+   "common_function": "analog-output-function",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Meter adjustment gain"
+  },
+  {
+   "code": "f146",
+   "common_function": "pulse-input-reference",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Logic input / pulse train input selection (S2)"
+  },
+  {
+   "code": "f250",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f251",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f252",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f260",
+   "common_function": "jog-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f270",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f272",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f274",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f271",
+   "common_function": "skip-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Jumping width around the jump frequency"
+  },
+  {
+   "code": "f273",
+   "common_function": "skip-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Jumping width around the jump frequency"
+  },
+  {
+   "code": "f275",
+   "common_function": "skip-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Jumping width around the jump frequency"
+  },
+  {
+   "code": "f287",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f288",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f289",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f290",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f291",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f292",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f293",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f294",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f300",
+   "common_function": "carrier-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f316",
+   "common_function": "carrier-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PWM carrier frequency control mode selection (automatic reduction)"
+  },
+  {
+   "code": "f301",
+   "common_function": "auto-restart",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f303",
+   "common_function": "auto-restart",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Retry selection (number of times)"
+  },
+  {
+   "code": "f304",
+   "common_function": "dynamic-braking",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f308",
+   "common_function": "dynamic-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Dynamic braking resistance value"
+  },
+  {
+   "code": "f309",
+   "common_function": "dynamic-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Dynamic braking resistor capacity"
+  },
+  {
+   "code": "f305",
+   "common_function": "overvoltage-protection",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Overvoltage limit operation (deceleration stop mode selection)"
+  },
+  {
+   "code": "f311",
+   "common_function": "reverse-prohibit",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f360",
+   "common_function": "pid-control",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f359",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PID control waiting time"
+  },
+  {
+   "code": "f361",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PID delay filter"
+  },
+  {
+   "code": "f362",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PID proportional gain"
+  },
+  {
+   "code": "f363",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PID integral gain"
+  },
+  {
+   "code": "f366",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PID differential gain"
+  },
+  {
+   "code": "f367",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Upper limit of PID set value"
+  },
+  {
+   "code": "f368",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Lower limit of PID set value"
+  },
+  {
+   "code": "f369",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PID control feedback signal selection"
+  },
+  {
+   "code": "f372",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Process increasing rate (speed type PID control)"
+  },
+  {
+   "code": "f373",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Process decreasing rate (speed type PID control)"
+  },
+  {
+   "code": "f380",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PID forward/reverse characteristics selection"
+  },
+  {
+   "code": "f389",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PID set value signal selection"
+  },
+  {
+   "code": "f400",
+   "common_function": "motor-auto-tuning",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f401",
+   "common_function": "slip-compensation",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Slip frequency gain"
+  },
+  {
+   "code": "f402",
+   "common_function": "torque-boost",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Automatic torque boost value"
+  },
+  {
+   "code": "f405",
+   "common_function": "rated-motor-power",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Motor rated capacity (kW)"
+  },
+  {
+   "code": "f415",
+   "common_function": "rated-motor-current",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f416",
+   "common_function": "motor-no-load-current",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f417",
+   "common_function": "rated-motor-speed",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f441",
+   "common_function": "torque-limit",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Power running torque limit 1 level"
+  },
+  {
+   "code": "f443",
+   "common_function": "torque-limit",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Regenerative braking torque limit 1 level"
+  },
+  {
+   "code": "f444",
+   "common_function": "torque-limit",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Power running torque limit 2 level"
+  },
+  {
+   "code": "f445",
+   "common_function": "torque-limit",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Regenerative braking torque limit 2 level"
+  },
+  {
+   "code": "f470",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "VIA input bias"
+  },
+  {
+   "code": "f471",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "VIA input gain"
+  },
+  {
+   "code": "f472",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "VIB input bias"
+  },
+  {
+   "code": "f473",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "VIB input gain"
+  },
+  {
+   "code": "f474",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "VIC input bias"
+  },
+  {
+   "code": "f475",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "VIC input gain"
+  },
+  {
+   "code": "f500",
+   "common_function": "acceleration-time-2",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f501",
+   "common_function": "deceleration-time-2",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f502",
+   "common_function": "s-curve",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Acceleration/deceleration 1 pattern"
+  },
+  {
+   "code": "f503",
+   "common_function": "s-curve",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Acceleration/deceleration 2 pattern"
+  },
+  {
+   "code": "f506",
+   "common_function": "s-curve",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "S-pattern lower-limit adjustment amount"
+  },
+  {
+   "code": "f507",
+   "common_function": "s-curve",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "S-pattern upper-limit adjustment amount"
+  },
+  {
+   "code": "f515",
+   "common_function": "emergency-deceleration",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Deceleration time at emergency stop"
+  },
+  {
+   "code": "f601",
+   "common_function": "stall-prevention",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Stall prevention level 1"
+  },
+  {
+   "code": "f605",
+   "common_function": "phase-loss-protection",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Output phase failure detection selection"
+  },
+  {
+   "code": "f608",
+   "common_function": "phase-loss-protection",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Input phase failure detection selection"
+  },
+  {
+   "code": "f606",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Motor overload reduction frequency threshold"
+  },
+  {
+   "code": "f607",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Motor 150% overload detection time"
+  },
+  {
+   "code": "f632",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Electronic-thermal memory"
+  },
+  {
+   "code": "f614",
+   "common_function": "ground-fault-protection",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Ground fault detection selection"
+  },
+  {
+   "code": "f626",
+   "common_function": "overvoltage-protection",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Over-voltage stall protection level"
+  },
+  {
+   "code": "f627",
+   "common_function": "undervoltage-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Undervoltage trip/alarm selection"
+  },
+  {
+   "code": "f681",
+   "common_function": "analog-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Analog output signal selection"
+  },
+  {
+   "code": "f700",
+   "common_function": "parameter-lock",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Parameter protection selection"
+  },
+  {
+   "code": "f800",
+   "common_function": "baud-rate",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f801",
+   "common_function": "parity-stop-bits",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Parity only; manual name is \"Parity\""
+  },
+  {
+   "code": "f802",
+   "common_function": "slave-address",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f803",
+   "common_function": "comm-timeout",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f804",
+   "common_function": "comm-loss-action",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "f805",
+   "common_function": "comm-response-delay",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Manual name: Communication waiting time"
+  },
+  {
+   "code": "f829",
+   "common_function": "comm-protocol",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  }
+ ],
+ "registers": [
+  {
+   "address": "FE00",
+   "common_function": "reg-output-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "address": "FC02",
+   "common_function": "reg-output-current",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "address": "FC08",
+   "common_function": "reg-output-voltage",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Output voltage (command value)"
+  },
+  {
+   "address": "FA01",
+   "common_function": "reg-frequency-command",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Frequency command (RS485)"
+  }
+ ]
+}

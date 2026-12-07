@@ -1189,4 +1189,10 @@ ALTER TABLE users ADD COLUMN is_advisor INTEGER NOT NULL DEFAULT 0 CHECK (is_adv
     sql: '',
     run: mapFunctions('invt-goodrive20-gd20.json'),
   },
+  {
+    version: 43,
+    name: 'function_maps_toshiba_vfs15',
+    sql: '',
+    run: mapFunctions('toshiba-vf-s15.json'),
+  },
 ];
