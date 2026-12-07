@@ -1177,4 +1177,10 @@ CREATE INDEX IF NOT EXISTS idx_email_campaigns_created ON email_campaigns(create
 ALTER TABLE users ADD COLUMN is_advisor INTEGER NOT NULL DEFAULT 0 CHECK (is_advisor IN (0,1));
 `,
   },
+  {
+    version: 41,
+    name: 'function_maps_omron_v1000',
+    sql: '',
+    run: mapFunctions('omron-v1000-cimr-vza.json'),
+  },
 ];

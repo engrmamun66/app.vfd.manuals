@@ -1,0 +1,955 @@
+{
+ "brand": "OMRON",
+ "model": "V1000 (CIMR-VZA)",
+ "parameters": [
+  {
+   "code": "A1-02",
+   "common_function": "control-mode",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "A1-03",
+   "common_function": "parameter-reset",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "A1-04",
+   "common_function": "parameter-lock",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Password 1/2 match restricts changing A1-01 to A1-03 and others; not a general write-protect"
+  },
+  {
+   "code": "b1-01",
+   "common_function": "frequency-source",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "b1-15",
+   "common_function": "frequency-source",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Frequency Reference 2: selects frequency reference input source (alternate)"
+  },
+  {
+   "code": "b1-02",
+   "common_function": "command-source",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "b1-16",
+   "common_function": "command-source",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Run Command Source 2: selects run command input source (alternate)"
+  },
+  {
+   "code": "b1-03",
+   "common_function": "stop-method",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "b1-04",
+   "common_function": "reverse-prohibit",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "b1-07",
+   "common_function": "local-remote",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Determines operation when Run command source is switched from LOCAL to REMOTE"
+  },
+  {
+   "code": "b2-01",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "b2-02",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "b2-03",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "b2-04",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "b5-01",
+   "common_function": "pid-control",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PID controller parameter"
+  },
+  {
+   "code": "b5-02",
+   "common_function": "pid-control",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PID controller parameter"
+  },
+  {
+   "code": "b5-03",
+   "common_function": "pid-control",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PID controller parameter"
+  },
+  {
+   "code": "b5-04",
+   "common_function": "pid-control",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PID controller parameter"
+  },
+  {
+   "code": "b5-05",
+   "common_function": "pid-control",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PID controller parameter"
+  },
+  {
+   "code": "b5-06",
+   "common_function": "pid-control",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PID controller parameter"
+  },
+  {
+   "code": "b5-07",
+   "common_function": "pid-control",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PID controller parameter"
+  },
+  {
+   "code": "b5-08",
+   "common_function": "pid-control",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PID controller parameter"
+  },
+  {
+   "code": "b5-09",
+   "common_function": "pid-control",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PID controller parameter"
+  },
+  {
+   "code": "b5-10",
+   "common_function": "pid-control",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PID controller parameter"
+  },
+  {
+   "code": "b5-11",
+   "common_function": "pid-control",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PID controller parameter"
+  },
+  {
+   "code": "b5-17",
+   "common_function": "pid-control",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PID controller parameter"
+  },
+  {
+   "code": "b5-18",
+   "common_function": "pid-control",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PID controller parameter"
+  },
+  {
+   "code": "b5-19",
+   "common_function": "pid-control",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PID controller parameter"
+  },
+  {
+   "code": "b5-34",
+   "common_function": "pid-control",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PID controller parameter"
+  },
+  {
+   "code": "b5-15",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PID sleep function start level / delay time"
+  },
+  {
+   "code": "b5-16",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "PID sleep function start level / delay time"
+  },
+  {
+   "code": "b8-01",
+   "common_function": "energy-saving",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "b8-02",
+   "common_function": "energy-saving",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Energy saving control gain / filter time constant"
+  },
+  {
+   "code": "b8-03",
+   "common_function": "energy-saving",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Energy saving control gain / filter time constant"
+  },
+  {
+   "code": "C1-01",
+   "common_function": "acceleration-time-1",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "C1-02",
+   "common_function": "deceleration-time-1",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "C1-03",
+   "common_function": "acceleration-time-2",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "C1-04",
+   "common_function": "deceleration-time-2",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "C1-09",
+   "common_function": "emergency-deceleration",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Fast-Stop Time: decel time for multi-function input fast-stop function"
+  },
+  {
+   "code": "C2-01",
+   "common_function": "s-curve",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "C2-02",
+   "common_function": "s-curve",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "C2-03",
+   "common_function": "s-curve",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "C2-04",
+   "common_function": "s-curve",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "C3-01",
+   "common_function": "slip-compensation",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "C3-02",
+   "common_function": "slip-compensation",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Slip compensation delay time / limit"
+  },
+  {
+   "code": "C3-03",
+   "common_function": "slip-compensation",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Slip compensation delay time / limit"
+  },
+  {
+   "code": "C4-01",
+   "common_function": "torque-boost",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Torque Compensation Gain: automatic torque (voltage) boost in V/f control"
+  },
+  {
+   "code": "C4-03",
+   "common_function": "torque-boost",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Torque compensation at forward/reverse start"
+  },
+  {
+   "code": "C4-04",
+   "common_function": "torque-boost",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Torque compensation at forward/reverse start"
+  },
+  {
+   "code": "C6-02",
+   "common_function": "carrier-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "C6-03",
+   "common_function": "carrier-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Carrier frequency upper/lower limit"
+  },
+  {
+   "code": "C6-04",
+   "common_function": "carrier-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Carrier frequency upper/lower limit"
+  },
+  {
+   "code": "d1-01",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Frequency reference selected by Multi-Step Speed Reference inputs"
+  },
+  {
+   "code": "d1-02",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Frequency reference selected by Multi-Step Speed Reference inputs"
+  },
+  {
+   "code": "d1-03",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Frequency reference selected by Multi-Step Speed Reference inputs"
+  },
+  {
+   "code": "d1-04",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Frequency reference selected by Multi-Step Speed Reference inputs"
+  },
+  {
+   "code": "d1-05",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Frequency reference selected by Multi-Step Speed Reference inputs"
+  },
+  {
+   "code": "d1-06",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Frequency reference selected by Multi-Step Speed Reference inputs"
+  },
+  {
+   "code": "d1-07",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Frequency reference selected by Multi-Step Speed Reference inputs"
+  },
+  {
+   "code": "d1-08",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Frequency reference selected by Multi-Step Speed Reference inputs"
+  },
+  {
+   "code": "d1-09",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Frequency reference selected by Multi-Step Speed Reference inputs"
+  },
+  {
+   "code": "d1-10",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Frequency reference selected by Multi-Step Speed Reference inputs"
+  },
+  {
+   "code": "d1-11",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Frequency reference selected by Multi-Step Speed Reference inputs"
+  },
+  {
+   "code": "d1-12",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Frequency reference selected by Multi-Step Speed Reference inputs"
+  },
+  {
+   "code": "d1-13",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Frequency reference selected by Multi-Step Speed Reference inputs"
+  },
+  {
+   "code": "d1-14",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Frequency reference selected by Multi-Step Speed Reference inputs"
+  },
+  {
+   "code": "d1-15",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Frequency reference selected by Multi-Step Speed Reference inputs"
+  },
+  {
+   "code": "d1-16",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Frequency reference selected by Multi-Step Speed Reference inputs"
+  },
+  {
+   "code": "d1-17",
+   "common_function": "jog-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "d2-01",
+   "common_function": "frequency-upper-limit",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "d2-02",
+   "common_function": "frequency-lower-limit",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "d3-01",
+   "common_function": "skip-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Manual: \"prohibited frequency reference points\" (jump frequency)"
+  },
+  {
+   "code": "d3-02",
+   "common_function": "skip-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Manual: \"prohibited frequency reference points\" (jump frequency)"
+  },
+  {
+   "code": "d3-03",
+   "common_function": "skip-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Manual: \"prohibited frequency reference points\" (jump frequency)"
+  },
+  {
+   "code": "d3-04",
+   "common_function": "skip-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Manual: dead-band width around each prohibited frequency reference point"
+  },
+  {
+   "code": "E1-03",
+   "common_function": "vf-pattern",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "E1-04",
+   "common_function": "maximum-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Manual: \"Max Output Frequency\" (E1-04)"
+  },
+  {
+   "code": "E1-05",
+   "common_function": "maximum-output-voltage",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "E1-06",
+   "common_function": "base-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "E1-09",
+   "common_function": "minimum-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Manual: \"Minimum Output Freq.\" (V/f pattern)"
+  },
+  {
+   "code": "E1-10",
+   "common_function": "minimum-output-voltage",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Manual: \"Minimum Output Freq. Voltage\" (V/f pattern)"
+  },
+  {
+   "code": "E2-01",
+   "common_function": "rated-motor-current",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "E2-03",
+   "common_function": "motor-no-load-current",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "E2-04",
+   "common_function": "motor-poles",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "E2-11",
+   "common_function": "rated-motor-power",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "E5-02",
+   "common_function": "rated-motor-power",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Manual: \"Motor Rated Capacity (for PM motor)\""
+  },
+  {
+   "code": "E5-03",
+   "common_function": "rated-motor-current",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Manual: \"Motor Rated Current\" for PM motor"
+  },
+  {
+   "code": "E5-04",
+   "common_function": "motor-poles",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Manual: \"Motor Poles\" for PM motor"
+  },
+  {
+   "code": "F7-21",
+   "common_function": "comm-timeout",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Manual: multiplier for communication loss detection timeout (Ethernet option)"
+  },
+  {
+   "code": "H1-01",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "H1-02",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "H1-03",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "H1-04",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "H1-05",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "H1-06",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "H2-01",
+   "common_function": "relay-output-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "H2-02",
+   "common_function": "relay-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Open-collector output function selection (manual: refer to Multi-Function Digital Output Selection Table)"
+  },
+  {
+   "code": "H2-03",
+   "common_function": "relay-output-function",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Open-collector output function selection (manual: refer to Multi-Function Digital Output Selection Table)"
+  },
+  {
+   "code": "H3-03",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "H3-04",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "H3-11",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "H3-12",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "H4-01",
+   "common_function": "analog-output-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "H4-02",
+   "common_function": "analog-output-function",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Gain/bias of terminal AM output level for the selected monitor"
+  },
+  {
+   "code": "H4-03",
+   "common_function": "analog-output-function",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Gain/bias of terminal AM output level for the selected monitor"
+  },
+  {
+   "code": "H5-01",
+   "common_function": "slave-address",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "H5-02",
+   "common_function": "baud-rate",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "H5-03",
+   "common_function": "parity-stop-bits",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Selects communication parity only"
+  },
+  {
+   "code": "H5-04",
+   "common_function": "comm-loss-action",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Selects stopping method when communication time-out fault (CE) is detected"
+  },
+  {
+   "code": "H5-05",
+   "common_function": "comm-timeout",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Enables or disables communications time-out fault (CE) detection"
+  },
+  {
+   "code": "H5-06",
+   "common_function": "comm-response-delay",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "H5-09",
+   "common_function": "comm-timeout",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "H6-01",
+   "common_function": "pulse-input-reference",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Selects pulse train input function (RP terminal)"
+  },
+  {
+   "code": "H6-02",
+   "common_function": "pulse-input-reference",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Scaling/gain/bias/filter of pulse train input terminal RP"
+  },
+  {
+   "code": "H6-03",
+   "common_function": "pulse-input-reference",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Scaling/gain/bias/filter of pulse train input terminal RP"
+  },
+  {
+   "code": "H6-04",
+   "common_function": "pulse-input-reference",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Scaling/gain/bias/filter of pulse train input terminal RP"
+  },
+  {
+   "code": "H6-05",
+   "common_function": "pulse-input-reference",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Scaling/gain/bias/filter of pulse train input terminal RP"
+  },
+  {
+   "code": "L1-01",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "L1-02",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Sets motor thermal overload protection (OL1) time"
+  },
+  {
+   "code": "L1-03",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Motor overheat (PTC input) operation/filter, related to motor thermal protection"
+  },
+  {
+   "code": "L1-04",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Motor overheat (PTC input) operation/filter, related to motor thermal protection"
+  },
+  {
+   "code": "L1-05",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Motor overheat (PTC input) operation/filter, related to motor thermal protection"
+  },
+  {
+   "code": "L2-05",
+   "common_function": "undervoltage-protection",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Sets the DC bus undervoltage trip level"
+  },
+  {
+   "code": "L3-01",
+   "common_function": "stall-prevention",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "L3-02",
+   "common_function": "stall-prevention",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "L3-03",
+   "common_function": "stall-prevention",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "L3-04",
+   "common_function": "stall-prevention",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "L3-05",
+   "common_function": "stall-prevention",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "L3-06",
+   "common_function": "stall-prevention",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "L3-22",
+   "common_function": "stall-prevention",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Stall prevention related setting (during acceleration/run)"
+  },
+  {
+   "code": "L3-23",
+   "common_function": "stall-prevention",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Stall prevention related setting (during acceleration/run)"
+  },
+  {
+   "code": "L3-11",
+   "common_function": "overvoltage-protection",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Enables or disables OV suppression function"
+  },
+  {
+   "code": "L3-17",
+   "common_function": "overvoltage-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Desired DC bus voltage during overvoltage suppression and stall prevention"
+  },
+  {
+   "code": "L5-01",
+   "common_function": "auto-restart",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Automatic restart / fault reset attempts setting"
+  },
+  {
+   "code": "L5-02",
+   "common_function": "auto-restart",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Automatic restart / fault reset attempts setting"
+  },
+  {
+   "code": "L5-04",
+   "common_function": "auto-restart",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Automatic restart / fault reset attempts setting"
+  },
+  {
+   "code": "L5-05",
+   "common_function": "auto-restart",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Automatic restart / fault reset attempts setting"
+  },
+  {
+   "code": "L7-01",
+   "common_function": "torque-limit",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "L7-02",
+   "common_function": "torque-limit",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "L7-03",
+   "common_function": "torque-limit",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "L7-04",
+   "common_function": "torque-limit",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "L7-06",
+   "common_function": "torque-limit",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Torque limit integral time / control method during accel/decel"
+  },
+  {
+   "code": "L7-07",
+   "common_function": "torque-limit",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Torque limit integral time / control method during accel/decel"
+  },
+  {
+   "code": "L8-05",
+   "common_function": "phase-loss-protection",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "L8-07",
+   "common_function": "phase-loss-protection",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "L8-09",
+   "common_function": "ground-fault-protection",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "L8-01",
+   "common_function": "dynamic-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Selects braking resistor protection for ERF type internal braking resistor"
+  },
+  {
+   "code": "L8-38",
+   "common_function": "carrier-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Carrier frequency reduction as IGBT protection"
+  },
+  {
+   "code": "L8-40",
+   "common_function": "carrier-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Carrier frequency reduction as IGBT protection"
+  },
+  {
+   "code": "o2-01",
+   "common_function": "local-remote",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Enables/Disables the digital operator LOCAL/REMOTE key"
+  },
+  {
+   "code": "T1-01",
+   "common_function": "motor-auto-tuning",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "T1-02",
+   "common_function": "rated-motor-power",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Auto-Tuning input: sets the motor rated power in kW"
+  },
+  {
+   "code": "T1-03",
+   "common_function": "rated-motor-voltage",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Auto-Tuning input: sets the motor rated voltage in V"
+  },
+  {
+   "code": "T1-04",
+   "common_function": "rated-motor-current",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Auto-Tuning input: sets the motor rated current in A"
+  },
+  {
+   "code": "T1-05",
+   "common_function": "rated-motor-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Auto-Tuning input: sets the base frequency of the motor in Hz"
+  },
+  {
+   "code": "T1-06",
+   "common_function": "motor-poles",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Auto-Tuning input: sets the number of motor poles"
+  },
+  {
+   "code": "T1-07",
+   "common_function": "rated-motor-speed",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Auto-Tuning input: sets the base speed of the motor in r/min"
+  },
+  {
+   "code": "n8-62",
+   "common_function": "maximum-output-voltage",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Sets the limit for the output voltage"
+  }
+ ],
+ "registers": []
+}
