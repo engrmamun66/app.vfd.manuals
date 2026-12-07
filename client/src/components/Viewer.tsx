@@ -206,6 +206,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   const [pagePickerClosing, setPagePickerClosing] = useState(false);
   const [relativeTray, setRelativeTray] = useState(savedRelativeTray);
   const [relativeTrayWidth, setRelativeTrayWidth] = useState(() => Math.min(300, Math.max(120, window.innerWidth * .55)));
+  const [relativeTrayLeaving, setRelativeTrayLeaving] = useState(false);
   const relativeTrayActive = relativeTray && (pagePickerOpen || pagePickerClosing);
   const trayResizeDrag = useRef<{ pointerId: number; startX: number; startWidth: number } | null>(null);
   const pagePickerCloseTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -240,6 +241,12 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
     }, 300);
   };
   const updateRelativeTray = async (enabled: boolean) => {
+    if (!enabled && relativeTrayActive) {
+      // animate the column back to the floating tray before switching the mode off
+      setRelativeTrayLeaving(true);
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      setRelativeTrayLeaving(false);
+    }
     setRelativeTray(enabled);
     try {
       await updateSettings({ ui_settings: { ...(viewerSettings?.ui_settings ?? {}), relative_manual_page_tray: enabled } });
@@ -290,6 +297,12 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   const [loadedSrc, setLoadedSrc] = useState(''); // the image URL that has finished loading
   useEffect(() => setImgErr(false), [revisionId, page]);
   const pageCount: number | undefined = data?.revision?.page_count;
+  const toggleRelativeRef = useRef<() => void>(() => {});
+  toggleRelativeRef.current = () => {
+    if (relativeTrayLeaving) return;
+    if (!pagePickerOpen || pagePickerClosing) { openPagePicker(); if (!relativeTray) void updateRelativeTray(true); return; }
+    void updateRelativeTray(!relativeTray);
+  };
   const pageKeys = useRef(Symbol('page-viewer'));
   const pageKeysActive = useRef({ page, pageCount, onPage, resetPage, closeFull });
   pageKeysActive.current = { page, pageCount, onPage, resetPage, closeFull };
@@ -339,6 +352,13 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
         clearDigits();
         e.preventDefault();
         current.closeFull();
+        return;
+      }
+      if (key === 'r' && !e.shiftKey && current.onPage && current.pageCount && current.pageCount > 1) {
+        clearDigits();
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        toggleRelativeRef.current();
         return;
       }
       if (openPageTray && current.onPage && current.pageCount && current.pageCount > 1) {
@@ -496,14 +516,14 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
           <div className="err">The page image could not be rendered. The original file may be missing — check the Documentation Library.</div>
         ) : (
           <div className={`page-img-wrap pv-page-gallery${relativeTrayActive ? ' relative' : ''}`} aria-busy={!imgLoaded} style={!imgLoaded ? { minHeight: 'calc(100vh - 220px)', position: 'relative' } : undefined}>
-          {onPage && pageCount && pageCount > 1 && <div ref={galleryControlRef} style={relativeTrayActive ? { width: relativeTrayWidth } : undefined} className={`pv-page-gallery-control${relativeTrayActive ? ' relative' : ''}`}>
+          {onPage && pageCount && pageCount > 1 && <div ref={galleryControlRef} style={relativeTrayActive ? { width: relativeTrayWidth } : undefined} className={`pv-page-gallery-control${relativeTrayActive ? ' relative' : ''}${relativeTrayLeaving ? ' leaving' : ''}`}>
             <div className="pv-page-gallery-tools">
               <button type="button" className="pv-page-gallery-toggle" onClick={() => pagePickerOpen && !pagePickerClosing ? closePagePicker() : openPagePicker()} aria-label={pagePickerOpen ? 'Hide manual pages' : 'Show all manual pages'} aria-expanded={pagePickerOpen && !pagePickerClosing} title="Browse pages (., > to open; , or < to close)">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
               </button>
               {(pagePickerOpen || pagePickerClosing) && <>
-                <label className={`pv-page-gallery-relative${pagePickerClosing ? ' closing' : ' opening'}`} title="Keep the page tray in a resizable column beside the manual page">
-                  <input type="checkbox" checked={relativeTray} onChange={(event) => { void updateRelativeTray(event.target.checked); }} />
+                <label className={`pv-page-gallery-relative${pagePickerClosing ? ' closing' : ' opening'}`} title="Press (R) key">
+                  <input type="checkbox" checked={relativeTray && !relativeTrayLeaving}onChange={(event) => { void updateRelativeTray(event.target.checked); }} />
                   <span>Relative mode</span>
                 </label>
                 <span className={`pv-page-gallery-total${pagePickerClosing ? ' closing' : ' opening'}`} title="Total pages in this manual">{pageCount.toLocaleString()} pages</span>
@@ -520,7 +540,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
               {!imgLoaded && <div className="pv-image-skeleton" role="status" aria-label={`Loading page image ${page}`}><span className="sk" /></div>}
               <div className="pv-page-image" style={{ position: 'relative', flex: 'none', width: `${zoom * 100}%`, minWidth: '50%' }}>
                 <img key={imgSrc} src={imgSrc} alt={`Manufacturer manual page ${page}`} style={{ display: 'block', width: '100%', opacity: imgLoaded ? 1 : 0, transition: 'opacity .2s ease' }} onLoad={() => setLoadedSrc(imgSrc)} onError={() => setImgErr(true)} ref={(el) => { if (el?.complete && el.naturalWidth > 0 && loadedSrc !== imgSrc) setLoadedSrc(imgSrc); }} />
-                {overlay && mapOn && imgLoaded && <TextOverlay key={`${revisionId}:${page}`} revisionId={revisionId} page={page} quote={hlOn ? highlightQuote : null} />}
+                {overlay && mapOn && imgLoaded && <TextOverlay key={`${revisionId}:${page}:${relativeTrayActive ? 'r' : 'f'}`} revisionId={revisionId} page={page} quote={hlOn ? highlightQuote : null} />}
               </div>
             </div>
           </div>
