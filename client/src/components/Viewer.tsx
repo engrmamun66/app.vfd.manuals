@@ -3,7 +3,7 @@ import { getOverlayRoot } from '../lib/overlayRoot';
 import { useSplitAvailable } from './PageTools';
 import { FullscreenIcon, SplitIcon } from './icons';
 import { createPortal } from 'react-dom';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { get } from '../lib/api';
 import { useAuth, useUiSettings } from '../lib/auth';
@@ -202,13 +202,19 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
     if (onPageRoute) navigate({ pathname: loc.pathname, search: t === 'text' ? '?tab=text' : '' }, { replace: true });
   };
   const [zoom, setZoom] = useState(1);
-  const [pagePickerOpen, setPagePickerOpen] = useState(false);
+  const [pagePickerOpen, setPagePickerOpen] = useState(savedRelativeTray);
   const [pagePickerClosing, setPagePickerClosing] = useState(false);
   const [relativeTray, setRelativeTray] = useState(savedRelativeTray);
+  const [relativeTrayWidth, setRelativeTrayWidth] = useState(() => Math.min(300, Math.max(120, window.innerWidth * .55)));
+  const relativeTrayActive = relativeTray && (pagePickerOpen || pagePickerClosing);
+  const trayResizeDrag = useRef<{ pointerId: number; startX: number; startWidth: number } | null>(null);
   const pagePickerCloseTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const pagePickerState = useRef({ open: false, closing: false });
   pagePickerState.current = { open: pagePickerOpen, closing: pagePickerClosing };
-  useEffect(() => setRelativeTray(savedRelativeTray), [savedRelativeTray]);
+  useEffect(() => {
+    setRelativeTray(savedRelativeTray);
+    if (savedRelativeTray) setPagePickerOpen(true);
+  }, [savedRelativeTray]);
   const selectedPageButton = useRef<HTMLButtonElement>(null);
   const galleryControlRef = useRef<HTMLDivElement>(null);
   const galleryRef = useRef<HTMLDivElement>(null);
@@ -241,6 +247,20 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
       setRelativeTray(savedRelativeTray);
     }
   };
+  const startRelativeTrayResize = (event: ReactPointerEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    trayResizeDrag.current = { pointerId: event.pointerId, startX: event.clientX, startWidth: relativeTrayWidth };
+  };
+  const moveRelativeTrayResize = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = trayResizeDrag.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const maxWidth = Math.min(600, window.innerWidth * .55);
+    const minWidth = Math.min(180, maxWidth);
+    setRelativeTrayWidth(Math.max(minWidth, Math.min(maxWidth, drag.startWidth + event.clientX - drag.startX)));
+  };
+  const stopRelativeTrayResize = () => { trayResizeDrag.current = null; };
   useEffect(() => () => { if (pagePickerCloseTimer.current) clearTimeout(pagePickerCloseTimer.current); }, []);
   const getVisibleGalleryPages = () => {
     const root = galleryRef.current;
@@ -416,13 +436,13 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
     };
   }, [pagePickerOpen, pagePickerClosing, page, pageDataReady]);
   useEffect(() => {
-    if (!pagePickerOpen) return;
+    if (!pagePickerOpen || relativeTray) return;
     const closeOnOutsidePress = (event: PointerEvent) => {
       if (!(event.target instanceof Node) || !galleryControlRef.current?.contains(event.target)) closePagePicker();
     };
     document.addEventListener('pointerdown', closeOnOutsidePress, true);
     return () => document.removeEventListener('pointerdown', closeOnOutsidePress, true);
-  }, [pagePickerOpen, pagePickerClosing]);
+  }, [pagePickerOpen, pagePickerClosing, relativeTray]);
   if (error) return <ErrorBox e={error} />;
   if (!data) return <PageViewerSkeleton embedded={inDrawer && tab === 'image'} />;
   const rev = data.revision;
@@ -475,18 +495,18 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
         imgErr ? (
           <div className="err">The page image could not be rendered. The original file may be missing — check the Documentation Library.</div>
         ) : (
-          <div className="page-img-wrap pv-page-gallery" aria-busy={!imgLoaded} style={!imgLoaded ? { minHeight: 'calc(100vh - 220px)', position: 'relative' } : undefined}>
-          {onPage && pageCount && pageCount > 1 && <div ref={galleryControlRef} className={`pv-page-gallery-control${relativeTray ? ' relative' : ''}`}>
+          <div className={`page-img-wrap pv-page-gallery${relativeTrayActive ? ' relative' : ''}`} aria-busy={!imgLoaded} style={!imgLoaded ? { minHeight: 'calc(100vh - 220px)', position: 'relative' } : undefined}>
+          {onPage && pageCount && pageCount > 1 && <div ref={galleryControlRef} style={relativeTrayActive ? { width: relativeTrayWidth } : undefined} className={`pv-page-gallery-control${relativeTrayActive ? ' relative' : ''}`}>
             <div className="pv-page-gallery-tools">
               <button type="button" className="pv-page-gallery-toggle" onClick={() => pagePickerOpen && !pagePickerClosing ? closePagePicker() : openPagePicker()} aria-label={pagePickerOpen ? 'Hide manual pages' : 'Show all manual pages'} aria-expanded={pagePickerOpen && !pagePickerClosing} title="Browse pages (., > to open; , or < to close)">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
               </button>
               {(pagePickerOpen || pagePickerClosing) && <>
-                <label className="pv-page-gallery-relative" title="Keep the page tray in a resizable column beside the manual page">
+                <label className={`pv-page-gallery-relative${pagePickerClosing ? ' closing' : ' opening'}`} title="Keep the page tray in a resizable column beside the manual page">
                   <input type="checkbox" checked={relativeTray} onChange={(event) => { void updateRelativeTray(event.target.checked); }} />
                   <span>Relative mode</span>
                 </label>
-                <span className="pv-page-gallery-total" title="Total pages in this manual">{pageCount.toLocaleString()} pages</span>
+                <span className={`pv-page-gallery-total${pagePickerClosing ? ' closing' : ' opening'}`} title="Total pages in this manual">{pageCount.toLocaleString()} pages</span>
               </>}
             </div>
               {pagePickerOpen && <div ref={galleryRef} className={`pv-page-gallery-list${pagePickerClosing ? ' closing' : ''}`} role="group" aria-label="Manual pages" onScroll={scheduleVisibleGalleryPages}>
@@ -494,11 +514,14 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
                   <ManualPageThumbnail key={pageNumber} revisionId={revisionId} page={pageNumber} selected={pageNumber === page} selectedRef={pageNumber === page ? (element) => { selectedPageButton.current = element; } : undefined} visible={visibleGalleryPages.has(pageNumber)} loadImage={requestedGalleryPages.has(pageNumber)} onSelect={() => onPage?.(pageNumber)} />
                 ))}
               </div>}
+              {relativeTrayActive && <div className="pv-page-gallery-resize" role="separator" aria-orientation="vertical" aria-label="Resize page tray" tabIndex={0} onPointerDown={startRelativeTrayResize} onPointerMove={moveRelativeTrayResize} onPointerUp={stopRelativeTrayResize} onPointerCancel={stopRelativeTrayResize} onKeyDown={(event) => { if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); const delta = event.key === 'ArrowRight' ? 20 : -20; setRelativeTrayWidth((width) => Math.max(120, Math.min(Math.min(600, window.innerWidth * .55), width + delta))); } }} />}
             </div>}
-            {!imgLoaded && <div className="pv-image-skeleton" role="status" aria-label={`Loading page image ${page}`}><span className="sk" /></div>}
-            <div className="pv-page-image" style={{ position: 'relative', flex: 'none', width: `${zoom * 100}%`, minWidth: '50%' }}>
-              <img key={imgSrc} src={imgSrc} alt={`Manufacturer manual page ${page}`} style={{ display: 'block', width: '100%', opacity: imgLoaded ? 1 : 0, transition: 'opacity .2s ease' }} onLoad={() => setLoadedSrc(imgSrc)} onError={() => setImgErr(true)} ref={(el) => { if (el?.complete && el.naturalWidth > 0 && loadedSrc !== imgSrc) setLoadedSrc(imgSrc); }} />
-              {overlay && mapOn && imgLoaded && <TextOverlay revisionId={revisionId} page={page} quote={hlOn ? highlightQuote : null} />}
+            <div className={`pv-page-image-scroll${relativeTrayActive ? ' relative' : ''}`}>
+              {!imgLoaded && <div className="pv-image-skeleton" role="status" aria-label={`Loading page image ${page}`}><span className="sk" /></div>}
+              <div className="pv-page-image" style={{ position: 'relative', flex: 'none', width: `${zoom * 100}%`, minWidth: '50%' }}>
+                <img key={imgSrc} src={imgSrc} alt={`Manufacturer manual page ${page}`} style={{ display: 'block', width: '100%', opacity: imgLoaded ? 1 : 0, transition: 'opacity .2s ease' }} onLoad={() => setLoadedSrc(imgSrc)} onError={() => setImgErr(true)} ref={(el) => { if (el?.complete && el.naturalWidth > 0 && loadedSrc !== imgSrc) setLoadedSrc(imgSrc); }} />
+                {overlay && mapOn && imgLoaded && <TextOverlay key={`${revisionId}:${page}`} revisionId={revisionId} page={page} quote={hlOn ? highlightQuote : null} />}
+              </div>
             </div>
           </div>
         )
