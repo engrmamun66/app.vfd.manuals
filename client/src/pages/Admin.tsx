@@ -443,8 +443,23 @@ export function AdminCache() {
   const [days, setDays] = useState('1');
   const [saving, setSaving] = useState(false);
   const [clearing, setClearing] = useState(false);
+  const [cacheStatus, setCacheStatus] = useState<any>(null);
   const [message, setMessage] = useState('');
   const [actionError, setActionError] = useState<any>(null);
+  useEffect(() => {
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const poll = async () => {
+      try {
+        const status = await get('/admin/cache/manual-pages/status');
+        if (cancelled) return;
+        setCacheStatus(status);
+        if (status.running) timer = setTimeout(poll, 1000);
+      } catch (e) { if (!cancelled) setActionError(e); }
+    };
+    void poll();
+    return () => { cancelled = true; if (timer) clearTimeout(timer); };
+  }, [cacheStatus?.running]);
   useEffect(() => {
     if (settings) setDays(String(settings.manual_page_cache_days ?? 1));
   }, [settings?.manual_page_cache_days]);
@@ -462,9 +477,17 @@ export function AdminCache() {
     setClearing(true); setActionError(null); setMessage('');
     try {
       const result = await post('/admin/cache/manual-pages/clear', {});
+      setCacheStatus(await get('/admin/cache/manual-pages/status'));
       setMessage(`Cleared ${result.files} cached file${result.files === 1 ? '' : 's'}.`);
       toast('Manual page cache cleared');
     } catch (e) { setActionError(e); } finally { setClearing(false); }
+  };
+  const startCache = async () => {
+    setActionError(null); setMessage('');
+    try {
+      setCacheStatus(await post('/admin/cache/manual-pages/start', {}));
+      toast('Manual page cache started');
+    } catch (e) { setActionError(e); }
   };
   const validDays = /^\d+$/.test(days) && Number(days) <= 365;
   return (
@@ -474,6 +497,7 @@ export function AdminCache() {
       {error && <ErrorBox e={error} />}
       <ErrorBox e={actionError instanceof Error ? actionError : null} />
       {message && <div className="ok-box small-text">{message}</div>}
+      <div className="grid2" style={{ alignItems: 'start' }}>
       <section className="card stack" style={{ maxWidth: 680 }}>
         <div>
           <h2 style={{ margin: '0 0 6px' }}>Manual page API cache</h2>
@@ -490,8 +514,26 @@ export function AdminCache() {
           <h3 style={{ margin: '0 0 6px' }}>Generated page cache</h3>
           <p className="small-text muted" style={{ margin: 0 }}>Delete server-side rendered page images and text-position files. They are regenerated when requested. Browsers may retain previously cached responses until their current cache duration expires.</p>
         </div>
-        <div className="row"><button type="button" disabled={clearing} onClick={clear}>{clearing ? 'Deleting…' : 'Delete manual page caches'}</button></div>
+        <div className="row"><button type="button" disabled={clearing || cacheStatus?.running} onClick={clear}>{clearing ? 'Deleting…' : 'Delete manual page caches'}</button></div>
       </section>
+      <section className="card stack" style={{ maxWidth: 680 }} aria-live="polite">
+        <div>
+          <h2 style={{ margin: '0 0 6px' }}>Page image cache</h2>
+          <p className="small-text muted" style={{ margin: 0 }}>Render all pages from imported VFD PDF manuals into the server cache. The job runs in the background and updates progress here.</p>
+        </div>
+        <div>
+          <div><b>Total page images cached</b></div>
+          <div style={{ fontSize: '1.35rem', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{cacheStatus ? `${cacheStatus.cached.toLocaleString()} of ${cacheStatus.total.toLocaleString()}` : 'Loading…'}</div>
+        </div>
+        {cacheStatus?.running && <div className="stack" style={{ gap: 6 }}>
+          <progress max={Math.max(cacheStatus.total, 1)} value={cacheStatus.completed} style={{ width: '100%' }} />
+          <span className="small-text">{cacheStatus.completed.toLocaleString()} done · {cacheStatus.left.toLocaleString()} left{cacheStatus.failed ? ` · ${cacheStatus.failed.toLocaleString()} failed` : ''}</span>
+          {cacheStatus.current && <span className="small-text muted">Caching {cacheStatus.current}</span>}
+        </div>}
+        {!cacheStatus?.running && cacheStatus?.failed > 0 && <p className="small-text" role="status">Finished with {cacheStatus.failed.toLocaleString()} page{cacheStatus.failed === 1 ? '' : 's'} that could not be cached.</p>}
+        <div className="row"><button type="button" className="primary" disabled={!cacheStatus || cacheStatus.running || !cacheStatus.total || cacheStatus.cached >= cacheStatus.total} onClick={startCache}>{cacheStatus?.running ? 'Caching pages…' : cacheStatus?.total && cacheStatus.cached >= cacheStatus.total ? 'All pages cached' : 'Start cache'}</button></div>
+      </section>
+      </div>
     </div>
   );
 }

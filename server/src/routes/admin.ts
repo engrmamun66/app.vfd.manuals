@@ -14,6 +14,7 @@ import { broadcastReload, presenceSnapshot } from '../services/presence.js';
 import { createBackup, listBackups, verifyBackup } from '../services/backup.js';
 import { parseJson, randomToken, sha256 } from '../lib/util.js';
 import { notifyRecipient, smtpConfig, sendMail } from '../services/mailer.js';
+import { renderPdfPage } from '../services/ingestion/pdf.js';
 
 /** Super Admin only (router mounted behind requireSuperAdmin). */
 export const adminRouter = Router();
@@ -784,7 +785,91 @@ adminRouter.post(
 
 // ---------------- backups ----------------
 adminRouter.get('/backups', ah(async (_req, res) => res.json(listBackups(getDb()))));
+
+type ManualPageCacheRevision = { id: number; page_count: number; source_rel_path: string; sha256: string };
+type ManualPageCacheJob = { running: boolean; total: number; completed: number; cached: number; failed: number; current: string | null; startedAt: string; finishedAt?: string };
+let manualPageCacheJob: ManualPageCacheJob | null = null;
+
+function cacheableManualRevisions(): ManualPageCacheRevision[] {
+  return getDb().prepare("SELECT id, page_count, source_rel_path, sha256 FROM document_revisions WHERE file_format = 'pdf' AND page_count > 0 ORDER BY id").all() as ManualPageCacheRevision[];
+}
+
+function cachedManualPageKeys(revisions: ManualPageCacheRevision[]): Set<string> {
+  const root = storagePaths.pageImages();
+  const activeKeys = new Set(revisions.map((r) => `sha-${r.sha256.slice(0, 16)}`));
+  const pages = new Set<string>();
+  if (!fs.existsSync(root)) return pages;
+  for (const dir of fs.readdirSync(root, { withFileTypes: true })) {
+    if (!dir.isDirectory() || !activeKeys.has(dir.name)) continue;
+    const abs = path.join(root, dir.name);
+    for (const file of fs.readdirSync(abs)) {
+      const match = /^p(\d+)@1\.5\.png$/i.exec(file);
+      if (match) pages.add(`${dir.name}:${Number(match[1])}`);
+    }
+  }
+  return pages;
+}
+
+function manualPageCacheOverview(revisions = cacheableManualRevisions(), cachedKeys = cachedManualPageKeys(revisions)) {
+  let total = 0;
+  let cached = 0;
+  for (const revision of revisions) {
+    const key = `sha-${revision.sha256.slice(0, 16)}`;
+    total += revision.page_count;
+    for (let page = 1; page <= revision.page_count; page++) if (cachedKeys.has(`${key}:${page}`)) cached++;
+  }
+  return { total, cached };
+}
+
+adminRouter.get('/cache/manual-pages/status', ah(async (_req, res) => {
+  if (manualPageCacheJob?.running) return res.json({ ...manualPageCacheJob, left: Math.max(0, manualPageCacheJob.total - manualPageCacheJob.completed) });
+  const overview = manualPageCacheOverview();
+  const job = manualPageCacheJob;
+  res.json({ ...overview, completed: job?.completed ?? 0, failed: job?.failed ?? 0, current: null, running: false, left: Math.max(0, overview.total - overview.cached), startedAt: job?.startedAt ?? null, finishedAt: job?.finishedAt ?? null });
+}));
+
+adminRouter.post('/cache/manual-pages/start', ah(async (_req, res) => {
+  if (manualPageCacheJob?.running) return res.json({ ...manualPageCacheJob, left: Math.max(0, manualPageCacheJob.total - manualPageCacheJob.completed) });
+  const revisions = cacheableManualRevisions();
+  const cachedKeys = cachedManualPageKeys(revisions);
+  const overview = manualPageCacheOverview(revisions, cachedKeys);
+  const job: ManualPageCacheJob = { running: true, total: overview.total, completed: 0, cached: overview.cached, failed: 0, current: null, startedAt: new Date().toISOString() };
+  manualPageCacheJob = job;
+  res.status(202).json({ ...job, left: job.total });
+  void (async () => {
+    for (const revision of revisions) {
+      const cacheKey = `sha-${revision.sha256.slice(0, 16)}`;
+      const abs = path.resolve(config.root, revision.source_rel_path);
+      if (!abs.startsWith(path.resolve(config.root) + path.sep) || !fs.existsSync(abs)) {
+        job.failed += revision.page_count;
+        job.completed += revision.page_count;
+        continue;
+      }
+      for (let page = 1; page <= revision.page_count; page++) {
+        job.current = `Revision ${revision.id}, page ${page} of ${revision.page_count}`;
+        const pageKey = `${cacheKey}:${page}`;
+        try {
+          await renderPdfPage(abs, page, 1.5, cacheKey);
+          if (!cachedKeys.has(pageKey)) { cachedKeys.add(pageKey); job.cached++; }
+        } catch {
+          job.failed++;
+        } finally {
+          job.completed++;
+        }
+      }
+    }
+    job.running = false;
+    job.current = null;
+    job.finishedAt = new Date().toISOString();
+  })().catch(() => {
+    job.running = false;
+    job.current = null;
+    job.finishedAt = new Date().toISOString();
+  });
+}));
+
 adminRouter.post('/cache/manual-pages/clear', ah(async (req, res) => {
+  if (manualPageCacheJob?.running) throw conflict('Wait for the manual page cache job to finish before deleting its cache.');
   const cacheDir = path.resolve(storagePaths.pageImages());
   const storageRoot = path.resolve(config.storageDir);
   if (!cacheDir.startsWith(storageRoot + path.sep)) throw badRequest('Invalid manual page cache directory');
@@ -798,6 +883,7 @@ adminRouter.post('/cache/manual-pages/clear', ah(async (req, res) => {
   const files = countFiles(cacheDir);
   fs.rmSync(cacheDir, { recursive: true, force: true });
   fs.mkdirSync(cacheDir, { recursive: true });
+  manualPageCacheJob = null;
   logActivity({ userId: req.user!.id, event: 'manual_page_cache_cleared', meta: { files } });
   res.json({ ok: true, files });
 }));
