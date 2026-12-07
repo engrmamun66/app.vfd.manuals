@@ -455,7 +455,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
     <div className={inModal ? 'pv-content-full' : inDrawer && tab === 'image' ? 'pv-embed-manual' : undefined}>
       {inHead ? createPortal(<div className="pv-head-bar">{headerEl}{controlsEl}</div>, headSlot!) : <>{headerEl}{quoteEl}{!controlsInTabs && controlsEl}</>}
       {controlsInTabs && createPortal(controlsEl, controlsHost!)}
-      {pageLoading ? (
+      {pageLoading && tab !== 'image' ? (
         <div className="page-img-wrap pv-page-loading" aria-busy="true" role="status" aria-label={`Loading page ${page}`}>
           <div className="pv-image-skeleton"><span className="sk" /></div>
         </div>
@@ -468,9 +468,10 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
               <button type="button" className="pv-page-gallery-toggle" onClick={() => pagePickerOpen && !pagePickerClosing ? closePagePicker() : openPagePicker()} aria-label={pagePickerOpen ? 'Hide manual pages' : 'Show all manual pages'} aria-expanded={pagePickerOpen && !pagePickerClosing} title="Browse pages (., > to open; , or < to close)">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
               </button>
+              {(pagePickerOpen || pagePickerClosing) && <span className="pv-page-gallery-total" title="Total pages in this manual">{pageCount.toLocaleString()} pages</span>}
               {pagePickerOpen && <div ref={galleryRef} className={`pv-page-gallery-list${pagePickerClosing ? ' closing' : ''}`} role="group" aria-label="Manual pages" onScroll={scheduleVisibleGalleryPages}>
                 {Array.from({ length: pageCount }, (_, index) => index + 1).map((pageNumber) => (
-                  <ManualPageThumbnail key={pageNumber} revisionId={revisionId} page={pageNumber} selected={pageNumber === page} selectedRef={pageNumber === page ? (element) => { selectedPageButton.current = element; } : undefined} visible={visibleGalleryPages.has(pageNumber)} loadImage={requestedGalleryPages.has(pageNumber)} onSelect={() => { onPage?.(pageNumber); closePagePicker(); }} />
+                  <ManualPageThumbnail key={pageNumber} revisionId={revisionId} page={pageNumber} selected={pageNumber === page} selectedRef={pageNumber === page ? (element) => { selectedPageButton.current = element; } : undefined} visible={visibleGalleryPages.has(pageNumber)} loadImage={requestedGalleryPages.has(pageNumber)} onSelect={() => onPage?.(pageNumber)} />
                 ))}
               </div>}
             </div>}

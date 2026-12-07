@@ -5,7 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 export const NOT_DOC = 'Not Documented';
 
 export function useMobileViewport() {
-  const query = '(max-width: 640px), (max-width: 960px) and (pointer: coarse)';
+  const query = '(max-width: 700px)';
   const [mobile, setMobile] = useState(() => window.matchMedia?.(query).matches ?? false);
   useEffect(() => {
     const mq = window.matchMedia?.(query);
