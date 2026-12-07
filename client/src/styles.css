@@ -1863,3 +1863,9 @@ label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; fo
 }
 .pm-btn { display: inline-flex; align-items: center; gap: 8px; }
 @media (max-width: 960px) { .pm-lbl { display: none; } }
+/* phone: the menu button is exactly as tall as the filter groups beside it */
+@media (max-width: 960px) {
+  .row.params-filters:has(> .searchbox) > span:last-child { display: flex; align-self: stretch; }
+  .row.params-filters .pm { display: flex; }
+  .row.params-filters .pm-btn { height: auto; min-height: 30px; padding: 0 9px; align-self: stretch; }
+}
