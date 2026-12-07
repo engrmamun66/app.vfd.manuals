@@ -180,7 +180,9 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   const onPageRoute = loc.pathname.startsWith('/library/revision/');
   const canOpenFull = !inModal && !onPageRoute;
   // the text tab is a working view for the Super Admin (functional analysis); users see the page image only
-  const isSuper = useAuth().user?.role === 'super_admin';
+  const { user: viewerUser, settings: viewerSettings, updateSettings } = useAuth();
+  const isSuper = viewerUser?.role === 'super_admin';
+  const savedRelativeTray = viewerSettings?.ui_settings?.relative_manual_page_tray === true;
   const { showSearchableText } = useUiSettings();
   const canText = isSuper && showSearchableText; // the Super Admin switches it on in Settings → UI settings (off by default)
   const inDrawer = document.documentElement.classList.contains('embed'); // search side drawer: always the page image with its selectable text layer
@@ -202,9 +204,11 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   const [zoom, setZoom] = useState(1);
   const [pagePickerOpen, setPagePickerOpen] = useState(false);
   const [pagePickerClosing, setPagePickerClosing] = useState(false);
+  const [relativeTray, setRelativeTray] = useState(savedRelativeTray);
   const pagePickerCloseTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const pagePickerState = useRef({ open: false, closing: false });
   pagePickerState.current = { open: pagePickerOpen, closing: pagePickerClosing };
+  useEffect(() => setRelativeTray(savedRelativeTray), [savedRelativeTray]);
   const selectedPageButton = useRef<HTMLButtonElement>(null);
   const galleryControlRef = useRef<HTMLDivElement>(null);
   const galleryRef = useRef<HTMLDivElement>(null);
@@ -228,6 +232,14 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
       setPagePickerClosing(false);
       pagePickerCloseTimer.current = undefined;
     }, 300);
+  };
+  const updateRelativeTray = async (enabled: boolean) => {
+    setRelativeTray(enabled);
+    try {
+      await updateSettings({ ui_settings: { ...(viewerSettings?.ui_settings ?? {}), relative_manual_page_tray: enabled } });
+    } catch {
+      setRelativeTray(savedRelativeTray);
+    }
   };
   useEffect(() => () => { if (pagePickerCloseTimer.current) clearTimeout(pagePickerCloseTimer.current); }, []);
   const getVisibleGalleryPages = () => {
@@ -405,11 +417,11 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   }, [pagePickerOpen, pagePickerClosing, page, pageDataReady]);
   useEffect(() => {
     if (!pagePickerOpen) return;
-    const closeOnOutsideClick = (event: MouseEvent) => {
-      if (!galleryControlRef.current?.contains(event.target as Node)) closePagePicker();
+    const closeOnOutsidePress = (event: PointerEvent) => {
+      if (!(event.target instanceof Node) || !galleryControlRef.current?.contains(event.target)) closePagePicker();
     };
-    document.addEventListener('click', closeOnOutsideClick);
-    return () => document.removeEventListener('click', closeOnOutsideClick);
+    document.addEventListener('pointerdown', closeOnOutsidePress, true);
+    return () => document.removeEventListener('pointerdown', closeOnOutsidePress, true);
   }, [pagePickerOpen, pagePickerClosing]);
   if (error) return <ErrorBox e={error} />;
   if (!data) return <PageViewerSkeleton embedded={inDrawer && tab === 'image'} />;
@@ -464,11 +476,19 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
           <div className="err">The page image could not be rendered. The original file may be missing — check the Documentation Library.</div>
         ) : (
           <div className="page-img-wrap pv-page-gallery" aria-busy={!imgLoaded} style={!imgLoaded ? { minHeight: 'calc(100vh - 220px)', position: 'relative' } : undefined}>
-            {onPage && pageCount && pageCount > 1 && <div ref={galleryControlRef} className="pv-page-gallery-control">
+          {onPage && pageCount && pageCount > 1 && <div ref={galleryControlRef} className={`pv-page-gallery-control${relativeTray ? ' relative' : ''}`}>
+            <div className="pv-page-gallery-tools">
               <button type="button" className="pv-page-gallery-toggle" onClick={() => pagePickerOpen && !pagePickerClosing ? closePagePicker() : openPagePicker()} aria-label={pagePickerOpen ? 'Hide manual pages' : 'Show all manual pages'} aria-expanded={pagePickerOpen && !pagePickerClosing} title="Browse pages (., > to open; , or < to close)">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
               </button>
-              {(pagePickerOpen || pagePickerClosing) && <span className="pv-page-gallery-total" title="Total pages in this manual">{pageCount.toLocaleString()} pages</span>}
+              {(pagePickerOpen || pagePickerClosing) && <>
+                <label className="pv-page-gallery-relative" title="Keep the page tray in a resizable column beside the manual page">
+                  <input type="checkbox" checked={relativeTray} onChange={(event) => { void updateRelativeTray(event.target.checked); }} />
+                  <span>Relative mode</span>
+                </label>
+                <span className="pv-page-gallery-total" title="Total pages in this manual">{pageCount.toLocaleString()} pages</span>
+              </>}
+            </div>
               {pagePickerOpen && <div ref={galleryRef} className={`pv-page-gallery-list${pagePickerClosing ? ' closing' : ''}`} role="group" aria-label="Manual pages" onScroll={scheduleVisibleGalleryPages}>
                 {Array.from({ length: pageCount }, (_, index) => index + 1).map((pageNumber) => (
                   <ManualPageThumbnail key={pageNumber} revisionId={revisionId} page={pageNumber} selected={pageNumber === page} selectedRef={pageNumber === page ? (element) => { selectedPageButton.current = element; } : undefined} visible={visibleGalleryPages.has(pageNumber)} loadImage={requestedGalleryPages.has(pageNumber)} onSelect={() => onPage?.(pageNumber)} />
