@@ -514,7 +514,7 @@ export function AdminCache() {
           <h3 style={{ margin: '0 0 6px' }}>Generated page cache</h3>
           <p className="small-text muted" style={{ margin: 0 }}>Delete server-side rendered page images and text-position files. They are regenerated when requested. Browsers may retain previously cached responses until their current cache duration expires.</p>
         </div>
-        <div className="row"><button type="button" disabled={clearing || cacheStatus?.running} onClick={clear}>{clearing ? 'Deleting…' : 'Delete manual page caches'}</button></div>
+        <div className="row"><button type="button" disabled={clearing || cacheStatus?.running} onClick={clear}>{clearing ? 'Deleting…' : `Delete manual page caches (${(cacheStatus?.cached ?? 0).toLocaleString()} cached pages)`}</button></div>
       </section>
       <section className="card stack" style={{ maxWidth: 680 }} aria-live="polite">
         <div>

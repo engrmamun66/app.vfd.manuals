@@ -832,22 +832,29 @@ adminRouter.post('/cache/manual-pages/start', ah(async (_req, res) => {
   if (manualPageCacheJob?.running) return res.json({ ...manualPageCacheJob, left: Math.max(0, manualPageCacheJob.total - manualPageCacheJob.completed) });
   const revisions = cacheableManualRevisions();
   const cachedKeys = cachedManualPageKeys(revisions);
+  const initiallyCachedKeys = new Set(cachedKeys);
   const overview = manualPageCacheOverview(revisions, cachedKeys);
-  const job: ManualPageCacheJob = { running: true, total: overview.total, completed: 0, cached: overview.cached, failed: 0, current: null, startedAt: new Date().toISOString() };
+  const job: ManualPageCacheJob = { running: true, total: overview.total, completed: overview.cached, cached: overview.cached, failed: 0, current: null, startedAt: new Date().toISOString() };
   manualPageCacheJob = job;
   res.status(202).json({ ...job, left: job.total });
   void (async () => {
     for (const revision of revisions) {
       const cacheKey = `sha-${revision.sha256.slice(0, 16)}`;
+      const pagesToCache = Array.from({ length: revision.page_count }, (_, index) => index + 1).filter((page) => !initiallyCachedKeys.has(`${cacheKey}:${page}`));
+      if (!pagesToCache.length) continue;
       const abs = path.resolve(config.root, revision.source_rel_path);
       if (!abs.startsWith(path.resolve(config.root) + path.sep) || !fs.existsSync(abs)) {
-        job.failed += revision.page_count;
-        job.completed += revision.page_count;
+        job.failed += pagesToCache.length;
+        job.completed += pagesToCache.length;
         continue;
       }
-      for (let page = 1; page <= revision.page_count; page++) {
+      for (const page of pagesToCache) {
         job.current = `Revision ${revision.id}, page ${page} of ${revision.page_count}`;
         const pageKey = `${cacheKey}:${page}`;
+        if (cachedKeys.has(pageKey)) {
+          job.completed++;
+          continue;
+        }
         try {
           await renderPdfPage(abs, page, 1.5, cacheKey);
           if (!cachedKeys.has(pageKey)) { cachedKeys.add(pageKey); job.cached++; }
