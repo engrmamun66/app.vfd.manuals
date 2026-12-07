@@ -14,11 +14,12 @@ Status: OK = HTTP 200 + application/pdf. OFFICIAL = manufacturer host. MIRROR = 
 | 4b | Yes | Yes | Mitsubishi Electric | FR-E800 | Instruction Manual (Function) IB(NA)-0600868ENG, edition s (688 pages; full parameter list) | https://dl.mitsubishielectric.com/dl/fa/document/manual/inv/ib0600868eng/ib0600868engs.pdf | OK, OFFICIAL |
 | 5 | Yes | Yes | Schneider Electric | ATV320 | Programming Manual NVE41295 v06 | https://download.schneider-electric.com/doc/NVE41295/ATV320_Programming_Manual_EN_NVE41295_06.pdf | OK, OFFICIAL (v06, 07/2025; v04 link is now 404) |
 | 6 | Yes | Yes | Danfoss | VLT Micro Drive FC 51 | Programming Guide | https://assets.danfoss.com/documents/273489/AU361182403098en-000901.pdf | OK, OFFICIAL |
-| 7 | No | Yes | INVT | Goodrive20 GD20 | GD20 VFD Manual V2.1 | https://www.invt.com/uploads/file1/20250902/GD20%20VFD%20Manual_V2.1.pdf | OK, OFFICIAL |
+| 7 | Yes | Yes | INVT | Goodrive20 GD20 | GD20 VFD Manual V2.1 | https://www.invt.com/uploads/file1/20250902/GD20%20VFD%20Manual_V2.1.pdf | OK, OFFICIAL |
 | 8 | Yes | Yes | Yaskawa | GA500 | Technical Manual SIEPC71061753B | https://eltron.pl/_upload/file/2FF/C24/BOM/2FFC24BOM.pdf | OK, MIRROR (yaskawa.com blocks curl) |
 | 9 | Yes | Yes | Fuji Electric | FRENIC-Ace | User's Manual E3 24A7-E-0174a | https://www.fujielectric.fr/wp-content/uploads/2025/04/instruction-manual-product-motion-drives-user-manual-FRENIC-ACE-E3-24A7-E-0174a-en.pdf | OK, OFFICIAL |
 | 9b | Yes | Yes | Fuji Electric | FRENIC (function codes) | Instruction Manual INR-SI47-1712c | https://americas.fujielectric.com/files/INR-SI47-1712c.pdf | OK, OFFICIAL |
 | 10 | Yes | Yes | Omron | MX2 | MX2 User's Manual I570-E2 | https://files.omron.eu/downloads/latest/manual/en/i570_mx2_users_manual_en.pdf?v=1677332341 | OK, OFFICIAL |
+| 10b | Yes | Yes | Omron | V1000 (CIMR-VZA) | V1000 Compact Vector Control Drive User's Manual TOEP C71060622-01-OY (454 pages; local file `vfd-manuals/OMRON/v1000_manual_eng.pdf`) | not recorded (local file only) | OK, local copy |
 | 11 | Yes | Yes | LS Electric | H100 | Operation / User Manual | https://www.wolfautomation.com/content/lsis-honehund-usermanual.pdf | OK, MIRROR |
 | 12 | Yes | Yes | Hitachi | WJ200 | Instruction Manual NT325DX | https://www.hitachi-iesa.com/sites/default/files/inverter-pdf/WJ200%20Manual%20NT325DX.pdf | OK, OFFICIAL |
 | 13 | No | Yes | Toshiba | VF-S15 | Instruction Manual E6581611 | https://www.toshiba.com/tic/datafiles/manuals/S15_Instruction_Manual.pdf | OK, OFFICIAL |

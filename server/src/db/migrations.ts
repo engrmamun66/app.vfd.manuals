@@ -1183,4 +1183,10 @@ ALTER TABLE users ADD COLUMN is_advisor INTEGER NOT NULL DEFAULT 0 CHECK (is_adv
     sql: '',
     run: mapFunctions('omron-v1000-cimr-vza.json'),
   },
+  {
+    version: 42,
+    name: 'function_maps_invt_goodrive20',
+    sql: '',
+    run: mapFunctions('invt-goodrive20-gd20.json'),
+  },
 ];
