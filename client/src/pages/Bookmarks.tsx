@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ApiError, del, get, patch, post } from '../lib/api';
 import { Crumbs, DeleteIconButton, ErrorBox, Modal, Pager, useAsync } from '../components/ui';
+import { usePageNoteUi } from '../components/PageMenu';
 import { ListIcon, SavedBookmarksModal } from '../components/SavedLists';
 import { chooseDialog, confirmDialog, promptDialog } from '../components/dialogs';
 
@@ -97,6 +98,7 @@ function SaveDialog({ title, url, context, onClose }: { title: string; url: stri
 
 // ============ Research Bookmarks explorer ============
 export function BookmarksPage() {
+  const pageNote = usePageNoteUi('Research Bookmarks');
   const nav = useNavigate();
   const { data: folders, reload: reloadFolders } = useAsync<Folder[]>(() => get('/bookmarks/folders'), []);
   const [sel, setSel] = useState<number | 'root' | 'all' | 'fav'>('all');
@@ -194,7 +196,9 @@ export function BookmarksPage() {
             {crumbs.length > 0 && <span className="small-text muted">Folder: {crumbs.map((c, i) => <span key={c.id}>{i > 0 && ' › '}<a href="#" onClick={(e) => { e.preventDefault(); setSel(c.id); }}>{c.name}</a></span>)}</span>}
             <span style={{ flex: 1 }} /><input placeholder="Search bookmarks…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search bookmarks" />
             <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort"><option value="order">Custom order</option><option value="name">Name</option><option value="date">Date saved</option><option value="opened">Recently opened</option></select>
+            {pageNote.menu}
           </div>
+          {pageNote.extras}
           <div className="table-wrap"><table><thead><tr><th></th><th>Name</th><th>Brand / Model</th><th>Topic · depth</th><th>Saved</th><th>Last opened</th><th></th></tr></thead>
             <tbody>{marks?.map((b: any, i: number) => (
               <tr key={b.id} draggable onDragStart={(e) => e.dataTransfer.setData('text/plain', JSON.stringify({ t: 'bookmark', id: b.id }))}>

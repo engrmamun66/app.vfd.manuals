@@ -9,10 +9,10 @@ export function mainSections(taxonomy: any[] | null | undefined): NavSection[] {
   return [
     { items: [['/', 'Dashboard']] },
     { title: 'Knowledge Base', items: [['/parameters', 'All Parameters'], ...kbCats.map(toItem), ['/knowledge', 'My categories']] },
+    { title: 'Modbus & RS485', items: [['/rtu-data-registers', 'RTU - Data Registers'], ['/modbus/communication', 'Communication Settings'], ['/knowledge/communication', 'Communication'], ['/modbus/converter', 'Address Converter']] },
     { title: 'Diagnostics', items: [['/knowledge/fault', 'Faults / Alarms'], ['/knowledge/warning', 'Warnings'], ['/knowledge/troubleshooting', 'Troubleshooting']] },
     { title: 'Installation & Wiring', items: [['/knowledge/wiring', 'Wiring & Terminals'], ['/knowledge/installation', 'Installation'], ['/knowledge/safety', 'Safety']] },
     { title: 'Technical Reference', items: [['/knowledge/specification', 'Specifications'], ['/knowledge/maintenance', 'Maintenance'], ['/knowledge/note', 'Notes']] },
-    { title: 'Modbus & RS485', items: [['/rtu-data-registers', 'RTU - Data Registers'], ['/modbus/communication', 'Communication Settings'], ['/knowledge/communication', 'Communication'], ['/modbus/converter', 'Address Converter']] },
     { title: 'Research', items: [['/compare', 'Multi-Brand Comparison'], ['/bookmarks', 'Research Bookmarks'], ['/annotations', 'My Annotations']] },
     { title: 'Documentation Library', items: [['/library', 'Manuals']] },
   ];

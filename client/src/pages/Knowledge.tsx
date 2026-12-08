@@ -2,10 +2,12 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { get } from '../lib/api';
 import { Crumbs, ErrorBox, Loading, Pager, SearchBox, VerifBadge, useAsync, ModelName } from '../components/ui';
+import { usePageNoteUi } from '../components/PageMenu';
 import { ModelTabs } from '../components/ModelTabs';
 import { useModels } from '../lib/models';
 import { useUiSettings } from '../lib/auth';
 import { ManualButton, PageViewer } from '../components/Viewer';
+import { useRowPeek } from '../components/PeekDrawer';
 import { StarIcon } from '../components/icons';
 
 /** One-line description shown under each topic page title. */
@@ -59,6 +61,7 @@ export function ImportanceBadge({ v }: { v?: string | null }) {
 
 /** Faults, alarms, warnings, troubleshooting, wiring, installation, specs and other non-parameter manual knowledge. */
 export function KnowledgePage() {
+  const pageNote = usePageNoteUi('Knowledge');
   const { showVerificationCol } = useUiSettings();
   const { kind = '' } = useParams();
   const loc = useLocation();
@@ -79,7 +82,11 @@ export function KnowledgePage() {
   const rowMoveRef = useRef(rowMove);
   rowMoveRef.current = rowMove;
   const rowMoveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const { openPeek } = useRowPeek();
+  const peekRow = (r: any) => openPeek(`/knowledge-item/${r.id}`, `${KIND_LABELS[r.kind] ?? r.kind}: ${r.code ? r.code + ' — ' : ''}${r.title}`);
   const toggle = (id: number) => {
+    const hit = (data?.rows ?? []).find((x: any) => x.id === id);
+    if (hit) { peekRow(hit); return; }
     clearTimeout(leaveTimer.current);
     if (open !== null && open !== id) { setLeaving(open); leaveTimer.current = setTimeout(() => setLeaving(null), 260); }
     else if (open === id) { setLeaving(id); leaveTimer.current = setTimeout(() => setLeaving(null), 260); }
@@ -226,7 +233,11 @@ export function KnowledgePage() {
       <Crumbs items={[{ label: 'Knowledge Base', to: '/parameters' }, { label }]} />
       <div style={{ marginBottom: 8 }}><h1 style={{ margin: 0 }}>{label}</h1><p className="muted" style={{ margin: '4px 0 0' }}>{KIND_HELP[kind]}</p></div>
       <ModelTabs />
-      <SearchBox icon="filter" placeholder="Filter topics: code, title, cause, remedy…" value={q} onChange={(v) => set('q', v)} style={{ minWidth: 300, marginBottom: 12 }} aria-label="Search topics" />
+      <div className="row" style={{ marginBottom: 12 }}>
+        {pageNote.menu}
+        <SearchBox icon="filter" placeholder="Filter topics: code, title, cause, remedy…" value={q} onChange={(v) => set('q', v)} style={{ minWidth: 300 }} aria-label="Search topics" />
+      </div>
+      {pageNote.extras}
       <ErrorBox e={error} />
       {loading && !data ? <Loading /> : (
         <>
@@ -235,7 +246,7 @@ export function KnowledgePage() {
             <tbody>
               {data?.rows.map((r: any, rowIndex: number) => (
                 <Fragment key={r.id}>
-                  <tr onClick={() => toggle(r.id)} className={`kn-row ${open === r.id ? 'kn-open' : ''} ${rowMove?.from === r.id ? 'kn-nav-from' : ''} ${rowMove && rowMove.to === r.id ? `kn-nav-to kn-nav-${rowMove.direction}` : ''}`} aria-expanded={open === r.id}>
+                  <tr onClick={(e) => { if (!(e.target as HTMLElement).closest('a, button')) peekRow(r); }} className={`kn-row ${open === r.id ? 'kn-open' : ''} ${rowMove?.from === r.id ? 'kn-nav-from' : ''} ${rowMove && rowMove.to === r.id ? `kn-nav-to kn-nav-${rowMove.direction}` : ''}`} aria-expanded={open === r.id}>
                     <td className={rowNumberMode ? 'row-number-cell' : undefined}>{rowNumberMode && <span className="row-number-hint">{rowIndex + 1}</span>}<div className={rowNumberMode ? 'row-number-content' : undefined}>{r.brand}<div className="small-text muted"><ModelName name={r.model} brand={r.brand} /></div></div></td>
                     <td className="code">{r.code ?? <span className="faint">—</span>}{kind === 'fault' && r.kind === 'alarm' && <div className="small-text muted">Alarm</div>}</td>
                     <td>{rowMove && rowMove.to === r.id && <span className={`kn-nav-arrow ${rowMove.direction}`} aria-hidden="true">{rowMove.direction === 'down' ? <>&#8595;</> : <>&#8593;</>}</span>}<b>{r.title}</b>{r.description && <div className="small-text muted" style={{ maxWidth: 520 }}>{open === r.id ? r.description : r.description.slice(0, 120) + (r.description.length > 120 ? '…' : '')}</div>}</td>
@@ -280,7 +291,7 @@ function ManualPages({ pages, quote, quotePage, quoteRevision }: { pages: { revi
           </button>
         ))}
       </div>
-      <PageViewer overlay revisionId={cur.revision_id} page={viewPage ?? cur.page_index} highlightQuote={cur.page_index === quotePage && cur.revision_id === quoteRevision ? quote : null} onPage={setViewPage} resetShortcut resetPage={() => { setSel(0); setViewPage(pages[0]?.page_index ?? null); }} />
+      <PageViewer overlay hideQuote revisionId={cur.revision_id} page={viewPage ?? cur.page_index} highlightQuote={cur.page_index === quotePage && cur.revision_id === quoteRevision ? quote : null} onPage={setViewPage} resetShortcut resetPage={() => { setSel(0); setViewPage(pages[0]?.page_index ?? null); }} />
     </div>
   );
 }
@@ -290,4 +301,60 @@ function Slide({ open, children }: { open: boolean; children: ReactNode }) {
   const [shown, setShown] = useState(false);
   useEffect(() => { const id = requestAnimationFrame(() => setShown(open)); return () => cancelAnimationFrame(id); }, [open]);
   return <div className={`slide ${shown ? 'on' : ''}`}><div className="slide-in">{children}</div></div>;
+}
+
+/** One knowledge item (fault, wiring ...) on its own page; opened in the side drawer from the topic lists. Two tabs: Details and Manual page. */
+export function KnowledgeItemPage() {
+  const { id = '' } = useParams();
+  const { data, error, loading } = useAsync(() => get('/knowledge', { id, limit: 1 }), [id]);
+  const [tab, setTab] = useState<'details' | 'manual'>('details');
+  const [sel, setSel] = useState(0);
+  const [viewPage, setViewPage] = useState<number | null>(null);
+  useEffect(() => {
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if ((e.target as HTMLElement | null)?.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')) return;
+      const key = e.key.toLowerCase();
+      if (key === 'z') setTab('details');
+      else if (key === 'x' || key === 'c') setTab('manual');
+    };
+    window.addEventListener('keyup', onKeyUp);
+    return () => window.removeEventListener('keyup', onKeyUp);
+  }, []);
+  const r = data?.rows?.[0];
+  if (error) return <div className="page"><ErrorBox e={error} /></div>;
+  if (loading && !data) return <div className="page"><Loading /></div>;
+  if (!r) return <div className="page"><p className="empty">Topic not found.</p></div>;
+  const pages: any[] = r.pages ?? [];
+  const cur = pages[Math.min(sel, pages.length - 1)];
+  return (
+    <div className="page kn-item">
+      <div className="research-level-bar">
+        <div className="tabs research-level-tabs" role="tablist">
+          {([['details', 'Details'], ['manual', 'Manual page']] as const).map(([k, label]) => <button key={k} role="tab" aria-selected={tab === k} className={`tab ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)} title={`${label} (${k === 'details' ? 'Z' : 'X or C'})`}>{label}</button>)}
+        </div>
+        <div className="research-controls-slot" />
+      </div>
+      {tab === 'details' ? (
+        <>
+          <h1 style={{ margin: '8px 0 4px' }}>{r.code ? `${r.code} — ` : ''}{r.title}</h1>
+          <p className="small-text muted">{r.brand} <ModelName name={r.model} brand={r.brand} /> · <ImportanceBadge v={r.importance} /></p>
+          {r.description && <p>{r.description}</p>}
+          {r.cause && <p><b>Cause:</b> {r.cause}</p>}
+          {r.remedy && <p><b>Remedy:</b> {r.remedy}</p>}
+          {r.section && <p className="small-text muted">Section: {r.section}</p>}
+          {r.details && <pre className="mono small-text" style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{JSON.stringify(r.details, null, 2)}</pre>}
+        </>
+      ) : !cur ? <p className="small-text faint">No manual page is linked to this topic.</p> : (
+        <>
+          {pages.length > 1 && (
+            <div className="manual-source-pages" role="tablist" aria-label="Manual pages" style={{ margin: '8px 0' }}>
+              {pages.map((pg, i) => <button key={pg.page_index} role="tab" aria-selected={i === sel} className={i === sel ? 'primary small' : 'small'} onClick={() => { setSel(i); setViewPage(pg.page_index); }}>p.{pg.printed_page ?? pg.page_index}{pg.role === 'primary' ? ' ★' : ''}</button>)}
+            </div>
+          )}
+          <PageViewer overlay hideQuote revisionId={cur.revision_id} page={viewPage ?? cur.page_index} highlightQuote={cur.page_index === r.page_index && cur.revision_id === r.revision_id ? r.evidence_quote : null} onPage={setViewPage} resetPage={() => { setSel(0); setViewPage(pages[0]?.page_index ?? null); }} />
+        </>
+      )}
+    </div>
+  );
 }

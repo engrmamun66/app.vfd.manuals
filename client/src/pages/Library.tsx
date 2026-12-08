@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { get, post, patch, api, fmtBytes, fmtDate } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { Crumbs, ErrorBox, Loading, VerifBadge, useAsync } from '../components/ui';
+import { PageNoteTools } from '../components/PageMenu';
 import { PageViewer } from '../components/Viewer';
 import { usePageInfo } from '../components/PageTools';
 import { escSnippet } from './ModbusTools';
@@ -17,6 +18,7 @@ export function Library() {
   return (
     <div className="page">
       <Crumbs items={[{ label: 'Documentation Library' }, { label: 'Manuals' }]} />
+      <PageNoteTools title="Documentation Library" />
       <div className="row between"><h1>Documentation Library</h1></div>
       <ModelTabs />
       <ErrorBox e={error} />
@@ -54,6 +56,7 @@ export function DocumentPage() {
   return (
     <div className="page">
       <Crumbs items={[{ label: 'Documentation Library', to: '/library' }, { label: d.title }]} />
+      <PageNoteTools title="Document" />
       <h1>{d.title}</h1>
       <div className="row"><span className="badge dashed">{d.identification_status.replace('_', ' ')}</span>{d.models.map((m: any) => <Link key={m.id} to={`/model/${m.id}`} className="badge">{m.brand} {m.name} · {m.relation_status}</Link>)}</div>
       {d.notes && <details style={{ marginTop: 8 }}><summary>Extraction notes</summary><pre className="mono" style={{ whiteSpace: 'pre-wrap' }}>{d.notes}</pre></details>}
@@ -90,6 +93,7 @@ export function RevisionViewer() {
   return (
     <div className="page">
       <Crumbs items={[{ label: 'Documentation Library', to: '/library' }, { label: rev?.title ?? 'Document', to: rev ? `/library/document/${rev.document_id}` : undefined }, { label: `Page ${p}` }]} />
+      <PageNoteTools title="Manual page" />
       <div className="row" style={{ marginBottom: 8 }}>
         <form onSubmit={(e) => { e.preventDefault(); if (Number(go) > 0) nav(`/library/revision/${rid}/page/${Number(go)}${search}`); }} className="row"><label htmlFor="gp" style={{ margin: 0 }}>Go to PDF page</label><input id="gp" value={go} onChange={(e) => setGo(e.target.value)} style={{ width: 80 }} /><button className="small">Go</button></form>
         {user?.role === 'super_admin' && <button className="small" onClick={() => setEdit(!edit)}>Add record from this page</button>}

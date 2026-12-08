@@ -10,8 +10,8 @@ import { StarIcon } from '../components/icons';
 import { ImportanceBadge } from './Knowledge';
 import { useModels } from '../lib/models';
 import { useUiSettings } from '../lib/auth';
-import { CompactModal, PageMenu, SimpleTable, PageNoteBar, PageNoteModal, usePageNote, isDefaultOption, renderDefaultTextMatches } from '../components/PageMenu';
-import { Crumbs, ModelName, Tip, truncate, ErrorBox, EquivBadge, EvBadge, InfoIcon, Loading, Pager, QuoteBadge, SearchBox, Val, VerifBadge, download, useAsync, useMobileViewport } from '../components/ui';
+import { CompactModal, PageMenu, SimpleTable, PageNoteBar, PageNoteModal, PageNoteTools, usePageNote, isDefaultOption, renderDefaultTextMatches } from '../components/PageMenu';
+import { Crumbs, ModelName, Tip, truncate, ErrorBox, EquivBadge, EvBadge, InfoIcon, Loading, Pager, QuoteBadge, SearchBox, Val, VerifBadge, download, useAsync, useMobileViewport, Modal } from '../components/ui';
 import { useRowPeek } from '../components/PeekDrawer';
 import { pdfUrl } from '../components/OriginalPdfButton';
 import { usePageInfo } from '../components/PageTools';
@@ -37,6 +37,7 @@ export function Dashboard() {
   ];
   return (
     <div className="page">
+      <PageNoteTools title="Dashboard" />
       <h1>Dashboard</h1>
       <p className="muted">All figures are counted live from the database.</p>
       <div className="stat-grid">{stats.map(([l, v]) => <div className="stat" key={l}><b>{v}</b><span>{l}</span></div>)}
@@ -378,6 +379,7 @@ export function FunctionPage() {
   return (
     <div className="page">
       <Crumbs items={[{ label: 'Knowledge Base', to: '/parameters' }, { label: data.category, to: `/kb/${data.category_slug}` }, { label: data.name }]} />
+      <PageNoteTools title="Function" />
       <div className="row between" style={{ marginBottom: 8 }}>
         <h1 style={{ margin: 0 }}>{data.name} <InfoIcon title={data.name} text={data.short_description || 'No description recorded.'} /></h1>
       </div>
@@ -578,6 +580,7 @@ function ResearchFrame({ crumbs, title, subtitle, level, base, evidence, childre
     <AnnotationScope researchUrl={loc.pathname} context={{ ...contextExtra, level }}>
       <div ref={pageRef} className="page">
         <Crumbs items={crumbs} />
+        <PageNoteTools title="Details" />
         <div className="row between" style={{ marginBottom: 8 }}>
           <div><h1 style={{ marginBottom: 2 }}>{title}</h1><div className="muted">{subtitle}</div></div>
         </div>
@@ -760,6 +763,7 @@ function RegisterBody({ d, base, level, nav }: any) {
   return (
     <div className="page">
       <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Modbus', to: '/rtu-data-registers' }, { label: d.brand, to: `/rtu-data-registers?brand=${d.brand_slug}` }, { label: <ModelName name={d.model} brand={d.brand} />, to: `/model/${d.model_id}` }, { label: `Register ${d.original_address}` }, { label: level }]} />
+      <PageNoteTools title="Register" />
       <div className="row between" style={{ marginBottom: 8 }}>
         <div><h1 style={{ marginBottom: 2 }}><span className="mono">{d.original_address}</span> — {d.name} <InfoIcon title={d.name} text={d.description || 'No description recorded.'} more={`${base}/purpose`} /></h1><div className="muted">{d.brand} {d.model}</div></div>
       </div>
@@ -782,6 +786,7 @@ export function ModelPage() {
   return (
     <div className="page">
       <Crumbs items={[{ label: 'Knowledge Base', to: '/parameters' }, { label: m.brand }, { label: m.name }]} />
+      <PageNoteTools title="Model" />
       <h1>{m.brand} <ModelName name={m.name} /></h1>
       <div className="row"><span className={`badge ${m.identification_status === 'verified' ? 'solid' : 'dashed'}`}>Identification: {m.identification_status.replace('_', ' ')}</span></div>
       <h2 style={{ marginTop: 16 }}>Source documents</h2>
@@ -811,6 +816,7 @@ export function Compare() {
   return (
     <div className="page">
       <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Multi-Brand Comparison' }]} />
+      <PageNoteTools title="Multi-Brand Comparison" />
       <h1>Multi-Brand Comparison</h1>
       <div className="card alt" style={{ marginBottom: 12 }}>
         <b>Select 2–10 models</b>
@@ -853,13 +859,47 @@ export function Compare() {
 }
 
 // ============ Register explorer ============
+/** Simple view of the register list: address, name and access only. */
+function SimpleRegisterTable({ rows, onOpen, rowNumbers = false }: { rows: any[]; onOpen: (r: any) => void; rowNumbers?: boolean }) {
+  return (
+    <table className="cv-table">
+      <thead><tr><th>Address</th><th>Name</th><th>Access</th></tr></thead>
+      <tbody>
+        {rows.map((r, i) => (
+          <tr key={r.id} style={{ cursor: 'pointer' }} onClick={() => onOpen(r)}>
+            <td className={`code ${rowNumbers ? 'row-number-cell' : ''}`}>{rowNumbers && <span className="row-number-hint">{i + 1}</span>}{r.original_address}</td>
+            <td>{r.name ?? <Val v={null} />}</td>
+            <td><Val v={r.access} /></td>
+          </tr>
+        ))}
+        {!rows.length && <tr><td colSpan={3} className="empty">No registers on this page.</td></tr>}
+      </tbody>
+    </table>
+  );
+}
+
 export function Registers() {
   const { peekClick, openPeek, currentPeek } = useRowPeek();
   const [sp, setSp] = useSearchParams();
   const q = Object.fromEntries(sp.entries());
   const { selected } = useModels();
   const { showVerification, showVerificationCol, showExportCsv, showExportJson, accessButtons } = useUiSettings();
-  const { data, error, loading } = useAsync(() => get('/registers', { ...q, verification: showVerification ? q.verification : undefined, model: selected, page: q.page || 1, limit: 100 }), [sp.toString(), selected, showVerification]);
+  const orderScope = `${window.location.pathname}|${selected ?? ''}`;
+  const { data, error, loading, setData } = useAsync(() => get('/registers', { ...q, verification: showVerification ? q.verification : undefined, model: selected, page: q.page || 1, limit: 100, order_scope: orderScope }), [sp.toString(), selected, showVerification]);
+  const [sorting, setSorting] = useState(false);
+  const [compactOpen, setCompactOpen] = useState(false);
+  const [simple, setSimple] = useState(() => { try { return localStorage.getItem('regs_simple') === '1'; } catch { return false; } });
+  const setSimpleView = (v: boolean) => { setSimple(v); try { localStorage.setItem('regs_simple', v ? '1' : '0'); } catch { /* ignore */ } };
+  const moveRow = (i: number, d: number) => {
+    if (!data) return;
+    const rows = [...data.rows];
+    const j = i + d;
+    if (j < 0 || j >= rows.length) return;
+    [rows[i], rows[j]] = [rows[j], rows[i]];
+    setData({ ...data, rows });
+    put('/me/register-order', { scope: orderScope, offset: (data.page - 1) * data.limit, ids: rows.map((x: any) => x.id) }).catch(() => toast('Could not save the order', 'error'));
+  };
+  const openRegister = (row: any) => openPeek(`/register/${row.id}`, `${row.original_address}${row.name ? ' — ' + row.name : ''}`);
   const { settings } = useAuth();
   const split = !!settings?.split_view?.enabled;
   const [preview, setPreview] = useState<number | null>(null);
@@ -925,6 +965,29 @@ export function Registers() {
     return () => { window.removeEventListener('keydown', onKey, true); clearDigits(); window.clearTimeout(hideTimer.current); };
   }, []);
   const set = (k: string, v: string) => { const n = new URLSearchParams(sp); v ? n.set(k, v) : n.delete(k); n.delete('page'); setSp(n, { replace: true }); };
+  const pagePath = useLocation().pathname;
+  const note = usePageNote(pagePath);
+  const [noteOpen, setNoteOpen] = useState(false);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey) return;
+      if ((e.target as HTMLElement | null)?.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')) return;
+      if (e.code === 'KeyE') { e.preventDefault(); setNoteOpen(true); }
+      else if (e.code === 'KeyS') { e.preventDefault(); setSorting(true); }
+      else if (e.code === 'KeyC') { e.preventDefault(); setCompactOpen((o) => !o); }
+      else if (e.code === 'KeyV') { e.preventDefault(); setSimpleView(!simpleRef.current); }
+    };
+    document.addEventListener('keydown', k);
+    return () => document.removeEventListener('keydown', k);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const simpleRef = useRef(simple);
+  simpleRef.current = simple;
+  useEffect(() => {
+    if (!sorting) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setSorting(false); };
+    document.addEventListener('keydown', esc);
+    return () => document.removeEventListener('keydown', esc);
+  }, [sorting]);
   return (
     <div className="page">
       <Crumbs items={[{ label: 'Modbus & RS485' }, { label: 'RTU - Data Registers' }]} />
@@ -932,6 +995,8 @@ export function Registers() {
       <ModelTabs />
       <SplitView enabled={split} leftTitle="Registers" rightTitle="Record preview" right={<RecordPreview kind="register" id={preview} />} left={<>
       <div className="row" style={{ marginBottom: 12 }}>
+        {sorting && <button type="button" className="small primary" style={{ order: 98, marginLeft: 'auto' }} onClick={() => setSorting(false)}>Done</button>}
+        {!sorting && <span style={{ order: 99, marginLeft: 'auto' }}><PageMenu hasNote={!!note.html} onNote={() => setNoteOpen(true)} onCompact={() => setCompactOpen(true)} onSort={() => setSorting(true)} simpleOn={simple} onSimple={setSimpleView} /></span>}
         <SearchBox icon="filter" placeholder="Filter this list: address (2103, 0x2103, 40100) or name…" value={q.q ?? ''} onChange={(v) => set('q', v)} style={{ minWidth: 340 }} aria-label="Search registers" />
         {accessButtons && <div className="star-group" role="radiogroup" aria-label="Access">{([['', 'All'], ['Read', 'Read'], ['Write', 'Write']] as [string, string][]).map(([v, l]) => <button key={v} role="radio" aria-checked={(q.access ?? '') === v} className={(q.access ?? '') === v ? 'active' : ''} onClick={() => set('access', v)}>{l}</button>)}</div>}
         {!accessButtons && <select className="ctl" value={q.access ?? ''} onChange={(e) => set('access', e.target.value)} aria-label="Access"><option value="">Read / Write</option><option>Read</option><option>Write</option></select>}
@@ -939,14 +1004,19 @@ export function Registers() {
       </div>
       <p className="muted small-text">Search matches only addresses present in the database (original text and stored mathematical conversions).</p>
       <ErrorBox e={error} />
-      {loading && !data ? <Loading /> : (<>
-        <div className="table-wrap"><table><thead><tr><th>Brand / Model</th><th>Original address</th><th>Math. conversion</th><th>Name</th><th>FC</th><th>Access</th><th>Type</th><th>Scaling</th>{showVerificationCol && <th>Verification</th>}<th>Action</th></tr></thead>
+      <PageNoteBar html={note.html} onEdit={() => setNoteOpen(true)} />
+      {noteOpen && <PageNoteModal path={pagePath} title="RTU - Data Registers" initial={note.html} onClose={() => setNoteOpen(false)} onSaved={note.setHtml} />}
+      {compactOpen && <Modal title="Simple view" onClose={() => setCompactOpen(false)} wide tall><div className="table-wrap cv-modal-table-wrap" style={{ maxHeight: 'calc(100vh - 130px)', overflowY: 'auto', overflowX: 'hidden' }}><SimpleRegisterTable rows={data?.rows ?? []} onOpen={openRegister} /></div></Modal>}
+      {loading && !data ? <Loading /> : simple && !sorting ? (
+        <div className="table-wrap"><SimpleRegisterTable rows={data?.rows ?? []} onOpen={openRegister} rowNumbers={rowNumberMode} /></div>
+      ) : (<>
+        <div className="table-wrap"><table><thead><tr>{sorting && <th aria-label="Move" style={{ width: 64 }}>Move</th>}<th>Brand / Model</th><th>Original address</th><th>Math. conversion</th><th>Name</th><th>FC</th><th>Access</th><th>Type</th><th>Scaling</th>{showVerificationCol && <th>Verification</th>}<th>Action</th></tr></thead>
           <tbody>{data?.rows.map((r: any, rowIndex: number) => (
-            <tr key={r.id} className={split && preview === r.id ? 'sel' : ''} style={{ cursor: 'pointer' }} onClick={(e) => { if (split) { if (!(e.target as HTMLElement).closest('a')) setPreview(r.id); } else peekClick(e, `/register/${r.id}`, `${r.original_address}${r.name ? ' — ' + r.name : ''}`); }}><td className={rowNumberMode ? 'row-number-cell' : undefined}>{rowNumberMode && <span className="row-number-hint">{rowIndex + 1}</span>}<div className={rowNumberMode ? 'row-number-content' : undefined}>{r.brand}<div className="small-text muted"><ModelName name={r.model} brand={r.brand} /></div></div></td>
+            <tr key={r.id} className={split && preview === r.id ? 'sel' : ''} style={{ cursor: sorting ? 'default' : 'pointer' }} onClick={(e) => { if (sorting) return; if (split) { if (!(e.target as HTMLElement).closest('a')) setPreview(r.id); } else peekClick(e, `/register/${r.id}`, `${r.original_address}${r.name ? ' — ' + r.name : ''}`); }}>{sorting && <td className="sort-cell"><button type="button" className="small icon-only" disabled={rowIndex === 0} aria-label="Move up" title="Move up" onClick={() => moveRow(rowIndex, -1)}>▲</button><button type="button" className="small icon-only" disabled={rowIndex >= (data?.rows.length ?? 0) - 1} aria-label="Move down" title="Move down" onClick={() => moveRow(rowIndex, 1)}>▼</button></td>}<td className={rowNumberMode ? 'row-number-cell' : undefined}>{rowNumberMode && <span className="row-number-hint">{rowIndex + 1}</span>}<div className={rowNumberMode ? 'row-number-content' : undefined}>{r.brand}<div className="small-text muted"><ModelName name={r.model} brand={r.brand} /></div></div></td>
               <td className="code"><Link to={`/register/${r.id}`} onClick={(e) => { if (split) { e.preventDefault(); setPreview(r.id); } }}>{r.original_address}</Link><div className="small-text faint">{r.address_format ?? ''}</div></td>
               <td className="code small-text">{r.conversions.length ? r.conversions.map((c: any) => <div key={c.representation}>{c.representation}: {c.value}</div>) : <span className="faint">—</span>}</td>
               <td>{r.name}{r.function_name && <div className="small-text muted">{r.function_name}</div>}</td><td className="code"><Val v={r.function_codes} /></td><td><Val v={r.access} /></td><td><Val v={r.data_type} /></td><td><Val v={r.scaling} /></td>{showVerificationCol && <td><VerifBadge s={r.verification_status} /></td>}<td><ManualButton rowId={`r${r.id}`} manual={r.manual} /></td></tr>))}
-            {!data?.rows.length && <tr><td colSpan={showVerificationCol ? 10 : 9} className="empty">No registers match.</td></tr>}</tbody></table></div>
+            {!data?.rows.length && <tr><td colSpan={(showVerificationCol ? 10 : 9) + (sorting ? 1 : 0)} className="empty">No registers match.</td></tr>}</tbody></table></div>
         {data && <Pager page={data.page} limit={data.limit} total={data.total} onPage={(p) => { const n = new URLSearchParams(sp); n.set('page', String(p)); setSp(n); }} />}</>)}
       </>} />
     </div>

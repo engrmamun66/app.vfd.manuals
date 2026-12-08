@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { get } from '../lib/api';
+import { get, put } from '../lib/api';
+import { toast } from '../components/toast';
 import { Crumbs, InfoIcon, useAsync, ModelName } from '../components/ui';
+import { PageNoteTools, usePageNoteUi, CompactModal, SimpleTable } from '../components/PageMenu';
 import { useRowPeek } from '../components/PeekDrawer';
 import { ModelTabs } from '../components/ModelTabs';
 import { useModels } from '../lib/models';
@@ -27,6 +29,7 @@ export function AddressConverter() {
   return (
     <div className="page">
       <Crumbs items={[{ label: 'Modbus & RS485' }, { label: 'Address Converter' }]} />
+      <PageNoteTools title="Address Converter" />
       <h1>Modbus Address Converter</h1>
       <p className="muted prose">Performs <b>mathematical base conversion only</b>. It does not decide that a result is a valid PLC address, a 3xxxx/4xxxx reference, or a zero- or one-based register — that depends on the specific drive communication manual and the PLC instruction used.</p>
       <div className="grid2">
@@ -67,9 +70,43 @@ export function AddressConverter() {
 export function CommSettings() {
   const { peekClick, openPeek, currentPeek } = useRowPeek();
   const { showVerificationCol } = useUiSettings();
-  const { data } = useAsync(() => get('/parameters', { category: 'modbus-rs485', limit: 500 }), []);
   const { selected } = useModels();
+  const orderScope = `${window.location.pathname}|${selected ?? ''}`;
+  const { data, setData } = useAsync(() => get('/parameters', { category: 'modbus-rs485', limit: 500, order_scope: orderScope }), [selected]);
+  const [sorting, setSorting] = useState(false);
+  const [compactOpen, setCompactOpen] = useState(false);
+  const [simple, setSimple] = useState(() => { try { return localStorage.getItem('commset_simple') === '1'; } catch { return false; } });
+  const setSimpleView = (v: boolean) => { setSimple(v); try { localStorage.setItem('commset_simple', v ? '1' : '0'); } catch { /* ignore */ } };
+  const simpleRef = useRef(simple);
+  simpleRef.current = simple;
+  const pageNote = usePageNoteUi('Communication Settings', { onCompact: () => setCompactOpen(true), onSort: () => setSorting(true), simpleOn: simple, onSimple: setSimpleView });
   const rows = data?.rows.filter((p: any) => selected == null || p.model_id === selected) ?? [];
+  const moveRow = (i: number, d: number) => {
+    const j = i + d;
+    if (!data || j < 0 || j >= rows.length) return;
+    const moved = [...rows];
+    [moved[i], moved[j]] = [moved[j], moved[i]];
+    const rest = data.rows.filter((p: any) => !(selected == null || p.model_id === selected));
+    setData({ ...data, rows: [...moved, ...rest] });
+    put('/me/param-order', { scope: orderScope, offset: 0, ids: moved.map((x: any) => x.id) }).catch(() => toast('Could not save the order', 'error'));
+  };
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey) return;
+      if ((e.target as HTMLElement | null)?.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')) return;
+      if (e.code === 'KeyS') { e.preventDefault(); setSorting(true); }
+      else if (e.code === 'KeyC') { e.preventDefault(); setCompactOpen((o) => !o); }
+      else if (e.code === 'KeyV') { e.preventDefault(); setSimpleView(!simpleRef.current); }
+    };
+    document.addEventListener('keydown', k);
+    return () => document.removeEventListener('keydown', k);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!sorting) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setSorting(false); };
+    document.addEventListener('keydown', esc);
+    return () => document.removeEventListener('keydown', esc);
+  }, [sorting]);
   const [rowNumberMode, setRowNumberMode] = useState(false);
   const rowNumberModeRef = useRef(false);
   rowNumberModeRef.current = rowNumberMode;
@@ -134,13 +171,16 @@ export function CommSettings() {
   return (
     <div className="page">
       <Crumbs items={[{ label: 'Modbus & RS485' }, { label: 'Communication Settings' }]} />
+      {pageNote.extras}
+      {compactOpen && <CompactModal rows={rows} onClose={() => setCompactOpen(false)} />}
       <div className="row between" style={{ marginBottom: 8 }}><h1 style={{ margin: 0 }}>Communication Settings</h1></div>
       <p className="muted">Slave address, baud rate, parity/stop bits, timeouts and loss behavior — only parameters from approved records.</p>
       <ModelTabs />
-      <div className="table-wrap"><table><thead><tr><th>Function</th><th>Brand / Model</th><th>Code</th><th>Name</th><th>Default</th><th>Range</th>{showVerificationCol && <th>Verification</th>}</tr></thead><tbody>
-        {rows.map((p: any, rowIndex: number) => <tr key={p.id} style={{ cursor: 'pointer' }} onClick={(e) => peekClick(e, `/parameter/${p.id}`, `${p.code}${p.name ? ' — ' + p.name : ''}`)}><td className={rowNumberMode ? 'row-number-cell' : undefined}>{rowNumberMode && <span className="row-number-hint">{rowIndex + 1}</span>}<div className={rowNumberMode ? 'row-number-content' : undefined}>{p.function_name ?? '—'}</div></td><td>{p.brand} <span className="muted"><ModelName name={p.model} /></span></td><td className="code"><Link to={`/parameter/${p.id}`}>{p.code}</Link></td><td>{p.name}</td><td>{p.default_value ?? <span className="faint">Not Documented</span>}</td><td>{p.min_value || p.max_value ? `${p.min_value ?? '?'} … ${p.max_value ?? '?'}` : <span className="faint">Not Documented</span>}</td>{showVerificationCol && <td><span className="badge dashed">{p.verification_status}</span></td>}</tr>)}
-        {!rows.length && <tr><td colSpan={showVerificationCol ? 7 : 6} className="empty">No communication parameters approved yet.</td></tr>}
-      </tbody></table></div>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', margin: '8px 0' }}>{sorting ? <button type="button" className="small primary" onClick={() => setSorting(false)}>Done</button> : pageNote.menu}</div>
+      {simple && !sorting ? <div className="table-wrap"><SimpleTable rows={rows} renderCode={(r) => <Link to={`/parameter/${r.id}`}>{r.code}</Link>} /></div> : <div className="table-wrap"><table><thead><tr>{sorting && <th aria-label="Move" style={{ width: 64 }}>Move</th>}<th>Function</th><th>Brand / Model</th><th>Code</th><th>Name</th><th>Default</th><th>Range</th>{showVerificationCol && <th>Verification</th>}</tr></thead><tbody>
+        {rows.map((p: any, rowIndex: number) => <tr key={p.id} style={{ cursor: sorting ? 'default' : 'pointer' }} onClick={(e) => !sorting && peekClick(e, `/parameter/${p.id}`, `${p.code}${p.name ? ' — ' + p.name : ''}`)}>{sorting && <td className="sort-cell"><button type="button" className="small icon-only" disabled={rowIndex === 0} aria-label="Move up" title="Move up" onClick={() => moveRow(rowIndex, -1)}>▲</button><button type="button" className="small icon-only" disabled={rowIndex >= rows.length - 1} aria-label="Move down" title="Move down" onClick={() => moveRow(rowIndex, 1)}>▼</button></td>}<td className={rowNumberMode ? 'row-number-cell' : undefined}>{rowNumberMode && <span className="row-number-hint">{rowIndex + 1}</span>}<div className={rowNumberMode ? 'row-number-content' : undefined}>{p.function_name ?? '—'}</div></td><td>{p.brand} <span className="muted"><ModelName name={p.model} /></span></td><td className="code"><Link to={`/parameter/${p.id}`}>{p.code}</Link></td><td>{p.name}</td><td>{p.default_value ?? <span className="faint">Not Documented</span>}</td><td>{p.min_value || p.max_value ? `${p.min_value ?? '?'} … ${p.max_value ?? '?'}` : <span className="faint">Not Documented</span>}</td>{showVerificationCol && <td><span className="badge dashed">{p.verification_status}</span></td>}</tr>)}
+        {!rows.length && <tr><td colSpan={(showVerificationCol ? 7 : 6) + (sorting ? 1 : 0)} className="empty">No communication parameters approved yet.</td></tr>}
+      </tbody></table></div>}
     </div>
   );
 }

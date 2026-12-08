@@ -167,7 +167,7 @@ function ManualPageThumbnail({ revisionId, page, selected, selectedRef, loadImag
 const pageViewerKeyStack: symbol[] = [];
 
 /** Original manufacturer page: image (zoom/pan) and extracted text (annotatable). Never replaces the image with OCR. */
-export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuote, compact, overlay, inModal, headSlot, resetShortcut, resetPage, closeFull }: { revisionId: number; page: number; onPage?: (p: number) => void; quoteMatch?: string | null; highlightQuote?: string | null; compact?: boolean; overlay?: boolean; inModal?: boolean; headSlot?: HTMLElement | null; resetShortcut?: boolean; resetPage?: () => void; closeFull?: () => void }) {
+export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuote, compact, overlay, inModal, headSlot, resetShortcut, resetPage, closeFull, hideQuote }: { hideQuote?: boolean; revisionId: number; page: number; onPage?: (p: number) => void; quoteMatch?: string | null; highlightQuote?: string | null; compact?: boolean; overlay?: boolean; inModal?: boolean; headSlot?: HTMLElement | null; resetShortcut?: boolean; resetPage?: () => void; closeFull?: () => void }) {
   const mobile = useMobileViewport();
   const [full, setFull] = useState(false);
   const { textMappingLocked, highlightLocked } = usePremium(); // Super Admin sets these in Premium Settings
@@ -475,7 +475,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   const imgSrc = `/api/revisions/${revisionId}/pages/${page}/image?scale=${scale}`;
   const imgLoaded = loadedSrc === imgSrc;
   const headerEl = (<>
-  {!compact && <div className="row between" style={{ marginBottom: 8 }}>
+  {!compact && !hideQuote && <div className="row between" style={{ marginBottom: 8 }}>
     <div>
       <b>{rev.title}</b>
       {!inModal && <div className="pv-page-meta">
@@ -486,7 +486,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   </div>}
   </>);
   const quoteEl = (<>
-  {highlightQuote && !compact && (
+  {highlightQuote && !compact && !hideQuote && (
     <details className="evidence-quote" title="Text recorded as evidence for this value"><summary className="faint" style={{ cursor: 'pointer' }}>Evidence quote</summary><div className="pv-quote-pop">{highlightQuote}</div></details>
   )}
   </>);

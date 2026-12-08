@@ -363,6 +363,7 @@ kbRouter.get(
       for (const k of kindList) oneOf(k, 'kind', KNOWLEDGE_KINDS);
       if (kindList.length) (where.push(`k.kind IN (${kindList.map(() => '?').join(',')})`), args.push(...kindList));
     }
+    if (req.query.id && Number.isInteger(Number(req.query.id))) (where.push('k.id = ?'), args.push(Number(req.query.id)));
     if (req.query.verification) (where.push('k.verification_status = ?'), args.push(String(req.query.verification)));
     if (req.query.importance) (where.push('k.importance = ?'), args.push(String(req.query.importance)));
     if (req.query.q) {
@@ -683,15 +684,18 @@ kbRouter.get(
       args.push(like, like, like, like, like);
     }
     const total = (db.prepare(`SELECT COUNT(*) c ${REG_FROM} WHERE ${where.join(' AND ')}`).get(...args) as { c: number }).c;
+    // the user's own order (Sort data): positioned rows first, the rest in the default order
+    const scope = typeof q.order_scope === 'string' ? q.order_scope.slice(0, 200) : '';
+    const own = !!(scope && req.user);
     const rows = db
       .prepare(
         `SELECT r.id, r.name, r.original_address, r.address_format, r.register_type, r.function_codes, r.access, r.data_type, r.scaling, r.unit, r.verification_status, r.evidence_status,
            m.id model_id, m.name model, b.name brand, b.slug brand_slug, f.slug function_slug, f.name function_name,
            (SELECT json_group_array(json_object('representation', representation, 'value', value, 'method', method)) FROM modbus_address_conversions mc WHERE mc.register_id = r.id) conversions_json,
            (SELECT json_object('revision_id', sr.revision_id, 'page', sr.page_index, 'quote', sr.extracted_text) FROM evidence_records e JOIN source_references sr ON sr.id=e.source_reference_id WHERE e.entity_type='modbus_register' AND e.entity_id=r.id ORDER BY e.id LIMIT 1) manual_json
-         ${REG_FROM} WHERE ${where.join(' AND ')} ORDER BY b.name, m.name, ${cdOrder('cdr')}, r.original_address LIMIT ? OFFSET ?`,
+         ${REG_FROM} ${own ? 'LEFT JOIN user_register_order uro ON uro.user_id = ? AND uro.scope = ? AND uro.register_id = r.id' : ''} WHERE ${where.join(' AND ')} ORDER BY ${own ? 'uro.pos IS NULL, uro.pos, ' : ''}b.name, m.name, ${cdOrder('cdr')}, r.original_address LIMIT ? OFFSET ?`,
       )
-      .all(...args, limit, offset)
+      .all(...(own ? [req.user!.id, scope] : []), ...args, limit, offset)
       .map((r: any) => ({ ...r, conversions: parseJson(r.conversions_json, []), conversions_json: undefined, manual: parseJson(r.manual_json, null), manual_json: undefined }));
     res.json({ total, page, limit, rows });
   }),

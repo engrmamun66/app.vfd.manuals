@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { del, get, patch, post } from '../lib/api';
 import { Crumbs, ErrorBox, Loading, Pager, useAsync } from '../components/ui';
+import { PageNoteTools, usePageNoteUi } from '../components/PageMenu';
 import { FolderSelect, type FolderRow } from '../components/FolderTree';
 import { FolderSidebar, type FolderSel } from '../components/FolderSidebar';
 import { toast } from '../components/toast';
@@ -9,6 +10,7 @@ import { COLORS, VisibilitySwitch, annUrl, type Ann } from '../components/Annota
 import { confirmDialog } from '../components/dialogs';
 
 export function AnnotationsPage() {
+  const pageNote = usePageNoteUi('My Annotations');
   const nav = useNavigate();
   const [tab, setTab] = useState<'mine' | 'public' | 'trash'>('mine');
   const [f, setF] = useState<Record<string, string>>({});
@@ -30,7 +32,8 @@ export function AnnotationsPage() {
   const set = (k: string, v: string) => setF({ ...f, [k]: v });
   return (
     <div className="page">
-      <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'My Annotations' }]} />
+      <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'My Annotations' }]} />
+      {tab === 'public' && <PageNoteTools title="My Annotations" />}
       <h1>My Annotations</h1>
       <div className="tabs">
         <button className={`tab ${tab === 'mine' ? 'active' : ''}`} onClick={() => setTab('mine')}>My annotations</button>
@@ -45,8 +48,10 @@ export function AnnotationsPage() {
           <select value={f.visibility ?? ''} onChange={(e) => set('visibility', e.target.value)} aria-label="Visibility"><option value="">Public + private</option><option value="private">Private</option><option value="public">Public</option></select>
           <select value={f.entityType ?? ''} onChange={(e) => set('entityType', e.target.value)} aria-label="Topic"><option value="">Any topic</option><option value="parameter">Parameter</option><option value="modbus_register">Modbus register</option><option value="document_page">Document page</option></select>
           <label style={{ display: 'inline-flex', gap: 5, margin: 0 }}><input type="checkbox" checked={f.reattach === '1'} onChange={(e) => set('reattach', e.target.checked ? '1' : '')} /> Needs reattachment</label>
+          {pageNote.menu}
         </div>
       )}
+      {tab !== 'public' && pageNote.extras}
       <ErrorBox e={err} />
       <div style={tab === 'mine' ? { display: 'grid', gridTemplateColumns: 'minmax(220px, 300px) 1fr', gap: 18, alignItems: 'start' } : undefined}>
         {tab === 'mine' && folders && (

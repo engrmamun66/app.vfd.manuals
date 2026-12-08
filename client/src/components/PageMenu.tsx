@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { get, put } from '../lib/api';
 import { Modal, ErrorBox } from './ui';
 import { toast } from './toast';
@@ -17,7 +18,7 @@ export function usePageNote(path: string) {
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
 
 /** Hamburger menu on list pages: opens on hover and on click. */
-export function PageMenu({ hasNote, onCompact, onNote, onSort, simpleOn, onSimple }: { hasNote: boolean; onCompact: () => void; onNote: () => void; onSort?: () => void; simpleOn?: boolean; onSimple?: (v: boolean) => void }) {
+export function PageMenu({ hasNote, onCompact, onNote, onSort, simpleOn, onSimple }: { hasNote: boolean; onCompact?: () => void; onNote: () => void; onSort?: () => void; simpleOn?: boolean; onSimple?: (v: boolean) => void }) {
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
   const [mobilePlacement, setMobilePlacement] = useState<{ up: boolean; maxHeight: number } | null>(null);
@@ -72,10 +73,10 @@ export function PageMenu({ hasNote, onCompact, onNote, onSort, simpleOn, onSimpl
               Sort page data<kbd className="pm-key">{isMac ? '⌥ S' : 'Alt + S'}</kbd>
             </button>
           )}
-          <button type="button" className="pm-item" role="menuitem" onClick={() => { shut(); onCompact(); }}>
+          {onCompact && <button type="button" className="pm-item" role="menuitem" onClick={() => { shut(); onCompact(); }}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M9 4v16" /></svg>
             Simple view<kbd className="pm-key">{isMac ? '⌥ C' : 'Alt + C'}</kbd>
-          </button>
+          </button>}
           {onSimple && (
             <label className="pm-item" role="menuitemcheckbox" aria-checked={!!simpleOn}>
               <input type="checkbox" checked={!!simpleOn} onChange={(e) => onSimple(e.target.checked)} />
@@ -256,5 +257,42 @@ export function CompactModal({ rows, onClose, onOpenSidebar, activeId }: { rows:
         <SimpleTable rows={rows} onOpenSidebar={onOpenSidebar} activeId={activeId} />
       </div>
     </Modal>
+  );
+}
+
+/** Page note state for pages that put the Page Menu button inside their own filter row: `menu` goes at the right end of that row, `extras` (note bar + editor) below it. */
+export function usePageNoteUi(title: string, menuProps?: Omit<Parameters<typeof PageMenu>[0], 'hasNote' | 'onNote'>) {
+  const path = useLocation().pathname;
+  const note = usePageNote(path);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.code !== 'KeyE') return;
+      if ((e.target as HTMLElement | null)?.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')) return;
+      e.preventDefault(); setOpen(true);
+    };
+    document.addEventListener('keydown', k);
+    return () => document.removeEventListener('keydown', k);
+  }, []);
+  const embed = document.documentElement.classList.contains('embed');
+  const menu = embed ? null : <span style={{ order: 99, marginLeft: 'auto' }}><PageMenu {...menuProps} hasNote={!!note.html} onNote={() => setOpen(true)} /></span>;
+  const extras = embed ? null : (
+    <>
+      <PageNoteBar html={note.html} onEdit={() => setOpen(true)} />
+      {open && <PageNoteModal path={path} title={title} initial={note.html} onClose={() => setOpen(false)} onSaved={note.setHtml} />}
+    </>
+  );
+  return { menu, extras };
+}
+
+/** Page Menu on its own row (right aligned) with its note bar and editor, for pages without a filter row. Place it right below the breadcrumb. */
+export function PageNoteTools({ title }: { title: string }) {
+  const { menu, extras } = usePageNoteUi(title);
+  if (!menu) return null;
+  return (
+    <>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>{menu}</div>
+      {extras}
+    </>
   );
 }

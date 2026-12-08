@@ -1195,4 +1195,16 @@ ALTER TABLE users ADD COLUMN is_advisor INTEGER NOT NULL DEFAULT 0 CHECK (is_adv
     sql: '',
     run: mapFunctions('toshiba-vf-s15.json'),
   },
+  {
+    version: 44,
+    name: 'user_register_order',
+    // a user's own row order on the RTU - Data Registers page (scope = page + model); rows without a position follow the default order
+    sql: `CREATE TABLE IF NOT EXISTS user_register_order (
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      scope TEXT NOT NULL,
+      register_id INTEGER NOT NULL REFERENCES modbus_registers(id) ON DELETE CASCADE,
+      pos INTEGER NOT NULL,
+      PRIMARY KEY (user_id, scope, register_id)
+    );`,
+  },
 ];

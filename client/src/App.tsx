@@ -5,7 +5,7 @@ import { AuthProvider, useAuth, useUiSettings } from './lib/auth';
 import { escSnippet, AddressConverter, CommSettings } from './pages/ModbusTools';
 import { ChangePassword, Login, LoginLink, Register } from './pages/AuthPages';
 import { Compare, Dashboard, FunctionPage, ModelPage, ParameterResearch, Parameters, RegisterResearch, Registers, ResolveEntity } from './pages/KB';
-import { KnowledgePage } from './pages/Knowledge';
+import { KnowledgePage, KnowledgeItemPage } from './pages/Knowledge';
 import { BookmarksPage } from './pages/Bookmarks';
 import { PremiumProvider, usePremium } from './lib/premium';
 import { ADMIN_HOME, adminSections, isAdminPath, mainSections } from './lib/nav';
@@ -633,6 +633,7 @@ export default function App() {
         <Route path="/my/:id" element={<MyCategoryRoute />} />
         <Route path="/knowledge" element={<Navigate to="/knowledge/fault" replace />} />
         <Route path="/knowledge/:kind" element={<KnowledgePage />} />
+        <Route path="/knowledge-item/:id" element={<KnowledgeItemPage />} />
         <Route path="/function/:slug" element={<FunctionPage />} />
         <Route path="/model/:id" element={<ModelPage />} />
         <Route path="/parameter/:id" element={<ResolveEntity kind="parameter" />} />
