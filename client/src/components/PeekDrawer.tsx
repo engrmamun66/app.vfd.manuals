@@ -18,7 +18,7 @@ export function PeekDrawer({ to, title, items, index, selectedModel, onClose, on
   const brand = titleModel?.brand.trim();
   const modelName = titleModel ? modelLabel(titleModel).trim() : '';
   const modelPrefix = brand && modelName
-    ? `${brand.toLocaleLowerCase() === modelName.toLocaleLowerCase() ? brand : `${brand} ${modelName}`} :: `
+    ? `${modelName.toLocaleLowerCase().startsWith(brand.toLocaleLowerCase()) ? modelName : `${brand} ${modelName}`} :: `
     : '';
   const sidebarTitle = `${modelPrefix}${title ?? 'Preview'}`;
   const [closing, close] = useAnimatedClose(onClose);
@@ -26,6 +26,7 @@ export function PeekDrawer({ to, title, items, index, selectedModel, onClose, on
   const [dragging, setDragging] = useState(false);
   const [frameLoading, setFrameLoading] = useState(true);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const tabLabelRef = useRef<string | null>(null); // the record tab (Details / Explanation / Manual page) last chosen; kept until the drawer closes
   const closeRef = useRef(close);
   closeRef.current = close;
   const widthRef = useRef(width);
@@ -40,7 +41,7 @@ export function PeekDrawer({ to, title, items, index, selectedModel, onClose, on
     return true;
   };
   const handleNavigationKey = (e: KeyboardEvent) => {
-    if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.repeat || !e.shiftKey) return; // Shift + Arrow Up/Down or W/S moves to the previous/next row; the plain keys scroll the page
     const target = e.target as HTMLElement | null;
     if (target?.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')) return;
     const key = e.key.toLowerCase();
@@ -76,14 +77,15 @@ export function PeekDrawer({ to, title, items, index, selectedModel, onClose, on
     const win = iframeRef.current?.contentWindow;
     if (!doc || !win) return false;
     const tabs = Array.from(doc.querySelectorAll<HTMLButtonElement>('.page .tabs[role="tablist"] > button[role="tab"]'));
-    if (tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true') !== 2) return false;
+    const activeTab = tabs.find((tab) => tab.getAttribute('aria-selected') === 'true');
+    if (activeTab?.textContent?.trim() !== 'Manual page') return false; // matched by name: the Knowledge item drawer has only two tabs
     const verticalKey = e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key.toLowerCase() === 'w' || e.key.toLowerCase() === 's';
     const key = e.key.toLowerCase();
     if (e.ctrlKey || e.metaKey) return false;
     if (!e.ctrlKey && !e.metaKey && (key === 't' || key === 'b')) {
       e.preventDefault();
       e.stopImmediatePropagation();
-      const manualViewport = doc.querySelector<HTMLElement>('.page-img-wrap');
+      const manualViewport = doc.querySelector<HTMLElement>('.pv-page-image-scroll.relative') ?? doc.querySelector<HTMLElement>('.page-img-wrap');
       const distance = Math.max(120, (manualViewport?.clientHeight ?? win.innerHeight) * 0.75);
       const behavior: ScrollBehavior = win.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
       if (manualViewport) manualViewport.scrollBy({ top: key === 'b' ? distance : -distance, behavior });
@@ -158,6 +160,24 @@ export function PeekDrawer({ to, title, items, index, selectedModel, onClose, on
             if (doc) {
               doc.addEventListener('keydown', handleManualPageKey, true);
               doc.addEventListener('keydown', handleNavigationKey, true);
+              const tabSel = '.research-level-tabs > button[role="tab"]';
+              doc.addEventListener('click', (ev) => {
+                const tab = (ev.target as HTMLElement | null)?.closest?.(tabSel);
+                if (tab) tabLabelRef.current = tab.textContent?.trim() ?? null;
+              }, true);
+              const wanted = tabLabelRef.current;
+              if (wanted) { // the record loads after the page shell: wait for its tabs, then open the remembered one
+                let tries = 0;
+                const timer = window.setInterval(() => {
+                  tries += 1;
+                  const tabs = Array.from(doc.querySelectorAll<HTMLButtonElement>(tabSel));
+                  if (tabs.length) {
+                    window.clearInterval(timer);
+                    const hit = tabs.find((t) => t.textContent?.trim() === wanted);
+                    if (hit && hit.getAttribute('aria-selected') !== 'true') hit.click();
+                  } else if (tries > 50) window.clearInterval(timer);
+                }, 100);
+              }
               doc.addEventListener('keydown', (event) => {
                 if (event.key !== 'Escape' || doc.querySelector('[role="dialog"], .modal-bg, .fs-modal')) return;
                 event.preventDefault();

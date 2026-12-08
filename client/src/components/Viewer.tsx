@@ -201,8 +201,12 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
     setTabState(t);
     if (onPageRoute) navigate({ pathname: loc.pathname, search: t === 'text' ? '?tab=text' : '' }, { replace: true });
   };
-  const [zoom, setZoom] = useState(1);
-  const [pagePickerOpen, setPagePickerOpen] = useState(savedRelativeTray);
+  // the zoom the user chose is kept for every manual page (Ctrl+0 resets it)
+  const [zoom, setZoom] = useState(() => { try { const z = Number(localStorage.getItem('pv_zoom')); return z >= 0.5 && z <= 3 ? z : 1; } catch { return 1; } });
+  useEffect(() => { try { localStorage.setItem('pv_zoom', String(zoom)); } catch { /* ignore */ } }, [zoom]);
+  // in relative mode a collapsed tray stays collapsed the next time a page opens (the mode itself stays on)
+  const trayCollapsed = () => { try { return localStorage.getItem('pv_tray_collapsed') === '1'; } catch { return false; } };
+  const [pagePickerOpen, setPagePickerOpen] = useState(savedRelativeTray && !trayCollapsed());
   const [pagePickerClosing, setPagePickerClosing] = useState(false);
   const [relativeTray, setRelativeTray] = useState(savedRelativeTray);
   const [relativeTrayWidth, setRelativeTrayWidth] = useState(() => Math.min(300, Math.max(120, window.innerWidth * .55)));
@@ -214,7 +218,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   pagePickerState.current = { open: pagePickerOpen, closing: pagePickerClosing };
   useEffect(() => {
     setRelativeTray(savedRelativeTray);
-    if (savedRelativeTray) setPagePickerOpen(true);
+    if (savedRelativeTray && !trayCollapsed()) setPagePickerOpen(true);
   }, [savedRelativeTray]);
   const selectedPageButton = useRef<HTMLButtonElement>(null);
   const galleryControlRef = useRef<HTMLDivElement>(null);
@@ -222,7 +226,11 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   const galleryDebounce = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [visibleGalleryPages, setVisibleGalleryPages] = useState<Set<number>>(() => new Set());
   const [requestedGalleryPages, setRequestedGalleryPages] = useState<Set<number>>(() => new Set());
+  const relativeTrayRef = useRef(relativeTray);
+  relativeTrayRef.current = relativeTray;
+  const rememberCollapsed = (collapsed: boolean) => { if (!relativeTrayRef.current) return; try { localStorage.setItem('pv_tray_collapsed', collapsed ? '1' : '0'); } catch { /* ignore */ } };
   const openPagePicker = () => {
+    rememberCollapsed(false);
     if (pagePickerCloseTimer.current) clearTimeout(pagePickerCloseTimer.current);
     pagePickerCloseTimer.current = undefined;
     pagePickerState.current = { open: true, closing: false };
@@ -231,6 +239,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   };
   const closePagePicker = () => {
     if (!pagePickerState.current.open || pagePickerState.current.closing) return;
+    rememberCollapsed(true);
     pagePickerState.current.closing = true;
     setPagePickerClosing(true);
     pagePickerCloseTimer.current = setTimeout(() => {
@@ -387,6 +396,21 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
         if (manualViewport) manualViewport.scrollBy({ top: down ? distance : -distance, behavior });
         return;
       }
+      if (!inModal && (e.key === 'PageUp' || e.key === 'PageDown' || (!inDrawer && (key === 't' || key === 'b')))) {
+        // manual page: Page Up / Page Down, T (toward the top) and B (toward the bottom) scroll the page; the side drawer handles T/B itself
+        const doc = keyWindow.document;
+        // relative mode: the page image sits in its own scroll column; otherwise the image box or the page scrolls
+        const scrollable = (el: HTMLElement | null) => (el && el.scrollHeight > el.clientHeight + 4 ? el : null);
+        const box = scrollable(doc.querySelector<HTMLElement>('.pv-page-image-scroll.relative')) ?? scrollable(doc.querySelector<HTMLElement>('.page-img-wrap')) ?? doc.querySelector<HTMLElement>('.main');
+        if (box) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          const down = e.key === 'PageDown' || key === 'b';
+          const behavior: ScrollBehavior = keyWindow.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+          box.scrollBy({ top: (down ? 1 : -1) * Math.max(120, box.clientHeight * 0.85), behavior });
+          return;
+        }
+      }
       if (!current.onPage) return;
       if (/^[0-9]$/.test(e.key)) {
         e.preventDefault();
@@ -403,7 +427,6 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
             return;
           }
           if (requested <= state.pageCount && requested !== state.page) {
-            openPagePicker();
             state.onPage(requested);
           }
         }, 700);
@@ -518,7 +541,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
           <div className="err">The page image could not be rendered. The original file may be missing — check the Documentation Library.</div>
         ) : (
           <div className={`page-img-wrap pv-page-gallery${relativeTrayActive ? ' relative' : ''}`} aria-busy={!imgLoaded} style={!imgLoaded ? { minHeight: 'calc(100vh - 220px)', position: 'relative' } : undefined}>
-          {onPage && pageCount && pageCount > 1 && <div ref={galleryControlRef} style={relativeTrayActive ? { width: relativeTrayWidth } : undefined} className={`pv-page-gallery-control${relativeTrayActive ? ' relative' : ''}${relativeTrayLeaving ? ' leaving' : ''}${relativeTrayAnimate ? ' animate' : ''}`}>
+          {onPage && pageCount && pageCount > 1 && <div ref={galleryControlRef} style={relativeTrayActive ? { width: relativeTrayWidth } : undefined} className={`pv-page-gallery-control${relativeTrayActive ? ' relative' : ''}${relativeTray && !pagePickerOpen && !pagePickerClosing ? ' collapsed-jump' : ''}${relativeTrayLeaving ? ' leaving' : ''}${relativeTrayAnimate ? ' animate' : ''}`}>
             <div className="pv-page-gallery-tools">
               <button type="button" className="pv-page-gallery-toggle" onClick={() => pagePickerOpen && !pagePickerClosing ? closePagePicker() : openPagePicker()} aria-label={pagePickerOpen ? 'Hide manual pages' : 'Show all manual pages'} aria-expanded={pagePickerOpen && !pagePickerClosing} title="Browse pages (., > to open; , or < to close)">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
@@ -528,9 +551,17 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
                   <input type="checkbox" checked={relativeTray && !relativeTrayLeaving}onChange={(event) => { void updateRelativeTray(event.target.checked); }} />
                   <span>Relative mode</span>
                 </label>
-                <span className={`pv-page-gallery-total${pagePickerClosing ? ' closing' : ' opening'}`} title="Total pages in this manual">{pageCount.toLocaleString()} pages</span>
+                <span className={`pv-page-gallery-zoom${pagePickerClosing ? ' closing' : ' opening'}`} role="group" aria-label="Zoom">
+                  <button type="button" className="small" onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))} disabled={zoom <= 0.5} aria-label="Zoom out" title="Zoom out (-)">-</button>
+                  <button type="button" className="small" onClick={() => setZoom((z) => Math.min(3, z + 0.25))} disabled={zoom >= 3} aria-label="Zoom in" title="Zoom in (+)">+</button>
+                  <button type="button" className="small" onClick={() => setZoom(1)} aria-label="Fit to screen" title="Fit to screen (Ctrl+0)">Fit</button>
+                </span>
               </>}
             </div>
+            {relativeTray && !pagePickerOpen && !pagePickerClosing && <div className="pv-page-jump collapsed">
+              <button type="button" className="pv-page-jump-btn" disabled={page <= 1} aria-label="Previous page" title="Previous PDF page" onClick={() => onPage(page - 1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
+              <button type="button" className="pv-page-jump-btn" disabled={page >= rev.page_count} aria-label="Next page" title="Next PDF page" onClick={() => onPage(page + 1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+            </div>}
               {pagePickerOpen && <div ref={galleryRef} className={`pv-page-gallery-list${pagePickerClosing ? ' closing' : ''}`} role="group" aria-label="Manual pages" onScroll={scheduleVisibleGalleryPages}>
                 {Array.from({ length: pageCount }, (_, index) => index + 1).map((pageNumber) => (
                   <ManualPageThumbnail key={pageNumber} revisionId={revisionId} page={pageNumber} selected={pageNumber === page} selectedRef={pageNumber === page ? (element) => { selectedPageButton.current = element; } : undefined} visible={visibleGalleryPages.has(pageNumber)} loadImage={requestedGalleryPages.has(pageNumber)} onSelect={() => onPage?.(pageNumber)} />
@@ -545,6 +576,10 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
                 {overlay && mapOn && imgLoaded && <TextOverlay key={`${revisionId}:${page}:${relativeTrayActive ? 'r' : 'f'}`} revisionId={revisionId} page={page} quote={hlOn ? highlightQuote : null} />}
               </div>
             </div>
+            {relativeTrayActive && onPage && <div className="pv-page-jump" style={{ left: pagePickerOpen ? relativeTrayWidth + 16 : 44 }}>
+              <button type="button" className="pv-page-jump-btn" disabled={page <= 1} aria-label="Previous page" title="Previous PDF page" onClick={() => onPage(page - 1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
+              <button type="button" className="pv-page-jump-btn" disabled={page >= rev.page_count} aria-label="Next page" title="Next PDF page" onClick={() => onPage(page + 1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+            </div>}
           </div>
         )
       ) : p.text ? (

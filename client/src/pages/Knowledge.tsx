@@ -82,8 +82,13 @@ export function KnowledgePage() {
   const rowMoveRef = useRef(rowMove);
   rowMoveRef.current = rowMove;
   const rowMoveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const { openPeek } = useRowPeek();
-  const peekRow = (r: any) => openPeek(`/knowledge-item/${r.id}`, `${KIND_LABELS[r.kind] ?? r.kind}: ${r.code ? r.code + ' — ' : ''}${r.title}`);
+  const { openPeek, currentPeek } = useRowPeek();
+  const peekRow = (r: any) => {
+    const rows: any[] = data?.rows ?? [];
+    const items = rows.map((x) => ({ to: `/knowledge-item/${x.id}`, title: `${KIND_LABELS[x.kind] ?? x.kind}: ${x.code ? x.code + ' — ' : ''}${x.title}` }));
+    const index = rows.findIndex((x) => x.id === r.id);
+    if (index >= 0) openPeek(items[index].to, items[index].title, { items, index, selectedModel: selected });
+  };
   const toggle = (id: number) => {
     const hit = (data?.rows ?? []).find((x: any) => x.id === id);
     if (hit) { peekRow(hit); return; }
@@ -246,7 +251,7 @@ export function KnowledgePage() {
             <tbody>
               {data?.rows.map((r: any, rowIndex: number) => (
                 <Fragment key={r.id}>
-                  <tr onClick={(e) => { if (!(e.target as HTMLElement).closest('a, button')) peekRow(r); }} className={`kn-row ${open === r.id ? 'kn-open' : ''} ${rowMove?.from === r.id ? 'kn-nav-from' : ''} ${rowMove && rowMove.to === r.id ? `kn-nav-to kn-nav-${rowMove.direction}` : ''}`} aria-expanded={open === r.id}>
+                  <tr onClick={(e) => { if (!(e.target as HTMLElement).closest('a, button')) peekRow(r); }} className={`kn-row ${currentPeek?.to === `/knowledge-item/${r.id}` ? 'peek-current' : ''} ${open === r.id ? 'kn-open' : ''} ${rowMove?.from === r.id ? 'kn-nav-from' : ''} ${rowMove && rowMove.to === r.id ? `kn-nav-to kn-nav-${rowMove.direction}` : ''}`} aria-expanded={open === r.id}>
                     <td className={rowNumberMode ? 'row-number-cell' : undefined}>{rowNumberMode && <span className="row-number-hint">{rowIndex + 1}</span>}<div className={rowNumberMode ? 'row-number-content' : undefined}>{r.brand}<div className="small-text muted"><ModelName name={r.model} brand={r.brand} /></div></div></td>
                     <td className="code">{r.code ?? <span className="faint">—</span>}{kind === 'fault' && r.kind === 'alarm' && <div className="small-text muted">Alarm</div>}</td>
                     <td>{rowMove && rowMove.to === r.id && <span className={`kn-nav-arrow ${rowMove.direction}`} aria-hidden="true">{rowMove.direction === 'down' ? <>&#8595;</> : <>&#8593;</>}</span>}<b>{r.title}</b>{r.description && <div className="small-text muted" style={{ maxWidth: 520 }}>{open === r.id ? r.description : r.description.slice(0, 120) + (r.description.length > 120 ? '…' : '')}</div>}</td>

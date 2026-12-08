@@ -860,13 +860,13 @@ export function Compare() {
 
 // ============ Register explorer ============
 /** Simple view of the register list: address, name and access only. */
-function SimpleRegisterTable({ rows, onOpen, rowNumbers = false }: { rows: any[]; onOpen: (r: any) => void; rowNumbers?: boolean }) {
+function SimpleRegisterTable({ rows, onOpen, rowNumbers = false, activeId = null }: { rows: any[]; onOpen: (r: any) => void; rowNumbers?: boolean; activeId?: number | null }) {
   return (
     <table className="cv-table">
       <thead><tr><th>Address</th><th>Name</th><th>Access</th></tr></thead>
       <tbody>
         {rows.map((r, i) => (
-          <tr key={r.id} style={{ cursor: 'pointer' }} onClick={() => onOpen(r)}>
+          <tr key={r.id} className={activeId === r.id ? 'peek-current' : undefined} style={{ cursor: 'pointer' }} onClick={() => onOpen(r)}>
             <td className={`code ${rowNumbers ? 'row-number-cell' : ''}`}>{rowNumbers && <span className="row-number-hint">{i + 1}</span>}{r.original_address}</td>
             <td>{r.name ?? <Val v={null} />}</td>
             <td><Val v={r.access} /></td>
@@ -899,7 +899,13 @@ export function Registers() {
     setData({ ...data, rows });
     put('/me/register-order', { scope: orderScope, offset: (data.page - 1) * data.limit, ids: rows.map((x: any) => x.id) }).catch(() => toast('Could not save the order', 'error'));
   };
-  const openRegister = (row: any) => openPeek(`/register/${row.id}`, `${row.original_address}${row.name ? ' — ' + row.name : ''}`);
+  const activeRegId = Number(currentPeek?.to.match(/^\/register\/(\d+)$/)?.[1]) || null;
+  const openRegister = (row: any) => {
+    const rows = data?.rows ?? [];
+    const items = rows.map((r: any) => ({ to: `/register/${r.id}`, title: `${r.original_address}${r.name ? ` — ${r.name}` : ''}` }));
+    const index = rows.findIndex((r: any) => r.id === row.id);
+    if (index >= 0) openPeek(items[index].to, items[index].title, { items, index, selectedModel: selected });
+  };
   const { settings } = useAuth();
   const split = !!settings?.split_view?.enabled;
   const [preview, setPreview] = useState<number | null>(null);
@@ -1006,13 +1012,13 @@ export function Registers() {
       <ErrorBox e={error} />
       <PageNoteBar html={note.html} onEdit={() => setNoteOpen(true)} />
       {noteOpen && <PageNoteModal path={pagePath} title="RTU - Data Registers" initial={note.html} onClose={() => setNoteOpen(false)} onSaved={note.setHtml} />}
-      {compactOpen && <Modal title="Simple view" onClose={() => setCompactOpen(false)} wide tall><div className="table-wrap cv-modal-table-wrap" style={{ maxHeight: 'calc(100vh - 130px)', overflowY: 'auto', overflowX: 'hidden' }}><SimpleRegisterTable rows={data?.rows ?? []} onOpen={openRegister} /></div></Modal>}
+      {compactOpen && <Modal title="Simple view" onClose={() => setCompactOpen(false)} wide tall><div className="table-wrap cv-modal-table-wrap" style={{ maxHeight: 'calc(100vh - 130px)', overflowY: 'auto', overflowX: 'hidden' }}><SimpleRegisterTable rows={data?.rows ?? []} onOpen={openRegister} activeId={activeRegId} /></div></Modal>}
       {loading && !data ? <Loading /> : simple && !sorting ? (
-        <div className="table-wrap"><SimpleRegisterTable rows={data?.rows ?? []} onOpen={openRegister} rowNumbers={rowNumberMode} /></div>
+        <div className="table-wrap"><SimpleRegisterTable rows={data?.rows ?? []} onOpen={openRegister} rowNumbers={rowNumberMode} activeId={activeRegId} /></div>
       ) : (<>
         <div className="table-wrap"><table><thead><tr>{sorting && <th aria-label="Move" style={{ width: 64 }}>Move</th>}<th>Brand / Model</th><th>Original address</th><th>Math. conversion</th><th>Name</th><th>FC</th><th>Access</th><th>Type</th><th>Scaling</th>{showVerificationCol && <th>Verification</th>}<th>Action</th></tr></thead>
           <tbody>{data?.rows.map((r: any, rowIndex: number) => (
-            <tr key={r.id} className={split && preview === r.id ? 'sel' : ''} style={{ cursor: sorting ? 'default' : 'pointer' }} onClick={(e) => { if (sorting) return; if (split) { if (!(e.target as HTMLElement).closest('a')) setPreview(r.id); } else peekClick(e, `/register/${r.id}`, `${r.original_address}${r.name ? ' — ' + r.name : ''}`); }}>{sorting && <td className="sort-cell"><button type="button" className="small icon-only" disabled={rowIndex === 0} aria-label="Move up" title="Move up" onClick={() => moveRow(rowIndex, -1)}>▲</button><button type="button" className="small icon-only" disabled={rowIndex >= (data?.rows.length ?? 0) - 1} aria-label="Move down" title="Move down" onClick={() => moveRow(rowIndex, 1)}>▼</button></td>}<td className={rowNumberMode ? 'row-number-cell' : undefined}>{rowNumberMode && <span className="row-number-hint">{rowIndex + 1}</span>}<div className={rowNumberMode ? 'row-number-content' : undefined}>{r.brand}<div className="small-text muted"><ModelName name={r.model} brand={r.brand} /></div></div></td>
+            <tr key={r.id} className={`${split && preview === r.id ? 'sel ' : ''}${currentPeek?.to === `/register/${r.id}` ? 'peek-current' : ''}`.trim()} style={{ cursor: sorting ? 'default' : 'pointer' }} onClick={(e) => { if (sorting) return; if (split) { if (!(e.target as HTMLElement).closest('a')) setPreview(r.id); } else if (!(e.target as HTMLElement).closest('a, button, input, select, textarea, summary, label') && !window.getSelection()?.toString()) selectRowRef.current(r); }}>{sorting && <td className="sort-cell"><button type="button" className="small icon-only" disabled={rowIndex === 0} aria-label="Move up" title="Move up" onClick={() => moveRow(rowIndex, -1)}>▲</button><button type="button" className="small icon-only" disabled={rowIndex >= (data?.rows.length ?? 0) - 1} aria-label="Move down" title="Move down" onClick={() => moveRow(rowIndex, 1)}>▼</button></td>}<td className={rowNumberMode ? 'row-number-cell' : undefined}>{rowNumberMode && <span className="row-number-hint">{rowIndex + 1}</span>}<div className={rowNumberMode ? 'row-number-content' : undefined}>{r.brand}<div className="small-text muted"><ModelName name={r.model} brand={r.brand} /></div></div></td>
               <td className="code"><Link to={`/register/${r.id}`} onClick={(e) => { if (split) { e.preventDefault(); setPreview(r.id); } }}>{r.original_address}</Link><div className="small-text faint">{r.address_format ?? ''}</div></td>
               <td className="code small-text">{r.conversions.length ? r.conversions.map((c: any) => <div key={c.representation}>{c.representation}: {c.value}</div>) : <span className="faint">—</span>}</td>
               <td>{r.name}{r.function_name && <div className="small-text muted">{r.function_name}</div>}</td><td className="code"><Val v={r.function_codes} /></td><td><Val v={r.access} /></td><td><Val v={r.data_type} /></td><td><Val v={r.scaling} /></td>{showVerificationCol && <td><VerifBadge s={r.verification_status} /></td>}<td><ManualButton rowId={`r${r.id}`} manual={r.manual} /></td></tr>))}
