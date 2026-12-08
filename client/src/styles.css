@@ -1942,3 +1942,6 @@ html.embed .research-controls-slot button, html.embed .research-controls-slot .b
 .pv-page-gallery-zoom.opening { animation: pv-gallery-control-in .2s ease-out both; }
 .pv-page-gallery-zoom.closing { animation: pv-gallery-control-out .2s ease-in both; pointer-events: none; }
 .pv-page-gallery-zoom button { display: inline-flex; align-items: center; justify-content: center; line-height: 1; text-align: center; }
+
+.embed-skeleton { display: flex; flex-direction: column; gap: 12px; padding: 24px 20px; }
+.embed-skeleton .sk { flex: none; }

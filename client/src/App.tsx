@@ -2,7 +2,7 @@ import { Fragment, Suspense, createContext, lazy, useContext, useEffect, useMemo
 import { BrowserRouter, Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { get } from './lib/api';
 import { AuthProvider, useAuth, useUiSettings } from './lib/auth';
-import { escSnippet, AddressConverter, CommSettings } from './pages/ModbusTools';
+import { escSnippet, CommSettings } from './pages/ModbusTools';
 import { ChangePassword, Login, LoginLink, Register } from './pages/AuthPages';
 import { Compare, Dashboard, FunctionPage, ModelPage, ParameterResearch, Parameters, RegisterResearch, Registers, ResolveEntity } from './pages/KB';
 import { KnowledgePage, KnowledgeItemPage } from './pages/Knowledge';
@@ -644,7 +644,6 @@ export default function App() {
         <Route path="/modbus/rtu-data-registers" element={<MovedTo to="/rtu-data-registers" />} />
         <Route path="/modbus/registers" element={<MovedTo to="/rtu-data-registers" />} />
         <Route path="/modbus/communication" element={<CommSettings />} />
-        <Route path="/modbus/converter" element={<AddressConverter />} />
         <Route path="/compare" element={<Compare />} />
         <Route path="/bookmarks" element={<BookmarksPage />} />
         <Route path="/search-results" element={<SearchPage />} />

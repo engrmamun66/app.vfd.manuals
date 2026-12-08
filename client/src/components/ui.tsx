@@ -66,6 +66,15 @@ export function Spinner({ label = 'Loading…', overlay = false }: { label?: str
   );
 }
 export function Loading({ what = 'Loading' }: { what?: string }) {
+  if (document.documentElement.classList.contains('embed')) return (
+    <div className="embed-skeleton" role="status" aria-label={what}>
+      <span className="sk" style={{ width: '42%', height: 24 }} />
+      <span className="sk" style={{ width: '100%', height: 42 }} />
+      <span className="sk" style={{ width: '100%', height: 42 }} />
+      <span className="sk" style={{ width: '100%', height: 42 }} />
+      <span className="sk" style={{ width: '68%', height: 42 }} />
+    </div>
+  );
   return <div className="muted loading-inline" role="status"><span className="spinner sm" aria-hidden="true" />{what}…</div>;
 }
 export function ErrorBox({ e }: { e: any }) {

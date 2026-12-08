@@ -41,7 +41,6 @@ const NAV_PATHS: Record<string, string> = {
   '/knowledge/note': 'M4 4h16v12H8l-4 4z',
   '/rtu-data-registers': 'M3 5h18v14H3zM3 10h18M9 5v14',
   '/modbus/communication': 'M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h0M2 9a15 15 0 0 1 20 0',
-  '/modbus/converter': 'M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7',
   '/compare': 'M4 4h6v16H4zM14 4h6v16h-6z',
   '/bookmarks': 'M6 3h12v18l-6-4-6 4z',
   '/annotations': 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',

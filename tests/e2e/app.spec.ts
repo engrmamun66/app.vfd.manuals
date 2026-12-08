@@ -229,15 +229,6 @@ test.describe('dashboard & knowledge base', () => {
     await expect(admin.getByText(/mathematical|base-16|base-10/i).first()).toBeVisible();
   });
 
-  test('address converter performs base conversion only', async () => {
-    await admin.goto('/modbus/converter');
-    await admin.locator('#hx').fill('2103H');
-    await expect(admin.locator('td', { hasText: /^0x2103 = 8451$/ })).toBeVisible();
-    await admin.locator('#dc').fill('8451');
-    await expect(admin.locator('td', { hasText: '0x2103' }).first()).toBeVisible();
-    await admin.locator('#hx').fill('zz!');
-    await expect(admin.getByText(/Enter a hexadecimal/)).toBeVisible();
-  });
 
   test('comparison: two brands side by side, gaps are "Not Documented", exports work', async () => {
     // export buttons are an optional UI setting (hidden by default): switch them on for this user
