@@ -1945,3 +1945,5 @@ html.embed .research-controls-slot button, html.embed .research-controls-slot .b
 
 .embed-skeleton { display: flex; flex-direction: column; gap: 12px; padding: 24px 20px; }
 .embed-skeleton .sk { flex: none; }
+
+.empty-reason { max-width: 760px; margin: 0 auto; text-align: left; line-height: 1.5; }

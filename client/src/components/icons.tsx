@@ -36,7 +36,7 @@ const NAV_PATHS: Record<string, string> = {
   '/knowledge/installation': 'M12 2l9 4.5v11L12 22l-9-4.5v-11zM12 22V11M3 6.5l9 4.5 9-4.5',
   '/knowledge/safety': 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
   '/knowledge/specification': 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8',
-  '/knowledge/communication': 'M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h0M2 9a15 15 0 0 1 20 0',
+  '/knowledge/communication': 'M14 5a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM7 19a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM21 19a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM11 6.7L6 17.3M13 6.7l5 10.6M7 19h10',
   '/knowledge/maintenance': 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1',
   '/knowledge/note': 'M4 4h16v12H8l-4 4z',
   '/rtu-data-registers': 'M3 5h18v14H3zM3 10h18M9 5v14',

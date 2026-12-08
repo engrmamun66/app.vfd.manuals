@@ -11,6 +11,7 @@ import { ImportanceBadge } from './Knowledge';
 import { useModels } from '../lib/models';
 import { useUiSettings } from '../lib/auth';
 import { CompactModal, PageMenu, SimpleTable, PageNoteBar, PageNoteModal, PageNoteTools, usePageNote, isDefaultOption, renderDefaultTextMatches } from '../components/PageMenu';
+import { registerGapReason } from '../lib/registerGaps';
 import { Crumbs, ModelName, Tip, truncate, ErrorBox, EquivBadge, EvBadge, InfoIcon, Loading, Pager, QuoteBadge, SearchBox, Val, VerifBadge, download, useAsync, useMobileViewport, Modal } from '../components/ui';
 import { useRowPeek } from '../components/PeekDrawer';
 import { pdfUrl } from '../components/OriginalPdfButton';
@@ -882,7 +883,7 @@ export function Registers() {
   const { peekClick, openPeek, currentPeek } = useRowPeek();
   const [sp, setSp] = useSearchParams();
   const q = Object.fromEntries(sp.entries());
-  const { selected } = useModels();
+  const { selected, models: allModels } = useModels();
   const { showVerification, showVerificationCol, showExportCsv, showExportJson, accessButtons } = useUiSettings();
   const orderScope = `${window.location.pathname}|${selected ?? ''}`;
   const { data, error, loading, setData } = useAsync(() => get('/registers', { ...q, verification: showVerification ? q.verification : undefined, model: selected, page: q.page || 1, limit: 100, order_scope: orderScope }), [sp.toString(), selected, showVerification]);
@@ -994,6 +995,15 @@ export function Registers() {
     document.addEventListener('keydown', esc);
     return () => document.removeEventListener('keydown', esc);
   }, [sorting]);
+  const selModelName = selected !== null ? allModels.find((m) => m.id === selected)?.name : undefined;
+  const filtered = !!(q.q || q.access || q.verification);
+  const gapReason = !filtered ? registerGapReason(selModelName) : null;
+  const emptyNote = gapReason ? (
+    <div className="empty-reason" role="note">
+      <b>No Modbus registers for {selModelName}.</b> {gapReason}<br />
+      <span className="muted">This is a gap in the source manual, not an import error. Communication facts that the manual does document are under <Link to="/knowledge/communication">Communication</Link>.</span>
+    </div>
+  ) : <>No registers match.</>;
   return (
     <div className="page">
       <Crumbs items={[{ label: 'Modbus & RS485' }, { label: 'RTU - Data Registers' }]} />
@@ -1014,7 +1024,7 @@ export function Registers() {
       {noteOpen && <PageNoteModal path={pagePath} title="RTU - Data Registers" initial={note.html} onClose={() => setNoteOpen(false)} onSaved={note.setHtml} />}
       {compactOpen && <Modal title="Simple view" onClose={() => setCompactOpen(false)} wide tall><div className="table-wrap cv-modal-table-wrap" style={{ maxHeight: 'calc(100vh - 130px)', overflowY: 'auto', overflowX: 'hidden' }}><SimpleRegisterTable rows={data?.rows ?? []} onOpen={openRegister} activeId={activeRegId} /></div></Modal>}
       {loading && !data ? <Loading /> : simple && !sorting ? (
-        <div className="table-wrap"><SimpleRegisterTable rows={data?.rows ?? []} onOpen={openRegister} rowNumbers={rowNumberMode} activeId={activeRegId} /></div>
+        <div className="table-wrap"><SimpleRegisterTable rows={data?.rows ?? []} onOpen={openRegister} rowNumbers={rowNumberMode} activeId={activeRegId} />{!!data && !data.rows.length && <div className="empty">{emptyNote}</div>}</div>
       ) : (<>
         <div className="table-wrap"><table><thead><tr>{sorting && <th aria-label="Move" style={{ width: 64 }}>Move</th>}<th>Brand / Model</th><th>Original address</th><th>Math. conversion</th><th>Name</th><th>FC</th><th>Access</th><th>Type</th><th>Scaling</th>{showVerificationCol && <th>Verification</th>}<th>Action</th></tr></thead>
           <tbody>{data?.rows.map((r: any, rowIndex: number) => (
@@ -1022,7 +1032,7 @@ export function Registers() {
               <td className="code"><Link to={`/register/${r.id}`} onClick={(e) => { if (split) { e.preventDefault(); setPreview(r.id); } }}>{r.original_address}</Link><div className="small-text faint">{r.address_format ?? ''}</div></td>
               <td className="code small-text">{r.conversions.length ? r.conversions.map((c: any) => <div key={c.representation}>{c.representation}: {c.value}</div>) : <span className="faint">—</span>}</td>
               <td>{r.name}{r.function_name && <div className="small-text muted">{r.function_name}</div>}</td><td className="code"><Val v={r.function_codes} /></td><td><Val v={r.access} /></td><td><Val v={r.data_type} /></td><td><Val v={r.scaling} /></td>{showVerificationCol && <td><VerifBadge s={r.verification_status} /></td>}<td><ManualButton rowId={`r${r.id}`} manual={r.manual} /></td></tr>))}
-            {!data?.rows.length && <tr><td colSpan={(showVerificationCol ? 10 : 9) + (sorting ? 1 : 0)} className="empty">No registers match.</td></tr>}</tbody></table></div>
+            {!data?.rows.length && <tr><td colSpan={(showVerificationCol ? 10 : 9) + (sorting ? 1 : 0)} className="empty">{emptyNote}</td></tr>}</tbody></table></div>
         {data && <Pager page={data.page} limit={data.limit} total={data.total} onPage={(p) => { const n = new URLSearchParams(sp); n.set('page', String(p)); setSp(n); }} />}</>)}
       </>} />
     </div>
