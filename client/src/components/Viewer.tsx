@@ -182,7 +182,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
   // the text tab is a working view for the Super Admin (functional analysis); users see the page image only
   const { user: viewerUser, settings: viewerSettings, updateSettings } = useAuth();
   const isSuper = viewerUser?.role === 'super_admin';
-  const savedRelativeTray = viewerSettings?.ui_settings?.relative_manual_page_tray === true;
+  const savedRelativeTray = viewerSettings?.ui_settings?.relative_manual_page_tray !== false;
   const { showSearchableText } = useUiSettings();
   const canText = isSuper && showSearchableText; // the Super Admin switches it on in Settings → UI settings (off by default)
   const inDrawer = document.documentElement.classList.contains('embed'); // search side drawer: always the page image with its selectable text layer

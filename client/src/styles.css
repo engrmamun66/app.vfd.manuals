@@ -1880,3 +1880,24 @@ label.check { display: inline-flex; align-items: center; gap: 6px; margin: 0; fo
 .pv-page-gallery-tools > .pv-page-gallery-relative { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; line-height: 1; }
 .pv-page-gallery-tools > .pv-page-gallery-relative input { flex: none; width: 14px; height: 14px; margin: 0; padding: 0; vertical-align: middle; position: static; }
 .pv-page-gallery-tools > .pv-page-gallery-relative span { display: block; margin: 0; padding: 0; line-height: 1; }
+
+/* Page tray: clean bottom-right resize grip (no boxed corner) */
+.pv-page-gallery-list::-webkit-resizer { border: 0; background: linear-gradient(135deg, transparent 0 55%, var(--fg-muted) 55% 60%, transparent 60% 72%, var(--fg-muted) 72% 77%, transparent 77%); }
+.pv-page-gallery-list::-webkit-scrollbar-corner { border: 0; background: transparent; }
+
+/* Box shadow only when Relative mode is not checked */
+.pv-page-gallery-control.relative .pv-page-gallery-list { box-shadow: none; border: 0; border-radius: 0; }
+.pv-page-gallery-control.relative .pv-page-gallery-list { border: 0 !important; outline: 0; }
+.pv-page-gallery-control.relative { border: 0; outline: 0; }
+
+/* Page tray: darker background */
+.pv-page-gallery-list { background: #f5f5f5; }
+
+/* Page tray: selected/focused item = one single border */
+.pv-page-gallery-item.selected, .pv-page-gallery-item:focus, .pv-page-gallery-item:focus-visible { border: 2px solid var(--fg); box-shadow: none; outline: none; }
+
+/* Page tray: rounded draggable grip icon (no line change) */
+.pv-page-gallery-resize { width: 14px; right: 0; }
+.pv-page-gallery-resize::after { top: 50%; bottom: auto; left: 0; width: 14px; height: 34px; margin-top: -17px; box-sizing: border-box; border: 1px solid var(--line-strong); border-radius: 8px; background: #fff radial-gradient(circle, var(--fg-muted) 1.3px, transparent 1.6px) center / 5px 7px repeat-y; box-shadow: 0 1px 4px rgba(0,0,0,.25); opacity: 1; }
+.pv-page-gallery-resize:hover::after, .pv-page-gallery-resize:focus-visible::after { background-color: var(--bg-alt); border-color: var(--fg); }
+.pv-page-gallery-list::-webkit-resizer { border: 0; background: radial-gradient(circle at 70% 70%, var(--fg) 2.2px, transparent 2.8px); }
