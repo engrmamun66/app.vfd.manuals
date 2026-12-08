@@ -203,7 +203,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 @keyframes pv-gallery-control-out { from { opacity: 1; transform: translateX(0) scale(1); } to { opacity: 0; transform: translateX(-6px) scale(.96); } }
 .pv-page-gallery-total { position: static; display: inline-flex; align-items: center; height: 28px; min-height: 28px; box-sizing: border-box; padding: 0 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--fg-muted); font-size: .8rem; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pv-page-gallery-control.relative { position: sticky; top: 8px; left: 8px; align-self: stretch; flex: 0 0 auto; width: 300px; height: calc(100% - 16px); min-width: min(180px, 40vw); max-width: min(600px, 55vw); max-height: 100%; margin: 8px 8px 0; display: flex; flex-direction: column; align-items: stretch; gap: 8px; overflow: hidden; }
-.pv-page-gallery-control.relative { animation: pv-tray-dock .3s ease-out; }
+.pv-page-gallery-control.relative.animate { animation: pv-tray-dock .3s ease-out; }
 @keyframes pv-tray-dock { from { width: 28px; min-width: 28px; } }
 .pv-page-gallery-control.relative.leaving { animation: pv-tray-undock .3s ease-in forwards; }
 @keyframes pv-tray-undock { to { width: 28px; min-width: 28px; } }

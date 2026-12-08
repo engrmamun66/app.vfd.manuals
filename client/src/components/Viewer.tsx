@@ -240,7 +240,9 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
       pagePickerCloseTimer.current = undefined;
     }, 300);
   };
+  const [relativeTrayAnimate, setRelativeTrayAnimate] = useState(false);
   const updateRelativeTray = async (enabled: boolean) => {
+    setRelativeTrayAnimate(true);
     if (!enabled && relativeTrayActive) {
       // animate the column back to the floating tray before switching the mode off
       setRelativeTrayLeaving(true);
@@ -516,7 +518,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
           <div className="err">The page image could not be rendered. The original file may be missing — check the Documentation Library.</div>
         ) : (
           <div className={`page-img-wrap pv-page-gallery${relativeTrayActive ? ' relative' : ''}`} aria-busy={!imgLoaded} style={!imgLoaded ? { minHeight: 'calc(100vh - 220px)', position: 'relative' } : undefined}>
-          {onPage && pageCount && pageCount > 1 && <div ref={galleryControlRef} style={relativeTrayActive ? { width: relativeTrayWidth } : undefined} className={`pv-page-gallery-control${relativeTrayActive ? ' relative' : ''}${relativeTrayLeaving ? ' leaving' : ''}`}>
+          {onPage && pageCount && pageCount > 1 && <div ref={galleryControlRef} style={relativeTrayActive ? { width: relativeTrayWidth } : undefined} className={`pv-page-gallery-control${relativeTrayActive ? ' relative' : ''}${relativeTrayLeaving ? ' leaving' : ''}${relativeTrayAnimate ? ' animate' : ''}`}>
             <div className="pv-page-gallery-tools">
               <button type="button" className="pv-page-gallery-toggle" onClick={() => pagePickerOpen && !pagePickerClosing ? closePagePicker() : openPagePicker()} aria-label={pagePickerOpen ? 'Hide manual pages' : 'Show all manual pages'} aria-expanded={pagePickerOpen && !pagePickerClosing} title="Browse pages (., > to open; , or < to close)">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
