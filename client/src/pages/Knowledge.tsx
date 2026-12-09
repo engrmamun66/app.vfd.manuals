@@ -296,7 +296,7 @@ function ManualPages({ pages, quote, quotePage, quoteRevision }: { pages: { revi
           </button>
         ))}
       </div>
-      <PageViewer overlay hideQuote revisionId={cur.revision_id} page={viewPage ?? cur.page_index} highlightQuote={cur.page_index === quotePage && cur.revision_id === quoteRevision ? quote : null} onPage={setViewPage} resetShortcut resetPage={() => { setSel(0); setViewPage(pages[0]?.page_index ?? null); }} />
+      <PageViewer overlay hideQuote revisionId={cur.revision_id} page={viewPage ?? cur.page_index} highlightQuote={cur.revision_id === quoteRevision ? quote : null} onPage={setViewPage} resetShortcut resetPage={() => { setSel(0); setViewPage(pages[0]?.page_index ?? null); }} />
     </div>
   );
 }
@@ -357,7 +357,7 @@ export function KnowledgeItemPage() {
               {pages.map((pg, i) => <button key={pg.page_index} role="tab" aria-selected={i === sel} className={i === sel ? 'primary small' : 'small'} onClick={() => { setSel(i); setViewPage(pg.page_index); }}>p.{pg.printed_page ?? pg.page_index}{pg.role === 'primary' ? ' ★' : ''}</button>)}
             </div>
           )}
-          <PageViewer overlay hideQuote revisionId={cur.revision_id} page={viewPage ?? cur.page_index} highlightQuote={cur.page_index === r.page_index && cur.revision_id === r.revision_id ? r.evidence_quote : null} onPage={setViewPage} resetPage={() => { setSel(0); setViewPage(pages[0]?.page_index ?? null); }} />
+          <PageViewer overlay hideQuote revisionId={cur.revision_id} page={viewPage ?? cur.page_index} highlightQuote={cur.revision_id === r.revision_id ? r.evidence_quote : null} onPage={setViewPage} resetPage={() => { setSel(0); setViewPage(pages[0]?.page_index ?? null); }} />
         </>
       )}
     </div>
