@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { OriginalPdfButton } from './OriginalPdfButton';
 
 /** 20 default tab icons. */
 export const TAB_ICONS = ['⭐', '🔥', '✅', '🩸', '⚙️', '🔧', '⚡', '🔌', '🔋', '💡', '🌀', '❄️', '💧', '🏭', '🚀', '📊', '⚠️', '🛑', '🎯', '🔒'];
@@ -12,7 +13,7 @@ export const popPos = (el: HTMLElement): PopPos => {
 };
 
 /** Grid of the 20 default icons with "Remove icon". Closes on Escape, outside click and scroll. */
-export function IconPopup({ pos, value, onPick, onClose, anchor }: { pos: PopPos; value: string; onPick: (v: string) => void; onClose: () => void; anchor?: HTMLElement | null }) {
+export function IconPopup({ pos, value, onPick, onClose, anchor, pdfModelId }: { pos: PopPos; value: string; onPick: (v: string) => void; onClose: () => void; anchor?: HTMLElement | null; pdfModelId?: number }) {
   useEffect(() => {
     const close = (e: Event) => { const t = e.target as HTMLElement; if (!t.closest?.('.icon-pop') && !anchor?.contains(t)) onClose(); };
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -26,7 +27,7 @@ export function IconPopup({ pos, value, onPick, onClose, anchor }: { pos: PopPos
           <button key={ic} type="button" className="ghost" aria-label={`Use icon ${ic}`} aria-pressed={ic === value} onClick={() => { onPick(ic); onClose(); }} style={{ boxSizing: 'border-box', width: '100%', minWidth: 0, padding: 2, fontSize: 18, lineHeight: 1.4, outline: ic === value ? '2px solid currentColor' : undefined }}>{ic}</button>
         ))}
       </div>
-      <div style={{ marginTop: 6, textAlign: 'right' }}><button type="button" className="small" onClick={() => { onPick(''); onClose(); }} disabled={!value}>Remove icon</button></div>
+      <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', justifyContent: pdfModelId != null ? 'space-between' : 'flex-end', gap: 8 }}>{pdfModelId != null && <OriginalPdfButton modelId={pdfModelId} />}<button type="button" className="small" onClick={() => { onPick(''); onClose(); }} disabled={!value}>Remove icon</button></div>
     </div>,
     document.body,
   );

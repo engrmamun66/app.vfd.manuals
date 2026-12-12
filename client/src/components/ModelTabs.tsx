@@ -199,7 +199,7 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
           <button type="button" onClick={() => selectIncoming(null)}>Back to the models</button>
         </div>
       )}
-      {iconFor && <IconPopup pos={iconFor.pos} anchor={iconFor.anchor} value={(settings?.model_icons ?? {})[String(iconFor.id)] ?? ''} onPick={(v) => setIcon(iconFor.id, v)} onClose={() => setIconFor(null)} />}
+      {iconFor && <IconPopup pdfModelId={iconFor.id} pos={iconFor.pos} anchor={iconFor.anchor} value={(settings?.model_icons ?? {})[String(iconFor.id)] ?? ''} onPick={(v) => setIcon(iconFor.id, v)} onClose={() => setIconFor(null)} />}
       {tip && createPortal(<div className={`tooltip ${tip.top ? 'tip-top' : ''}`} role="tooltip" style={{ left: tip.x, top: tip.y }}>{tip.text}</div>, document.body)}
     </>
   );
