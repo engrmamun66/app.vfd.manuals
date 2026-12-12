@@ -28,6 +28,19 @@ Read the JSON: `pages`, `pagesWithTextLayer`, `scanned`, `firstPages`.
 - If `scanned` is true: warn the user that OCR text is noisy and a text-based PDF would give far better results; continue only if they accept.
 - Reuse the exact existing brand spelling: `node -e "const D=require('better-sqlite3');const db=new D('database/vfd-knowledge.db',{readonly:true});console.log(db.prepare('select name from brands').all())"`.
 
+## Step 1b — RTU data-register gate (MANDATORY, before any import)
+
+The app page "RTU - Data Registers" (`/rtu-data-registers`) is built from `modbus_registers`. A manual without a register table leaves that page empty for the model. Before Step 2, prove that **this PDF contains the Modbus/RTU register table**:
+
+1. Extract the text once (read-only, scratchpad): `pdftotext -layout "<filepath>" "<scratchpad>/pre.txt"`, or use `firstPages` plus a page text search from the Step 1 preview.
+2. Search the text for a register / communication-address table: headings such as "Modbus", "MEMOBUS", "RS-485", "Communication data", "Register", "Holding register", "Coil", "Data table", "Address map", with a table of addresses (hex such as `0020H`, `0x2000`, or decimal) next to function names.
+3. Decide:
+   - **Found** → note the page range of the table; Step 3-B must import ALL of it.
+   - **Not found** → STOP and tell the user: "This PDF has no RTU data-register table (only communication set-up)". Do not import it as the model's final source. Look for a complete edition of the same model (same manufacturer, other edition / "Communication manual" / "Technical manual" that contains the table) and follow the project skill `fulfill-rtu-data-register` (`.claude/skills/fulfill-rtu-data-register/SKILL.md`, list: `docs/fulfill-rtu-data-register.md`). Continue with the import only if the user explicitly accepts a manual without registers; then add the model to the list in `docs/fulfill-rtu-data-register.md` (Is-Done? = No) and add a reason in `client/src/lib/registerGaps.ts`.
+4. **One PDF per model.** A model keeps exactly one source PDF that has everything (parameters, faults, wiring, registers). Never leave a second edition of the same model in `vfd-manuals/`.
+
+Report the outcome of this gate (Found + pages, or Not found) at the top of the final report.
+
 ## Step 2 — Prepare (copy PDF, create extraction stub, import pages)
 
 ```bash
@@ -61,7 +74,7 @@ Write into the curated file (`parameters`, `modbus_registers`, `knowledge_items`
   - `Optional`: advanced, rarely changed, fine-tuning, read-only monitor values, reserved/manufacturer parameters.
 - `common_function` + `equivalence`: only when the manual clearly documents that exact function (slugs: `select slug from common_functions`); otherwise `null`.
 
-**B. Communication.** All Modbus/serial registers in `modbus_registers` (address, function codes, access, scaling, bit definitions, `page_index`, quote). Communication topics that are not registers (framing, CRC, function codes, exception codes, timing, connector pinout, protocol selection) → `knowledge_items` with `kind: "communication"`. If the manual has no register map, say so in `notes`; do not invent one.
+**B. Communication.** All Modbus/serial registers in `modbus_registers` (address, function codes, access, scaling, bit definitions, `page_index`, quote). Communication topics that are not registers (framing, CRC, function codes, exception codes, timing, connector pinout, protocol selection) → `knowledge_items` with `kind: "communication"`. If the manual has no register map, say so in `notes`; do not invent one. **A manual with a register table that yields zero `modbus_registers` is an incomplete extraction** (Step 1b found the table): do not continue to Step 5 until the registers are in.
 
 **C. `knowledge_items`** (one per item; each with `page_index`, `printed_page`, `section`, verbatim `evidence_quote`, `importance`):
 - `fault` / `alarm` — every error/fault/alarm code with `description`, `cause`, `remedy`.
@@ -79,7 +92,7 @@ Write into the curated file (`parameters`, `modbus_registers`, `knowledge_items`
 npm run curated:check -- data/curated/<file>.json
 ```
 
-Fix until: `problems` is empty, `quoteMatch.not_found` is ~0 (< 2 %), every parameter has `importance`, and `possibleMissingParameterCodes` has been reviewed (numbers like default values are noise; real missing parameter codes must be added). Re-run after each fix.
+Fix until: `problems` is empty, `quoteMatch.not_found` is ~0 (< 2 %), every parameter has `importance`, `modbus_registers` is not empty (unless the user accepted a PDF without a register table in Step 1b), and `possibleMissingParameterCodes` has been reviewed (numbers like default values are noise; real missing parameter codes must be added). Re-run after each fix.
 
 ## Step 5 — Import, approve, verify
 

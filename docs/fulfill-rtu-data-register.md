@@ -1,0 +1,39 @@
+
+# Models without (or with too few) RTU data registers
+
+Page: `/rtu-data-registers` (built from `modbus_registers`). Goal: every model has ONE source PDF that contains everything, including the Modbus / RTU register table. Process: project skill `fulfill-rtu-data-register` (`.claude/skills/fulfill-rtu-data-register/SKILL.md`), one model at a time, shipped to production as a migration (the user uploads the new PDF to the same folder path before deploy).
+
+Columns:
+- Registers = rows in `modbus_registers` today (local DB, 2026-12-12). Parameters = rows in `parameters`.
+- Why empty = reason from the imported manual (`data/curated/*.json` notes, `client/src/lib/registerGaps.ts`).
+- Found Complete PDF = URL (and edition / host type) of ONE PDF that has the register table AND all the content of the current manual. `-` = not searched yet, `Not found` = searched, nothing suitable.
+- Downloaded = Yes (pages, checked: register table pages) / No.
+- Is replace? = Yes when the new PDF replaces the current one (single PDF per model); No / Pending otherwise.
+- Is-Done? = Yes only after registers are imported, verified and the migration is in the repo.
+
+## A. Empty register list (9 models)
+
+| # | Brand | Model | Params | Registers | Current PDF (local) | Why empty | Found Complete PDF | Downloaded | Is replace? | Is-Done? |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | OMRON | V1000 (CIMR-VZA) | 562 | 0 | `vfd-manuals/OMRON/v1000_manual_eng.pdf` (TOEP C71060622-01-OY, 454 pages) | Edition has no C.10 MEMOBUS/Modbus Data Table (Appendix C stops at C.1 set-up) | Candidate: SIEC71060620-01-OY, 412 pages, has C.10 on pp. 368–375; local copy `C:/Users/mamun/Downloads/v1000_user-manual_741325.pdf` (source URL not recorded; ManualsHive / ManualsLib mirror) | Yes (local file, text layer OK; parameter / fault / terminal sections present) | Pending (user decision) | No |
+| 2 | Mitsubishi Electric | FR-E800 | 703 | 0 | `vfd-manuals/Mitsubishi Electric/Mitsubishi Electric FR-E800 Instruction Manual (Function) IB-0600868ENG-s.pdf` (688 pages) | Function manual has no Modbus register map; communication is in separate FR-E800 manuals | - | No | Pending | No |
+| 3 | Vacon (Danfoss) | Vacon 100 INDUSTRIAL | 905 | 0 | `vfd-manuals/Vacon (Danfoss)/Vacon (Danfoss) Vacon 100 INDUSTRIAL Application Guide AB275637269262en-000801.pdf` (328 pages) | Application guide has no Modbus register map; protocol details are in the separate VACON 100 Modbus User Manual | - | No | Pending | No |
+| 4 | Schneider Electric | Altivar 312 | 200 | 0 | `vfd-manuals/Altivar/VFD_ATV312_programming_manual.pdf` (126 pages) | Programming manual has no Modbus register map; separate Modbus / CANopen manuals | - | No | Pending | No |
+| 5 | Fuji Electric | FRENIC-Multi | 276 | 0 | `vfd-manuals/Fuji/FRENIC-Multi-instruction-manual.pdf` (224 pages) | No register map; refers to the separate "RS-485 Communication User's Manual" (MEH448b) | - | No | Pending | No |
+| 6 | Fuji Electric | FRENIC-Mini (C2) | 222 | 0 | `vfd-manuals/FRENIC/FRENIC-Mini-C2-instruction-manual.pdf` (218 pages) | No register map; only y-code RS-485 settings; separate "RS-485 Communication User's Manual" | - | No | Pending | No |
+| 7 | Danfoss | VLT Micro Drive FC 51 | 237 | 0 | `vfd-manuals/Danfoss/Danfoss VLT Micro Drive FC 51 Programming Guide.pdf` (74 pages) | Programming guide has no Modbus register table (protocol selection and group 8 only) | - | No | Pending | No |
+| 8 | Emerson (Control Techniques) | Unidrive SPM | 1109 | 0 | `vfd-manuals/Emerson (Control Techniques)/Emerson (Control Techniques) Unidrive SPM User Guide.pdf` (304 pages) | User guide has no Modbus register map (serial parameters, RJ45 pinout, fieldbus modules only) | - | No | Pending | No |
+| 9 | Control Techniques (Nidec) | Unidrive M200/M201 | 831 | 0 | `vfd-manuals/Control Techniques (Nidec)/Control Techniques (Nidec) Unidrive M200_M201 User Guide.pdf` (204 pages) | User guide has no Modbus register map (connections and Menu 11 only). Also: the model is not mapped to common functions (open item) | - | No | Pending | No |
+
+## B. Very few registers, check first whether the table is complete (4 models)
+
+Not known to be incomplete. Compare the imported rows with the register table in the current PDF; if the table is complete in the PDF, mark `Is-Done?` = Yes (nothing to do), otherwise handle like section A.
+
+| # | Brand | Model | Params | Registers | Current PDF (local) | Check | Found Complete PDF | Downloaded | Is replace? | Is-Done? |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 10 | Hyundai | N700E | 167 | 2 | `vfd-manuals/Hyundai/Hyundai N700E N700E Instruction Manual v07.pdf` (135 pages) | 2 rows only; is there a register table in the PDF? | - | No | Pending | No |
+| 11 | ABB | ACS355 | 518 | 10 | `vfd-manuals/ABB/ABB ACS355 User_s Manual 3AUA0000066143 Rev E.pdf` (440 pages) | 10 rows; fieldbus / Modbus chapter and "Actual signals" mapping may hold more | - | No | Pending | No |
+| 12 | Veichi | AC300 | 495 | 14 | `vfd-manuals/Veichi/Veichi AC300 AC300 Manual v1.3.1.pdf` (196 pages) | 14 rows; communication chapter may hold more | - | No | Pending | No |
+| 13 | Delta | VFD-EL | 243 | 16 | `vfd-manuals/Delta/Delta-VFD-EL-Series-Users-Manual.pdf` (181 pages) | 16 rows; communication chapter (command / status registers) may hold more | - | No | Pending | No |
+
+Rules for every row: one PDF per model after the work; new PDF at the same folder path on the server; the change ships as a migration; no register is ever invented or taken from another manual.
