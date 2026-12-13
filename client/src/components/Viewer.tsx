@@ -568,9 +568,9 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
                   <span>Relative mode</span>
                 </label>
                 <span className={`pv-page-gallery-zoom${pagePickerClosing ? ' closing' : ' opening'}`} role="group" aria-label="Zoom">
+                  <button type="button" className="small" onClick={() => setZoom(1)} aria-label="Fit to screen" title="Fit to screen (Ctrl+0)">Fit</button>
                   <button type="button" className="small" onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))} disabled={zoom <= 0.5} aria-label="Zoom out" title="Zoom out (-)">-</button>
                   <button type="button" className="small" onClick={() => setZoom((z) => Math.min(3, z + 0.25))} disabled={zoom >= 3} aria-label="Zoom in" title="Zoom in (+)">+</button>
-                  <button type="button" className="small" onClick={() => setZoom(1)} aria-label="Fit to screen" title="Fit to screen (Ctrl+0)">Fit</button>
                 </span>
               </>}
             </div>
