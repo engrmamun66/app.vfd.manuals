@@ -134,3 +134,7 @@ Optional top-level fields (see `server/src/services/replace-manual.ts`, `npm run
 - `document_file` = the NEW PDF, `document_sha256` = its sha256 (any other file is refused), `replaces_document` = `{ "source_rel_path": "<old PDF>", "sha256": "<old sha256>" }`.
 - The records of the file cite the NEW edition. `previous_code` (parameter or knowledge item) = the code/label it had in the replaced edition, so the existing database row is found and renamed. A record with `page_index: null` is kept but flagged "Requires Manual Verification".
 - The server swaps the PDF in place by itself (data task `replace-manual:<file>`) once the new PDF is uploaded; one PDF per model stays.
+
+### Adding registers to a manual that keeps its PDF
+
+Top-level `"sync_registers": true` (data task `sync-registers:<file>`, `server/src/services/data-tasks.ts`): the manual is already on the database and its PDF stays, but the file carries more `modbus_registers` than the model has (for example registers derived from an addressing rule the PDF prints, no table). After the next start the server stages them with `import:manual` on the PDF already there, approves and verifies them; it never touches the PDF. Skipped when the manual is not on the database yet (the normal import brings the registers).

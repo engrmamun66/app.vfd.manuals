@@ -683,6 +683,22 @@
   {
    "address": "1st byte 0x00, 2nd byte 0x04",
    "common_function": "reg-frequency-command"
+  },
+  {
+   "address": "1st byte 0x01, 2nd byte 0x01",
+   "common_function": "reg-output-frequency"
+  },
+  {
+   "address": "1st byte 0x01, 2nd byte 0x02",
+   "common_function": "reg-output-current"
+  },
+  {
+   "address": "1st byte 0x01, 2nd byte 0x03",
+   "common_function": "reg-output-voltage"
+  },
+  {
+   "address": "1st byte 0x01, 2nd byte 0x0C",
+   "common_function": "reg-dc-bus-voltage"
   }
  ]
 }

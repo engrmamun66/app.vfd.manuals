@@ -1231,4 +1231,10 @@ ALTER TABLE users ADD COLUMN is_advisor INTEGER NOT NULL DEFAULT 0 CHECK (is_adv
     sql: '',
     run: mapFunctions('control-techniques-unidrive-m200-m201.json'),
   },
+  {
+    version: 49,
+    name: 'function_maps_hyundai_n700e_registers',
+    sql: '',
+    run: mapFunctions('hyundai-n700e.json'),
+  },
 ];

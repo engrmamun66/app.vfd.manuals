@@ -116,6 +116,23 @@ function check(entityType: 'parameter' | 'modbus_register', row: any, pageText: 
         new RegExp(`(?<![0-9A-Za-z.-])${mm[1]}\\.${mm[2]}(?![0-9A-Za-z])`).test(pageText);
     }
   }
+  if (!idOk && entityType === 'modbus_register' && row.address_format === 'Parameter-derived') {
+    // Hyundai N700E (Instruction Manual chapter 9, Note1): parameter address = 1st byte group (d 0x01, F 0x02, A 0x03, b 0x04, C 0x05, H 0x06) + 2nd byte parameter number; the register name ends with the code "(A60)" and the cited page is that parameter's row
+    const hm = /\(([dFAbCH])(\d{2})\)\s*$/.exec(String(row.name ?? ''));
+    const ab = /^1st byte 0x([0-9A-F]{2}), 2nd byte 0x([0-9A-F]{2})$/i.exec(id.trim());
+    const HYUNDAI_GROUP: Record<string, number> = { d: 1, F: 2, A: 3, b: 4, C: 5, H: 6 };
+    if (hm && ab) {
+      const addrOk = parseInt(ab[1], 16) === HYUNDAI_GROUP[hm[1]] && parseInt(ab[2], 16) === Number(hm[2]);
+      // the code is printed on the page itself, or inside a printed range row such as "A11 ~ A25" (multi-speed)
+      const printed = new RegExp(`(?<![0-9A-Za-z])${hm[1]}${hm[2]}(?![0-9A-Za-z])`).test(pageText);
+      let inRange = false;
+      for (const rm of pageText.matchAll(new RegExp(`(?<![0-9A-Za-z])${hm[1]}(\\d{2})\\s*~\\s*${hm[1]}(\\d{2})(?![0-9A-Za-z])`, 'g'))) if (Number(hm[2]) >= Number(rm[1]) && Number(hm[2]) <= Number(rm[2])) inRange = true;
+      idOk = addrOk && (printed || inRange);
+    } else if (!hm && ab) {
+      // fixed addresses printed as two byte values (Run command 0x00 0x02, trip information 0x01 0x0D ...): both bytes must appear on the cited page
+      idOk = [ab[1], ab[2]].every((h) => new RegExp(`(?<![0-9A-Za-z])0x${h}(?![0-9A-Za-z])`, 'i').test(pageText));
+    }
+  }
   if (!idOk && entityType === 'parameter' && /^[Il]\d{1,3}$/.test(id)) {
     // the PDF text layer prints the letter I of a code as the digit 1 ("I82" -> "182"): accept that spelling when the parameter's name is on the page too
     const alias = new RegExp(`(?<![0-9A-Za-z])1${id.slice(1)}(?![0-9A-Za-z])`);
