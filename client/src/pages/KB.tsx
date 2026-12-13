@@ -408,7 +408,7 @@ export function FunctionPage() {
 }
 
 // ============ Research detail pages (dynamic URLs) ============
-const LEVELS = [['overview', 'Details'], ['explanation', 'Explanation'], ['original', 'Manual page']] as const;
+const LEVELS = [['original', 'Manual page'], ['overview', 'Details'], ['explanation', 'Explanation']] as const;
 /** Earlier tab addresses (/detailed, /advanced, /source, /purpose, /scaling) open the tab that now holds that content. */
 const LEVEL_ALIAS: Record<string, string> = { detailed: 'explanation', advanced: 'explanation', source: 'overview', purpose: 'overview', scaling: 'overview' };
 const levelOf = (lv?: string) => { const k = LEVEL_ALIAS[lv ?? ''] ?? lv; return (LEVELS.find(([x]) => x === k)?.[0] ?? 'overview') as string; };

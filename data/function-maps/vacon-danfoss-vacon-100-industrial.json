@@ -1101,5 +1101,26 @@
    "equivalence_note": "Brake Chopper Mode selects brake chopper operation (ID 2526); manual gives no further detail on braking resistor settings."
   }
  ],
- "registers": []
+ "registers": [
+  {
+   "address": "2001",
+   "common_function": "reg-control-word"
+  },
+  {
+   "address": "2101",
+   "common_function": "reg-status-word"
+  },
+  {
+   "address": "0001 - 2000",
+   "common_function": "reg-parameter-access"
+  },
+  {
+   "address": "2200 - 10000",
+   "common_function": "reg-parameter-access"
+  },
+  {
+   "address": "20001 - 40000",
+   "common_function": "reg-parameter-access"
+  }
+ ]
 }

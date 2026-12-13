@@ -320,8 +320,8 @@ export function KnowledgeItemPage() {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       if ((e.target as HTMLElement | null)?.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')) return;
       const key = e.key.toLowerCase();
-      if (key === 'z') setTab('details');
-      else if (key === 'x' || key === 'c') setTab('manual');
+      if (key === 'z') setTab('manual');
+      else if (key === 'x' || key === 'c') setTab('details');
     };
     window.addEventListener('keyup', onKeyUp);
     return () => window.removeEventListener('keyup', onKeyUp);
@@ -336,7 +336,7 @@ export function KnowledgeItemPage() {
     <div className="page kn-item">
       <div className="research-level-bar">
         <div className="tabs research-level-tabs" role="tablist">
-          {([['details', 'Details'], ['manual', 'Manual page']] as const).map(([k, label]) => <button key={k} role="tab" aria-selected={tab === k} className={`tab ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)} title={`${label} (${k === 'details' ? 'Z' : 'X or C'})`}>{label}</button>)}
+          {([['manual', 'Manual page'], ['details', 'Details']] as const).map(([k, label]) => <button key={k} role="tab" aria-selected={tab === k} className={`tab ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)} title={`${label} (${k === 'manual' ? 'Z' : 'X or C'})`}>{label}</button>)}
         </div>
         <div className="research-controls-slot" />
       </div>
