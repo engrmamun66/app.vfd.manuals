@@ -1018,7 +1018,6 @@ export function Registers() {
         {!accessButtons && <select className="ctl" value={q.access ?? ''} onChange={(e) => set('access', e.target.value)} aria-label="Access"><option value="">Read / Write</option><option>Read</option><option>Write</option></select>}
         {showVerification && <select className="ctl" value={q.verification ?? ''} onChange={(e) => set('verification', e.target.value)} aria-label="Verification"><option value="">Any verification</option>{['Verified', 'Unverified', 'Requires Manual Verification', 'Documentation Conflict'].map((s) => <option key={s}>{s}</option>)}</select>}
       </div>
-      <p className="muted small-text">Search matches only addresses present in the database (original text and stored mathematical conversions).</p>
       <ErrorBox e={error} />
       <PageNoteBar html={note.html} onEdit={() => setNoteOpen(true)} />
       {noteOpen && <PageNoteModal path={pagePath} title="RTU - Data Registers" initial={note.html} onClose={() => setNoteOpen(false)} onSaved={note.setHtml} />}
