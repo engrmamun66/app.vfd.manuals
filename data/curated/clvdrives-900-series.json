@@ -1,0 +1,16 @@
+{
+  "document_file": "vfd-manuals/Clvdrives/900 series Inverter User Guide.pdf",
+  "document_title": "900 Series AC Drive User Manual",
+  "document_revision": "V900.23.05.25.E",
+  "brand": "Clvdrives",
+  "model": "900 series",
+  "model_evidence": {
+    "page_index": 1,
+    "evidence_quote": ""
+  },
+  "extraction_method": "ai-assisted-reading",
+  "parameters": [],
+  "modbus_registers": [],
+  "knowledge_items": [],
+  "notes": []
+}
