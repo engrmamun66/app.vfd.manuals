@@ -316,7 +316,17 @@ export function SettingsModal({ onClose: onClosed, initialTab }: { onClose: () =
   const { user } = useAuth();
   const isAdmin = user?.role === 'super_admin';
   const tabs = [['ui', 'UI settings'], ['models', 'Model aliases'], ['categories', 'My categories'], ['profile', 'Profile & Preferences'], ...(isAdmin ? [] : [['payment', 'Submit Payment']]), ['security', 'Change password'], ['message', 'Feedback'], ...(isAdmin ? [['app', 'Application & Backups']] : [])] as [string, string][];
-  const [tab, setTab] = useState(initialTab ?? 'ui');
+  // reopen on the tab the user last used (an explicit initialTab wins)
+  const [tab, setTabState] = useState(() => {
+    if (initialTab) return initialTab;
+    let saved: string | null = null;
+    try { saved = localStorage.getItem('settings_tab'); } catch { /* storage blocked */ }
+    return saved && saved !== 'message' && tabs.some(([k]) => k === saved) ? saved : 'ui';
+  });
+  const setTab = (k: string) => {
+    setTabState(k);
+    if (k !== 'message') try { localStorage.setItem('settings_tab', k); } catch { /* storage blocked */ }
+  };
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', esc);
