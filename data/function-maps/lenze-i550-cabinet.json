@@ -1,0 +1,1246 @@
+{
+  "brand": "Lenze",
+  "model": "i550 cabinet",
+  "parameters": [
+    {
+      "code": "P208.02",
+      "common_function": "undervoltage-protection",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Sets only the DC bus undervoltage warning threshold; the inverter outputs a warning when the DC bus voltage falls below it (hysteresis 10 V)."
+    },
+    {
+      "code": "P208.03",
+      "common_function": "undervoltage-protection",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Displays only the fixed DC bus undervoltage error threshold (fixed, display only)."
+    },
+    {
+      "code": "P208.04",
+      "common_function": "undervoltage-protection",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Displays only the fixed DC bus undervoltage reset threshold (fixed, display only)."
+    },
+    {
+      "code": "P208.05",
+      "common_function": "overvoltage-protection",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Sets only the DC bus overvoltage warning threshold; the inverter outputs a warning when the DC bus voltage exceeds it (hysteresis 10 V)."
+    },
+    {
+      "code": "P208.06",
+      "common_function": "overvoltage-protection",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Displays only the fixed DC bus overvoltage error threshold (fixed, display only)."
+    },
+    {
+      "code": "P208.07",
+      "common_function": "overvoltage-protection",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Displays only the fixed DC bus overvoltage reset threshold (fixed, display only)."
+    },
+    {
+      "code": "P210.00",
+      "common_function": "minimum-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P211.00",
+      "common_function": "maximum-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P203.03",
+      "common_function": "stop-method",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P320.04",
+      "common_function": "rated-motor-speed",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P320.05",
+      "common_function": "rated-motor-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P320.06",
+      "common_function": "rated-motor-power",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P320.07",
+      "common_function": "rated-motor-voltage",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P320.08",
+      "common_function": "motor-power-factor",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Manual names the parameter \"Cosine phi\" (motor nameplate data); it is not worded as \"power factor\"."
+    },
+    {
+      "code": "P323.00",
+      "common_function": "rated-motor-current",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P300.00",
+      "common_function": "control-mode",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P400.03",
+      "common_function": "emergency-deceleration",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only assigns the trigger that activates the \"Quick stop\" function; the quick stop deceleration time itself is set in 0x291C (P225.00)."
+    },
+    {
+      "code": "P201.01",
+      "common_function": "frequency-source",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P220.00",
+      "common_function": "acceleration-time-1",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P221.00",
+      "common_function": "deceleration-time-1",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P225.00",
+      "common_function": "emergency-deceleration",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Manual calls it the \"Quick stop\" deceleration time (used when the Quick stop function is active), not \"emergency / fast stop\"."
+    },
+    {
+      "code": "P226.01",
+      "common_function": "s-curve",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P202.01",
+      "common_function": "keypad-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P450.01",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P450.02",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P450.03",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P450.04",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P450.05",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P450.06",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P450.07",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P450.08",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P450.09",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P450.10",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P450.11",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P450.12",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P450.13",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P450.14",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P450.15",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P451.01",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: parameterisable process controller setpoints (presets) for PID control; covers only the PID setpoint presets, not the whole PID controller."
+    },
+    {
+      "code": "P451.02",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: parameterisable process controller setpoints (presets) for PID control; covers only the PID setpoint presets, not the whole PID controller."
+    },
+    {
+      "code": "P451.03",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: parameterisable process controller setpoints (presets) for PID control; covers only the PID setpoint presets, not the whole PID controller."
+    },
+    {
+      "code": "P451.04",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: parameterisable process controller setpoints (presets) for PID control; covers only the PID setpoint presets, not the whole PID controller."
+    },
+    {
+      "code": "P451.05",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: parameterisable process controller setpoints (presets) for PID control; covers only the PID setpoint presets, not the whole PID controller."
+    },
+    {
+      "code": "P451.06",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: parameterisable process controller setpoints (presets) for PID control; covers only the PID setpoint presets, not the whole PID controller."
+    },
+    {
+      "code": "P451.07",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: parameterisable process controller setpoints (presets) for PID control; covers only the PID setpoint presets, not the whole PID controller."
+    },
+    {
+      "code": "P451.08",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: parameterisable process controller setpoints (presets) for PID control; covers only the PID setpoint presets, not the whole PID controller."
+    },
+    {
+      "code": "P600.01",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Selects the process controller operating mode (inhibited, normal operation, inverse action); covers activation and action direction only."
+    },
+    {
+      "code": "P600.02",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Selects the source of the process controller feedback (actual value); covers only the feedback source."
+    },
+    {
+      "code": "P600.03",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Sets the maximum output frequency up to which the process controller regulates, in % of maximum frequency."
+    },
+    {
+      "code": "P600.04",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Optional speed feedforward (line speed) source added to the process controller output."
+    },
+    {
+      "code": "P600.05",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Minimum / maximum output value limit of the process controller; also limits the I component."
+    },
+    {
+      "code": "P600.06",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Minimum / maximum output value limit of the process controller; also limits the I component."
+    },
+    {
+      "code": "P606.01",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Acceleration / deceleration time at the process controller output for temporary speed-controlled operation in process controller mode."
+    },
+    {
+      "code": "P606.02",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Acceleration / deceleration time at the process controller output for temporary speed-controlled operation in process controller mode."
+    },
+    {
+      "code": "P601.00",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Proportional gain of the process controller only (output frequency per 1 % system deviation)."
+    },
+    {
+      "code": "P602.00",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Integral (reset time) part of the process controller only."
+    },
+    {
+      "code": "P603.00",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Derivative part of the process controller only."
+    },
+    {
+      "code": "P604.00",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Acceleration/deceleration time of the process controller setpoint only."
+    },
+    {
+      "code": "P607.01",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Ramp times for showing / hiding the influence of the process controller; covers only the influence ramp."
+    },
+    {
+      "code": "P607.02",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Ramp times for showing / hiding the influence of the process controller; covers only the influence ramp."
+    },
+    {
+      "code": "P608.01",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Thresholds / bandwidth of PID status signals (MIN alarm, MAX alarm, feedback = setpoint); covers only PID alarm monitoring."
+    },
+    {
+      "code": "P608.02",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Thresholds / bandwidth of PID status signals (MIN alarm, MAX alarm, feedback = setpoint); covers only PID alarm monitoring."
+    },
+    {
+      "code": "P608.03",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Thresholds / bandwidth of PID status signals (MIN alarm, MAX alarm, feedback = setpoint); covers only PID alarm monitoring."
+    },
+    {
+      "code": "P605.01",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Minimum / maximum limit of the process controller setpoint only."
+    },
+    {
+      "code": "P605.02",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Minimum / maximum limit of the process controller setpoint only."
+    },
+    {
+      "code": "P201.02",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Selects the default setpoint source for the PID control reference value only."
+    },
+    {
+      "code": "P400.45",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Trigger assignment for a PID sub-function (deactivate PID, set output to 0, inhibit I-component, activate influence ramp), not the PID control itself."
+    },
+    {
+      "code": "P400.46",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Trigger assignment for a PID sub-function (deactivate PID, set output to 0, inhibit I-component, activate influence ramp), not the PID control itself."
+    },
+    {
+      "code": "P400.47",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Trigger assignment for a PID sub-function (deactivate PID, set output to 0, inhibit I-component, activate influence ramp), not the PID control itself."
+    },
+    {
+      "code": "P400.48",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Trigger assignment for a PID sub-function (deactivate PID, set output to 0, inhibit I-component, activate influence ramp), not the PID control itself."
+    },
+    {
+      "code": "P610.01",
+      "common_function": "sleep-wakeup",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Sleep mode activation condition (output frequency and/or process variable thresholds) in PID operation."
+    },
+    {
+      "code": "P610.02",
+      "common_function": "sleep-wakeup",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Stop method (coasting / deceleration) used after sleep mode is activated; covers only the stop method."
+    },
+    {
+      "code": "P610.03",
+      "common_function": "sleep-wakeup",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Frequency threshold, feedback threshold or delay time for activating sleep mode only."
+    },
+    {
+      "code": "P610.04",
+      "common_function": "sleep-wakeup",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Frequency threshold, feedback threshold or delay time for activating sleep mode only."
+    },
+    {
+      "code": "P610.05",
+      "common_function": "sleep-wakeup",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Frequency threshold, feedback threshold or delay time for activating sleep mode only."
+    },
+    {
+      "code": "P610.06",
+      "common_function": "sleep-wakeup",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Condition, bandwidth or threshold for terminating (recovery from) sleep mode only."
+    },
+    {
+      "code": "P610.07",
+      "common_function": "sleep-wakeup",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Condition, bandwidth or threshold for terminating (recovery from) sleep mode only."
+    },
+    {
+      "code": "P610.08",
+      "common_function": "sleep-wakeup",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Condition, bandwidth or threshold for terminating (recovery from) sleep mode only."
+    },
+    {
+      "code": "P224.00",
+      "common_function": "acceleration-time-2",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Threshold for automatic change-over to acceleration time 2 and deceleration time 2; does not set the time itself."
+    },
+    {
+      "code": "P400.39",
+      "common_function": "acceleration-time-2",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Trigger assignment to manually activate acceleration time 2 and deceleration time 2; does not set the time itself."
+    },
+    {
+      "code": "P337.01",
+      "common_function": "torque-limit",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Selects the source of the positive / negative torque limit only."
+    },
+    {
+      "code": "P337.02",
+      "common_function": "torque-limit",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Selects the source of the positive / negative torque limit only."
+    },
+    {
+      "code": "0x60E0",
+      "common_function": "torque-limit",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Positive torque limit only (in % of rated motor torque)."
+    },
+    {
+      "code": "0x60E1",
+      "common_function": "torque-limit",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Negative torque limit only (in % of rated motor torque)."
+    },
+    {
+      "code": "P340.01",
+      "common_function": "frequency-upper-limit",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Upper speed limit for the speed limitation (value in rpm, or source selection); effective only when the matching source is selected, not a plain frequency limit."
+    },
+    {
+      "code": "P340.03",
+      "common_function": "frequency-upper-limit",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Upper speed limit for the speed limitation (value in rpm, or source selection); effective only when the matching source is selected, not a plain frequency limit."
+    },
+    {
+      "code": "P340.02",
+      "common_function": "frequency-lower-limit",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Lower speed limit for the speed limitation (value in rpm, or source selection); effective only when the matching source is selected, not a plain frequency limit."
+    },
+    {
+      "code": "P340.04",
+      "common_function": "frequency-lower-limit",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Lower speed limit for the speed limitation (value in rpm, or source selection); effective only when the matching source is selected, not a plain frequency limit."
+    },
+    {
+      "code": "P340.05",
+      "common_function": "frequency-upper-limit",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Upper frequency limit of the speed limitation; effective only with selection \"Upper frequency limit\" in the source parameter; may be negative."
+    },
+    {
+      "code": "P340.06",
+      "common_function": "frequency-lower-limit",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Lower frequency limit of the speed limitation; effective only with selection \"Lower frequency limit\" in the source parameter; may be negative."
+    },
+    {
+      "code": "P400.14",
+      "common_function": "frequency-source",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Trigger assignment that activates one setpoint source (analog input, keypad, network, HTL input, MOP) according to setpoint priority; not the source selection itself."
+    },
+    {
+      "code": "P400.15",
+      "common_function": "frequency-source",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Trigger assignment that activates one setpoint source (analog input, keypad, network, HTL input, MOP) according to setpoint priority; not the source selection itself."
+    },
+    {
+      "code": "P400.16",
+      "common_function": "frequency-source",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Trigger assignment that activates one setpoint source (analog input, keypad, network, HTL input, MOP) according to setpoint priority; not the source selection itself."
+    },
+    {
+      "code": "P400.17",
+      "common_function": "frequency-source",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Trigger assignment that activates one setpoint source (analog input, keypad, network, HTL input, MOP) according to setpoint priority; not the source selection itself."
+    },
+    {
+      "code": "P400.22",
+      "common_function": "frequency-source",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Trigger assignment that activates one setpoint source (analog input, keypad, network, HTL input, MOP) according to setpoint priority; not the source selection itself."
+    },
+    {
+      "code": "P400.25",
+      "common_function": "frequency-source",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Trigger assignment that activates one setpoint source (analog input, keypad, network, HTL input, MOP) according to setpoint priority; not the source selection itself."
+    },
+    {
+      "code": "P400.18",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Trigger assignment for one selection bit of a bit-coded preset (parameterised setpoint) selection; not the preset values."
+    },
+    {
+      "code": "P400.19",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Trigger assignment for one selection bit of a bit-coded preset (parameterised setpoint) selection; not the preset values."
+    },
+    {
+      "code": "P400.20",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Trigger assignment for one selection bit of a bit-coded preset (parameterised setpoint) selection; not the preset values."
+    },
+    {
+      "code": "P400.21",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Trigger assignment for one selection bit of a bit-coded preset (parameterised setpoint) selection; not the preset values."
+    },
+    {
+      "code": "P303.02",
+      "common_function": "base-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P302.00",
+      "common_function": "vf-pattern",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P303.01",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Sets the base voltage which, with the base frequency, defines the V/f ratio; only the voltage point of the V/f characteristic."
+    },
+    {
+      "code": "P303.03",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Defines the midpoint (voltage/frequency) of the V/f characteristic; only one point of the shape."
+    },
+    {
+      "code": "P303.04",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Defines the midpoint (voltage/frequency) of the V/f characteristic; only one point of the shape."
+    },
+    {
+      "code": "P316.01",
+      "common_function": "torque-boost",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Constant (fixed) voltage boost for V/f characteristic control, given in percent."
+    },
+    {
+      "code": "P316.02",
+      "common_function": "torque-boost",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Additional voltage boost at acceleration (dynamic V/f boost) only."
+    },
+    {
+      "code": "P315.01",
+      "common_function": "slip-compensation",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Adjusts in percent the slip calculated by slip compensation (gain only)."
+    },
+    {
+      "code": "P315.02",
+      "common_function": "slip-compensation",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Filter time for the slip compensation only."
+    },
+    {
+      "code": "P317.01",
+      "common_function": "skip-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P317.03",
+      "common_function": "skip-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P317.05",
+      "common_function": "skip-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P317.02",
+      "common_function": "skip-frequency",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Sets the size (bandwidth) of the frequency range to be skipped, not the skip frequency itself."
+    },
+    {
+      "code": "P317.04",
+      "common_function": "skip-frequency",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Sets the size (bandwidth) of the frequency range to be skipped, not the skip frequency itself."
+    },
+    {
+      "code": "P317.06",
+      "common_function": "skip-frequency",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Sets the size (bandwidth) of the frequency range to be skipped, not the skip frequency itself."
+    },
+    {
+      "code": "P704.01",
+      "common_function": "dc-injection-braking",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Sets the braking current for DC braking (100 % = rated motor current)."
+    },
+    {
+      "code": "P704.02",
+      "common_function": "dc-injection-braking",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Hold time of automatic DC braking only."
+    },
+    {
+      "code": "P704.03",
+      "common_function": "dc-injection-braking",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Operating threshold (Hz) for automatic DC braking only."
+    },
+    {
+      "code": "P400.05",
+      "common_function": "dc-injection-braking",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Assigns the trigger that activates DC braking in the function list; activation only."
+    },
+    {
+      "code": "P308.01",
+      "common_function": "motor-overload-protection",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Maximum permissible thermal motor utilisation (i2*t) for 60 s; the load threshold only."
+    },
+    {
+      "code": "P308.02",
+      "common_function": "motor-overload-protection",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Speed compensation option of the motor overload monitoring (i2*t) for motors run at low speed; only this option."
+    },
+    {
+      "code": "P308.03",
+      "common_function": "motor-overload-protection",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Selects the response when motor overload monitoring triggers; response only."
+    },
+    {
+      "code": "P326.00",
+      "common_function": "torque-limit",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Symmetrical selection of the maximum permissible torque."
+    },
+    {
+      "code": "P324.00",
+      "common_function": "maximum-output-current",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Maximum overload current of the inverter, given in percent of motor rated current."
+    },
+    {
+      "code": "P327.04",
+      "common_function": "motor-auto-tuning",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P327.05",
+      "common_function": "motor-auto-tuning",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Starts automatic calibration of the motor data (non-energized) instead of identification with energized motor."
+    },
+    {
+      "code": "P410.01",
+      "common_function": "digital-input-logic",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Defines whether the digital input terminals are LOW active or HIGH active."
+    },
+    {
+      "code": "P411.01",
+      "common_function": "digital-input-logic",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Inverts the logic of the individual digital input (not inverted / inverted)."
+    },
+    {
+      "code": "P411.02",
+      "common_function": "digital-input-logic",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Inverts the logic of the individual digital input (not inverted / inverted)."
+    },
+    {
+      "code": "P411.03",
+      "common_function": "digital-input-logic",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Inverts the logic of the individual digital input (not inverted / inverted)."
+    },
+    {
+      "code": "P411.04",
+      "common_function": "digital-input-logic",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Inverts the logic of the individual digital input (not inverted / inverted)."
+    },
+    {
+      "code": "P430.02",
+      "common_function": "analog-input-scaling",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: scaling of the input signal to the frequency value (frequency at minimum input); gain/bias are not named, only the min/max scaling points."
+    },
+    {
+      "code": "P430.03",
+      "common_function": "analog-input-scaling",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: frequency value at maximum analog input signal; only the max scaling point of the input-to-frequency scaling."
+    },
+    {
+      "code": "P430.04",
+      "common_function": "analog-input-scaling",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: scaling of the input signal to the PID value (min point); scaling target is the PID setpoint, not frequency."
+    },
+    {
+      "code": "P430.11",
+      "common_function": "analog-input-scaling",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: scaling of the input signal to the torque value (min point); scaling target is torque, not frequency."
+    },
+    {
+      "code": "P430.12",
+      "common_function": "analog-input-scaling",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: max point of input signal scaling to the torque value; scaling target is torque, not frequency."
+    },
+    {
+      "code": "P431.02",
+      "common_function": "analog-input-scaling",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: scaling of the input signal to the frequency value (frequency at minimum input); gain/bias are not named, only the min/max scaling points."
+    },
+    {
+      "code": "P431.03",
+      "common_function": "analog-input-scaling",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: frequency value at maximum analog input signal; only the max scaling point of the input-to-frequency scaling."
+    },
+    {
+      "code": "P431.04",
+      "common_function": "analog-input-scaling",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: scaling of the input signal to the PID value (min point); scaling target is the PID setpoint, not frequency."
+    },
+    {
+      "code": "P431.11",
+      "common_function": "analog-input-scaling",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: scaling of the input signal to the torque value (min point); scaling target is torque, not frequency."
+    },
+    {
+      "code": "P431.12",
+      "common_function": "analog-input-scaling",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: max point of input signal scaling to the torque value; scaling target is torque, not frequency."
+    },
+    {
+      "code": "P420.01",
+      "common_function": "relay-output-function",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P420.02",
+      "common_function": "relay-output-function",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Manual: same trigger assignment as the relay (0x2634:001) but for digital output 1."
+    },
+    {
+      "code": "P420.03",
+      "common_function": "relay-output-function",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Manual: same trigger assignment as the relay (0x2634:001) but for digital output 2."
+    },
+    {
+      "code": "P440.02",
+      "common_function": "analog-output-function",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P441.02",
+      "common_function": "analog-output-function",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P440.03",
+      "common_function": "analog-output-function",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: defines the signal value that corresponds to the minimum/maximum value at the analog output (output scaling only, not the signal selection)."
+    },
+    {
+      "code": "P440.04",
+      "common_function": "analog-output-function",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: defines the signal value that corresponds to the minimum/maximum value at the analog output (output scaling only, not the signal selection)."
+    },
+    {
+      "code": "P441.03",
+      "common_function": "analog-output-function",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: defines the signal value that corresponds to the minimum/maximum value at the analog output (output scaling only, not the signal selection)."
+    },
+    {
+      "code": "P441.04",
+      "common_function": "analog-output-function",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: defines the signal value that corresponds to the minimum/maximum value at the analog output (output scaling only, not the signal selection)."
+    },
+    {
+      "code": "P790.00",
+      "common_function": "emergency-deceleration",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Manual: deceleration to standstill when quick stop is activated, given as change in velocity (pos. unit/s2) and only effective in CiA velocity mode; not a deceleration time."
+    },
+    {
+      "code": "0x2321:001 (P510.01)",
+      "common_function": "slave-address",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "0x2321:002 (P510.02)",
+      "common_function": "baud-rate",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "0x2321:003 (P510.03)",
+      "common_function": "parity-stop-bits",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Manual: defines the parity and stop bits of the Modbus data format (with an automatic detection option); data bits are not mentioned."
+    },
+    {
+      "code": "0x2321:004 (P510.04)",
+      "common_function": "comm-response-delay",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "0x2858:001 (P515.01)",
+      "common_function": "comm-loss-action",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "0x2858:002 (P515.02)",
+      "common_function": "comm-timeout",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "0x2322:001 (P511.01)",
+      "common_function": "slave-address",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: read-only display of the active node address, not the setting."
+    },
+    {
+      "code": "0x2322:002 (P511.02)",
+      "common_function": "baud-rate",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: read-only display of the active baud rate, not the setting."
+    },
+    {
+      "code": "0x2322:003 (P511.03)",
+      "common_function": "parity-stop-bits",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: read-only display of the active data format, not the setting."
+    },
+    {
+      "code": "P700.01",
+      "common_function": "parameter-reset",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P730.00",
+      "common_function": "parameter-lock",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Manual: PIN definition for write access protection (1...9999 sets PIN, 0 deletes it); protection is by PIN."
+    },
+    {
+      "code": "P305.00",
+      "common_function": "carrier-frequency",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Manual calls it \"switching frequency\" and mentions the carrier frequency; options are kHz settings combined with variable / fixed / drive-optimised / min. Pv modes, with frequency reduction depending on heatsink temperature and i x t load."
+    },
+    {
+      "code": "P116.00",
+      "common_function": "carrier-frequency",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Display only: shows the currently active switching frequency, which may be reduced from the value selected in P305.00; it does not set the frequency."
+    },
+    {
+      "code": "P760.02",
+      "common_function": "auto-restart",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Covers only the restart delay: after a fault a restart is possible at the earliest after the time set here (s)."
+    },
+    {
+      "code": "P760.03",
+      "common_function": "auto-restart",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Covers only the number of restart attempts after a fault (255 = unlimited)."
+    },
+    {
+      "code": "P400.04",
+      "common_function": "fault-reset-command",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Assigns a trigger for the \"Reset fault\" function: on a FALSE-to-TRUE edge the active error is reset (acknowledged) if the error condition no longer exists and the error is resettable; default is Digital input 2."
+    },
+    {
+      "code": "P706.01",
+      "common_function": "dynamic-braking",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Selects the braking method (e.g. brake resistor with the integrated brake chopper); activated when the DC-bus voltage exceeds the braking voltage threshold."
+    },
+    {
+      "code": "P706.06",
+      "common_function": "dynamic-braking",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the behaviour of the integrated brake chopper when the inverter is disabled and the error status is active."
+    },
+    {
+      "code": "P707.02",
+      "common_function": "dynamic-braking",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the resistance value of the connected brake resistor."
+    },
+    {
+      "code": "P707.03",
+      "common_function": "dynamic-braking",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the rated power of the connected brake resistor."
+    },
+    {
+      "code": "P707.04",
+      "common_function": "dynamic-braking",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the thermal capacity (maximum thermal load) of the connected brake resistor."
+    },
+    {
+      "code": "P707.07",
+      "common_function": "dynamic-braking",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Display only: utilisation of the connected brake resistor."
+    },
+    {
+      "code": "P707.08",
+      "common_function": "dynamic-braking",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the warning threshold (%) for brake resistor monitoring."
+    },
+    {
+      "code": "P707.09",
+      "common_function": "dynamic-braking",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the error threshold (%) for brake resistor monitoring."
+    },
+    {
+      "code": "P707.10",
+      "common_function": "dynamic-braking",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the response executed when the brake resistor warning threshold is reached."
+    },
+    {
+      "code": "P707.11",
+      "common_function": "dynamic-braking",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the response executed when the brake resistor error threshold is reached."
+    },
+    {
+      "code": "0x203F",
+      "common_function": "parameter-lock",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the temporary deactivation of access protection by PIN entry (1...9999 = log-in, 0 = log-out); does not set the protection itself."
+    },
+    {
+      "code": "P197.00",
+      "common_function": "parameter-lock",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Display only: bit-coded status of the active access protection after PIN1/PIN2 log-in (bit 0 no write access, bit 1 only favorites changeable)."
+    },
+    {
+      "code": "0x2B02:001",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the frequency grid point x1 of the user V/f characteristic; the manual lists it only in the parameter attribute list, without a separate description."
+    },
+    {
+      "code": "0x2B03:001",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the voltage grid point y1 of the user V/f characteristic; the manual lists it only in the parameter attribute list, without a separate description."
+    },
+    {
+      "code": "0x2B02:002",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the frequency grid point x2 of the user V/f characteristic; the manual lists it only in the parameter attribute list, without a separate description."
+    },
+    {
+      "code": "0x2B03:002",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the voltage grid point y2 of the user V/f characteristic; the manual lists it only in the parameter attribute list, without a separate description."
+    },
+    {
+      "code": "0x2B02:003",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the frequency grid point x3 of the user V/f characteristic; the manual lists it only in the parameter attribute list, without a separate description."
+    },
+    {
+      "code": "0x2B03:003",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the voltage grid point y3 of the user V/f characteristic; the manual lists it only in the parameter attribute list, without a separate description."
+    },
+    {
+      "code": "0x2B02:004",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the frequency grid point x4 of the user V/f characteristic; the manual lists it only in the parameter attribute list, without a separate description."
+    },
+    {
+      "code": "0x2B03:004",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the voltage grid point y4 of the user V/f characteristic; the manual lists it only in the parameter attribute list, without a separate description."
+    },
+    {
+      "code": "0x2B02:005",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the frequency grid point x5 of the user V/f characteristic; the manual lists it only in the parameter attribute list, without a separate description."
+    },
+    {
+      "code": "0x2B03:005",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the voltage grid point y5 of the user V/f characteristic; the manual lists it only in the parameter attribute list, without a separate description."
+    },
+    {
+      "code": "0x2B02:006",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the frequency grid point x6 of the user V/f characteristic; the manual lists it only in the parameter attribute list, without a separate description."
+    },
+    {
+      "code": "0x2B03:006",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the voltage grid point y6 of the user V/f characteristic; the manual lists it only in the parameter attribute list, without a separate description."
+    },
+    {
+      "code": "0x2B02:007",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the frequency grid point x7 of the user V/f characteristic; the manual lists it only in the parameter attribute list, without a separate description."
+    },
+    {
+      "code": "0x2B03:007",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the voltage grid point y7 of the user V/f characteristic; the manual lists it only in the parameter attribute list, without a separate description."
+    },
+    {
+      "code": "0x2B02:008",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the frequency grid point x8 of the user V/f characteristic; the manual lists it only in the parameter attribute list, without a separate description."
+    },
+    {
+      "code": "0x2B03:008",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the voltage grid point y8 of the user V/f characteristic; the manual lists it only in the parameter attribute list, without a separate description."
+    },
+    {
+      "code": "0x2B02:009",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the frequency grid point x9 of the user V/f characteristic; the manual lists it only in the parameter attribute list, without a separate description."
+    },
+    {
+      "code": "0x2B03:009",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the voltage grid point y9 of the user V/f characteristic; the manual lists it only in the parameter attribute list, without a separate description."
+    },
+    {
+      "code": "0x2B02:010",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the frequency grid point x10 of the user V/f characteristic; the manual lists it only in the parameter attribute list, without a separate description."
+    },
+    {
+      "code": "0x2B03:010",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the voltage grid point y10 of the user V/f characteristic; the manual lists it only in the parameter attribute list, without a separate description."
+    },
+    {
+      "code": "0x2B02:011",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the frequency grid point x11 of the user V/f characteristic; the manual lists it only in the parameter attribute list, without a separate description."
+    },
+    {
+      "code": "0x2B03:011",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the voltage grid point y11 of the user V/f characteristic; the manual lists it only in the parameter attribute list, without a separate description."
+    }
+  ],
+  "registers": [
+    {
+      "address": "42101",
+      "common_function": "reg-control-word"
+    },
+    {
+      "address": "42102",
+      "common_function": "reg-frequency-command"
+    },
+    {
+      "address": "42001",
+      "common_function": "reg-status-word"
+    },
+    {
+      "address": "42002",
+      "common_function": "reg-output-frequency"
+    },
+    {
+      "address": "42003",
+      "common_function": "reg-fault-code"
+    },
+    {
+      "address": "42005",
+      "common_function": "reg-output-voltage"
+    },
+    {
+      "address": "42006",
+      "common_function": "reg-output-current"
+    },
+    {
+      "address": "42011",
+      "common_function": "reg-dc-bus-voltage"
+    }
+  ]
+}

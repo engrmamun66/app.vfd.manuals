@@ -1267,4 +1267,10 @@ ALTER TABLE users ADD COLUMN is_advisor INTEGER NOT NULL DEFAULT 0 CHECK (is_adv
     sql: '',
     run: mapFunctions('eaton-powerxl-dc1.json'),
   },
+  {
+    version: 55,
+    name: 'function_maps_lenze_i550_cabinet',
+    sql: '',
+    run: mapFunctions('lenze-i550-cabinet.json'),
+  },
 ];
