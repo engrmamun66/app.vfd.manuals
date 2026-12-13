@@ -1070,11 +1070,11 @@ test.describe('theme & accessibility basics', () => {
     await expect(admin.getByText(/Page 1 of/)).toBeVisible();
   });
 
-  test('Send message: user submits a complaint with an image; Super Admin sees it and sets status; user sees the note', async () => {
+  test('Feedback: user submits a complaint with an image; Super Admin sees it and sets status; user sees the note', async () => {
     const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==', 'base64');
     await alice.goto('/parameters');
-    await alice.getByRole('button', { name: 'Send message' }).click();
-    const dlg = alice.getByRole('dialog', { name: 'Send message' });
+    await alice.getByRole('button', { name: 'Feedback' }).click();
+    const dlg = alice.getByRole('dialog', { name: 'Feedback' });
     await expect(dlg.getByRole('radio', { name: /Request/ })).toBeChecked();
     await dlg.getByText('Complaint', { exact: true }).click();
     await expect(dlg.getByRole('radio', { name: /Complaint/ })).toBeChecked();
@@ -1099,7 +1099,7 @@ test.describe('theme & accessibility basics', () => {
     await card.getByRole('button', { name: 'Save note' }).click();
     // user sees status and note
     await alice.reload();
-    await alice.getByRole('button', { name: 'Send message' }).click();
+    await alice.getByRole('button', { name: 'Feedback' }).click();
     await alice.getByRole('tab', { name: 'My messages' }).click();
     await expect(alice.getByText('Looking into it')).toBeVisible();
     await expect(alice.getByText('In progress')).toBeVisible();

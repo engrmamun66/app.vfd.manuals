@@ -797,7 +797,7 @@ button.get-pro.is-pro:hover { background: var(--bg-hover); color: var(--fg); opa
 :root[data-theme='dark'][data-accent='purple'] { --inv-bg: #b79bff; --inv-fg: #0b0b0b; --focus: #b79bff; --line-strong: #b79bff; }
 :root[data-theme='dark'][data-accent='teal'] { --inv-bg: #4fd1c5; --inv-fg: #0b0b0b; --focus: #4fd1c5; --line-strong: #4fd1c5; }
 
-/* "Send message" moves into Settings on mobile */
+/* "Feedback" moves into Settings on mobile */
 .fs-tabs .mobile-only { display: none; }
 @media (max-width: 960px) { .topbar .send-request { display: none; } .fs-tabs .mobile-only { display: block; } }
 

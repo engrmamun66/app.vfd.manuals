@@ -315,7 +315,7 @@ export function SettingsModal({ onClose: onClosed, initialTab }: { onClose: () =
   const onClose = () => { if (!closing) { setClosing(true); window.setTimeout(onClosed, window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 220); } };
   const { user } = useAuth();
   const isAdmin = user?.role === 'super_admin';
-  const tabs = [['ui', 'UI settings'], ['models', 'Model aliases'], ['categories', 'My categories'], ['profile', 'Profile & Preferences'], ...(isAdmin ? [] : [['payment', 'Submit Payment']]), ['security', 'Change password'], ['message', 'Send message'], ...(isAdmin ? [['app', 'Application & Backups']] : [])] as [string, string][];
+  const tabs = [['ui', 'UI settings'], ['models', 'Model aliases'], ['categories', 'My categories'], ['profile', 'Profile & Preferences'], ...(isAdmin ? [] : [['payment', 'Submit Payment']]), ['security', 'Change password'], ['message', 'Feedback'], ...(isAdmin ? [['app', 'Application & Backups']] : [])] as [string, string][];
   const [tab, setTab] = useState(initialTab ?? 'ui');
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();

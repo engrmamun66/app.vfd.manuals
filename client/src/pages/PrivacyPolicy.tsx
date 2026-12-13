@@ -59,7 +59,7 @@ export function PrivacyPolicy() {
 
         <section>
           <h2>5. Keeping and deleting data</h2>
-          <p>We keep your account data while your account exists. Payment and subscription records are kept for accounting and audit purposes and are marked as deleted (not erased) when a subscription is cancelled. To correct information, use Settings → Profile &amp; Preferences. To ask for your account or data to be removed, send us a message from Settings → Send message.</p>
+          <p>We keep your account data while your account exists. Payment and subscription records are kept for accounting and audit purposes and are marked as deleted (not erased) when a subscription is cancelled. To correct information, use Settings → Profile &amp; Preferences. To ask for your account or data to be removed, send us a message from Settings → Feedback.</p>
         </section>
 
         <section>
