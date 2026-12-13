@@ -1237,4 +1237,10 @@ ALTER TABLE users ADD COLUMN is_advisor INTEGER NOT NULL DEFAULT 0 CHECK (is_adv
     sql: '',
     run: mapFunctions('hyundai-n700e.json'),
   },
+  {
+    version: 50,
+    name: 'function_maps_abb_acs355_registers',
+    sql: '',
+    run: mapFunctions('abb-acs355.json'),
+  },
 ];

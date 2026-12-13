@@ -133,6 +133,13 @@ function check(entityType: 'parameter' | 'modbus_register', row: any, pageText: 
       idOk = [ab[1], ab[2]].every((h) => new RegExp(`(?<![0-9A-Za-z])0x${h}(?![0-9A-Za-z])`, 'i').test(pageText));
     }
   }
+  if (!idOk && entityType === 'modbus_register' && row.address_format === 'Parameter-derived') {
+    // ABB ACS355 (User's manual, Fieldbus control with embedded fieldbus, Register mapping): register = 40000 + parameter number (40102 is parameter 0102); the register name ends with the code "(0102)" and the cited page is that parameter's row
+    const am = /\((\d{4})\)\s*$/.exec(String(row.name ?? ''));
+    if (am) {
+      idOk = /^\d+$/.test(id.trim()) && Number(id.trim()) === 40000 + Number(am[1]) && new RegExp(`(?<![0-9A-Za-z.-])${am[1]}(?![0-9A-Za-z])`).test(pageText);
+    }
+  }
   if (!idOk && entityType === 'parameter' && /^[Il]\d{1,3}$/.test(id)) {
     // the PDF text layer prints the letter I of a code as the digit 1 ("I82" -> "182"): accept that spelling when the parameter's name is on the page too
     const alias = new RegExp(`(?<![0-9A-Za-z])1${id.slice(1)}(?![0-9A-Za-z])`);

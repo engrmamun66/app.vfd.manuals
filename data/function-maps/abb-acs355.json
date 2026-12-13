@@ -1,0 +1,23 @@
+{
+ "brand": "ABB",
+ "model": "ACS355",
+ "parameters": [],
+ "registers": [
+  {
+   "address": "40103",
+   "common_function": "reg-output-frequency"
+  },
+  {
+   "address": "40104",
+   "common_function": "reg-output-current"
+  },
+  {
+   "address": "40107",
+   "common_function": "reg-dc-bus-voltage"
+  },
+  {
+   "address": "40109",
+   "common_function": "reg-output-voltage"
+  }
+ ]
+}
