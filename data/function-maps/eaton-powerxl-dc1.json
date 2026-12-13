@@ -1,0 +1,344 @@
+{
+  "brand": "Eaton",
+  "model": "PowerXL DC1",
+  "parameters": [
+    {
+      "code": "P-01",
+      "common_function": "maximum-frequency",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Upper limit for the speed of the motor, settable between f-min and 5 x Motor Nom Frequency (P-09); shown in Hz, or in rpm when Motor Nom Speed (P-10) > 0."
+    },
+    {
+      "code": "P-02",
+      "common_function": "minimum-frequency",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Lower limit for the speed of the motor, settable between 0 and f-max (P-01); shown in Hz, or in rpm when Motor Nom Speed (P-10) > 0."
+    },
+    {
+      "code": "P-03",
+      "common_function": "acceleration-time-1",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P-04",
+      "common_function": "deceleration-time-1",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P-05",
+      "common_function": "stop-method",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P-06",
+      "common_function": "energy-saving",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Energy optimizer: the motor voltage is varied dynamically with the load; less suitable for dynamic applications."
+    },
+    {
+      "code": "P-07",
+      "common_function": "rated-motor-voltage",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P-08",
+      "common_function": "rated-motor-current",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P-09",
+      "common_function": "rated-motor-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P-10",
+      "common_function": "rated-motor-speed",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P-11",
+      "common_function": "torque-boost",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Voltage boost at low output frequency to improve low-speed and starting torque; default and maximum depend on the frame size (FS1-FS4)."
+    },
+    {
+      "code": "P-12",
+      "common_function": "command-source",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Selects the sources of both command and reference (local terminals, keypad, Modbus, CAN, PROFIdrive, PI controller), not only the run-command source."
+    },
+    {
+      "code": "P-15",
+      "common_function": "digital-input-function",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Selects a fixed set of digital-input combinations (0-17) depending on P-12, not a free function per input."
+    },
+    {
+      "code": "P-17",
+      "common_function": "carrier-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P-18",
+      "common_function": "relay-output-function",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P-19",
+      "common_function": "relay-output-function",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Switching-on threshold (upper limit) used by RO1 function settings 4-7 and 10 of P-18."
+    },
+    {
+      "code": "P-20",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P-21",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P-22",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P-23",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P-24",
+      "common_function": "emergency-deceleration",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Quick stop ramp (second deceleration ramp), activated by default by voltage on DI1 and DI2 at the same time."
+    },
+    {
+      "code": "P-25",
+      "common_function": "analog-output-function",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Selects the signal on output AO1; settings 0-7, 10 and 11 make it a digital output, settings 8, 9 and 12 an analog output."
+    },
+    {
+      "code": "P-26",
+      "common_function": "skip-frequency",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Width of the skip frequency band around f-Skip1 (P-27)."
+    },
+    {
+      "code": "P-27",
+      "common_function": "skip-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P-28",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Adjustment voltage that shapes the V/f curve at the frequency set in P-29."
+    },
+    {
+      "code": "P-29",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Frequency at which the adjustment voltage of P-28 is applied to shape the V/f curve."
+    },
+    {
+      "code": "P-30",
+      "common_function": "auto-restart",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Start mode: defines the behaviour of the drive at the enable input and configures the automatic restart function (Auto-1 to 5)."
+    },
+    {
+      "code": "P-32",
+      "common_function": "dc-injection-braking",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Duration of DC braking at stop and before start; a second row of the same parameter selects when DC braking is enabled."
+    },
+    {
+      "code": "P-34",
+      "common_function": "dynamic-braking",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Enables the brake chopper (frame sizes FS2 to FS4) with or without software protection of the brake resistor."
+    },
+    {
+      "code": "P-35",
+      "common_function": "analog-input-scaling",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Scaling (gain) of analog input 1: output value = input value x scaling."
+    },
+    {
+      "code": "P-36",
+      "common_function": "slave-address",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "One parameter that holds the RS485-0 address together with the RS485-0 baud rate and the Modbus RTU0 COM timeout as separate rows."
+    },
+    {
+      "code": "P-38",
+      "common_function": "parameter-lock",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P-39",
+      "common_function": "analog-input-scaling",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Offset of analog input 1 (covers only the offset part of scaling)."
+    },
+    {
+      "code": "P-41",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Proportional gain of PI(D) controller 1."
+    },
+    {
+      "code": "P-42",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Integral time constant of PI(D) controller 1."
+    },
+    {
+      "code": "P-43",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Mode (direct / inverse and output at standby) of PI(D) controller 1."
+    },
+    {
+      "code": "P-44",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Set point source of controller 1 (digital set point or analog input 1)."
+    },
+    {
+      "code": "P-45",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Digital set point of the PI controller."
+    },
+    {
+      "code": "P-46",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Feedback source of controller 1."
+    },
+    {
+      "code": "P-48",
+      "common_function": "sleep-wakeup",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Time at min speed after which the drive changes to standby mode; operation resumes when the set point rises above P-02."
+    },
+    {
+      "code": "P-49",
+      "common_function": "sleep-wakeup",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Wake-up level: error level between PID reference and feedback above which the PID controller wakes from standby."
+    },
+    {
+      "code": "P-51",
+      "common_function": "motor-overload-protection",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Motor thermal memory retention: saves the calculated motor thermal history on power-down (only the memory part of the protection)."
+    },
+    {
+      "code": "P-52",
+      "common_function": "parameter-lock",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Setting 1 locks all parameters so that they can only be changed by the SWD device."
+    },
+    {
+      "code": "P-53",
+      "common_function": "comm-loss-action",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P-54",
+      "common_function": "relay-output-function",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Hysteresis of relay output 1 for P-18 settings 4-7."
+    },
+    {
+      "code": "P-55",
+      "common_function": "relay-output-function",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Switch-on delay of relay RO1."
+    },
+    {
+      "code": "P-56",
+      "common_function": "parity-stop-bits",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P-60",
+      "common_function": "control-mode",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P-61",
+      "common_function": "motor-auto-tuning",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "P-67",
+      "common_function": "dc-injection-braking",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Output frequency at which DC braking starts during deceleration."
+    },
+    {
+      "code": "P-68",
+      "common_function": "dc-injection-braking",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "DC braking current as a percentage of Motor Nom Current (P-08)."
+    },
+    {
+      "code": "P00-13",
+      "common_function": "fault-history",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Monitor of the last, second to last, third to last and fourth last fault with the operating hour of the fault."
+    }
+  ],
+  "registers": [
+    {
+      "address": "1",
+      "common_function": "reg-control-word"
+    },
+    {
+      "address": "2",
+      "common_function": "reg-frequency-command"
+    },
+    {
+      "address": "6",
+      "common_function": "reg-status-word"
+    },
+    {
+      "address": "8",
+      "common_function": "reg-output-current"
+    },
+    {
+      "address": "43",
+      "common_function": "reg-output-voltage"
+    },
+    {
+      "address": "23",
+      "common_function": "reg-dc-bus-voltage"
+    }
+  ]
+}

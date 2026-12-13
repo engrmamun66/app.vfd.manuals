@@ -1261,4 +1261,10 @@ ALTER TABLE users ADD COLUMN is_advisor INTEGER NOT NULL DEFAULT 0 CHECK (is_adv
     sql: '',
     run: mapFunctions('weg-cfw500.json'),
   },
+  {
+    version: 54,
+    name: 'function_maps_eaton_powerxl_dc1',
+    sql: '',
+    run: mapFunctions('eaton-powerxl-dc1.json'),
+  },
 ];

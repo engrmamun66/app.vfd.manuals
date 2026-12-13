@@ -76,6 +76,15 @@ function check(entityType: 'parameter' | 'modbus_register', row: any, pageText: 
     const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     idOk = toks.length > 0 && toks.every((t) => new RegExp(`(?<![0-9A-Za-z])(?:0[xh])?0*${esc(t.replace(/^0+(?=.)/, ''))}h?(?![0-9A-Za-z])`, 'i').test(pageText)); // leading zeros do not change an address (0x0320 = 0x320)
   }
+  if (!idOk && entityType === 'modbus_register') {
+    // Eaton PowerXL tables: "160 (Low Byte)", "164 (Bit 8 - Bit 11)", "15/16": the register number(s) plus the qualifier printed in the same cell (split over lines in the text layer)
+    const q = /^(\d+(?:\/\d+)?)(?:\s*\(([^)]*)\))?$/.exec(id.trim());
+    if (q && (q[2] || q[1].includes('/'))) {
+      const flat = pageText.replace(/\s+/g, ' ').toLowerCase();
+      const numsOk = q[1].split('/').every((t) => new RegExp(`(?<![0-9A-Za-z])${t}(?![0-9A-Za-z])`).test(pageText));
+      idOk = numsOk && (!q[2] || flat.includes(q[2].replace(/\s+/g, ' ').toLowerCase()));
+    }
+  }
   if (!idOk && entityType === 'modbus_register' && row.address_format === 'Parameter-derived') {
     // Fuji FRENIC: the address is not printed, it is the function code itself (RS-485 manual Table 3.2: Hi byte = code group, Lo byte = code number); the register name ends with the code
     const gm = /\(([A-Za-z])(\d{2})\)\s*$/.exec(String(row.name ?? ''));
