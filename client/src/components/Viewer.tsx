@@ -411,7 +411,7 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
           return;
         }
       }
-      if (!e.shiftKey && (key === 'g' || key === 'h')) {
+      if (!inDrawer && !e.shiftKey && (key === 'g' || key === 'h')) { // the side drawer handles G/H itself
         // G scrolls the page image to the left, H to the right (when it overflows horizontally)
         const doc = keyWindow.document;
         const wide = (el: HTMLElement | null) => (el && el.scrollWidth > el.clientWidth + 4 ? el : null);

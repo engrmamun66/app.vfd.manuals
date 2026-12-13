@@ -92,6 +92,16 @@ export function PeekDrawer({ to, title, items, index, selectedModel, onClose, on
       else win.scrollBy({ top: key === 'b' ? distance : -distance, behavior });
       return true;
     }
+    if (key === 'g' || key === 'h') {
+      // G scrolls the page image to the left, H to the right
+      const manualViewport = doc.querySelector<HTMLElement>('.pv-page-image-scroll.relative') ?? doc.querySelector<HTMLElement>('.page-img-wrap');
+      if (!manualViewport || manualViewport.scrollWidth <= manualViewport.clientWidth + 4) return false;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const behavior: ScrollBehavior = win.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      manualViewport.scrollBy({ left: (key === 'h' ? 1 : -1) * Math.max(120, manualViewport.clientWidth * 0.6), behavior });
+      return true;
+    }
     if (verticalKey) {
       e.preventDefault();
       e.stopImmediatePropagation();
