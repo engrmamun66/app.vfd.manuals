@@ -102,6 +102,20 @@ function check(entityType: 'parameter' | 'modbus_register', row: any, pageText: 
       idOk = /^\d+$/.test(id.trim()) && Number(id.trim()) === derived && new RegExp(`(?<![0-9A-Za-z.-])${Number(cm[1])}\\.${cm[2]}(?![0-9A-Za-z])`).test(pageText);
     }
   }
+  if (!idOk && entityType === 'modbus_register' && row.address_format === 'Parameter-derived') {
+    // Control Techniques Unidrive M200/M201 (Control User Guide 8.6.3): protocol register = menu x 100 + parameter - 1 (standard) or menu x 256 + parameter - 1 (modified addressing, needed above parameter 99); the register name ends with "(06.042)" and the cited page is that parameter's row
+    const mm = /\((\d{2})\.(\d{3})\)\s*$/.exec(String(row.name ?? ''));
+    if (mm) {
+      const menu = Number(mm[1]);
+      const par = Number(mm[2]);
+      const modified = par > 99;
+      const derived = modified ? menu * 256 + par - 1 : menu * 100 + par - 1;
+      idOk =
+        /^\d+$/.test(id.trim()) &&
+        Number(id.trim()) === derived &&
+        new RegExp(`(?<![0-9A-Za-z.-])${mm[1]}\\.${mm[2]}(?![0-9A-Za-z])`).test(pageText);
+    }
+  }
   if (!idOk && entityType === 'parameter' && /^[Il]\d{1,3}$/.test(id)) {
     // the PDF text layer prints the letter I of a code as the digit 1 ("I82" -> "182"): accept that spelling when the parameter's name is on the page too
     const alias = new RegExp(`(?<![0-9A-Za-z])1${id.slice(1)}(?![0-9A-Za-z])`);

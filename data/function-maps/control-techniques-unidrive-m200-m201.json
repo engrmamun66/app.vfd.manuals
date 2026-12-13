@@ -1,0 +1,27 @@
+{
+ "brand": "Control Techniques",
+ "model": "Unidrive M200/M201",
+ "parameters": [],
+ "registers": [
+  {
+   "address": "641",
+   "common_function": "reg-control-word"
+  },
+  {
+   "address": "1039",
+   "common_function": "reg-status-word"
+  },
+  {
+   "address": "500",
+   "common_function": "reg-output-frequency"
+  },
+  {
+   "address": "501",
+   "common_function": "reg-output-voltage"
+  },
+  {
+   "address": "504",
+   "common_function": "reg-dc-bus-voltage"
+  }
+ ]
+}

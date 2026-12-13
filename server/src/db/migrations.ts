@@ -1225,4 +1225,10 @@ ALTER TABLE users ADD COLUMN is_advisor INTEGER NOT NULL DEFAULT 0 CHECK (is_adv
     sql: '',
     run: mapFunctions('emerson-unidrive-spm.json'),
   },
+  {
+    version: 48,
+    name: 'function_maps_control_techniques_unidrive_m200_m201',
+    sql: '',
+    run: mapFunctions('control-techniques-unidrive-m200-m201.json'),
+  },
 ];

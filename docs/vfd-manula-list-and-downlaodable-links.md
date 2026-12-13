@@ -40,7 +40,7 @@ Status: OK = HTTP 200 + application/pdf. OFFICIAL = manufacturer host. MIRROR = 
 | 27 | Yes | Yes | Hyundai | N700E | N700E Instruction Manual | https://www.driveswarehouse.com/documentation/Hyundai/N700EM.pdf | OK, MIRROR (hyundai-elec.com unreachable) |
 | 27b | Yes | Yes | Hyundai | N700E | N700E Instruction Manual v07 | https://senergyelectric.com/wp-content/uploads/2022/02/3-n700e_v07_ang.pdf | OK, MIRROR |
 | 28 | Yes | Yes | L&T | SX2000 | LT-SX2000 Manual (title unconfirmed) | https://click2electro.com/wp-content/uploads/2025/05/LT-SX2000-Manual.pdf | OK, MIRROR, content unconfirmed |
-| 29 | Yes | Yes | Control Techniques (Nidec) | Unidrive M200/M201 | User Guide | https://www.vfds.com/manuals/emerson/m200-series-manual.pdf | OK, MIRROR |
+| 29 | Yes | Yes | Control Techniques (Nidec) | Unidrive M200/M201 | User Guide 0478-0042-04 (https://www.vfds.com/manuals/emerson/m200-series-manual.pdf, MIRROR) + Control User Guide 0478-0351-03 (https://cdn-static.nidec-netherlands.nl/media/3523-frequentieregelaars-unidrive-m200-m201-control-user-guide-en-iss3-0478-0351-03.pdf, OFFICIAL), joined into one PDF | OK |
 | 29b | Yes | Yes | Control Techniques (Nidec) | Unidrive M200/M201 | Control Quick Start Guide 0478-0282-04 | https://acim.nidec.com/drives/control-techniques/-/media/controltechniques/files/step-by-step-guides/unidrive-m200-m201-control-quick-start-guide.ashx | OK, OFFICIAL |
 | 30 | No | No | Fatek | - | Fatek appears to have no VFD product line (FvD on its site is HMI software) | not found | - |
 
