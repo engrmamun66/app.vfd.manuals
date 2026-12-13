@@ -123,6 +123,16 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
     document.addEventListener('keydown', onModelArrow);
     return () => document.removeEventListener('keydown', onModelArrow);
   }, []);
+  // single-row (scrolling) tab bar: bring the selected tab into view after a reload or a change of selection
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const bar = scrollRef.current;
+    const tab = bar?.querySelector<HTMLElement>('button[role="tab"][aria-selected="true"]');
+    if (!bar || !tab) return;
+    const br = bar.getBoundingClientRect(), tr = tab.getBoundingClientRect();
+    const left = bar.scrollLeft + (tr.left - br.left) - (br.width - tr.width) / 2; // centred
+    bar.scrollTo({ left: Math.max(0, left), behavior: 'auto' });
+  }, [multi, activeIdx, models.length]);
   let ordered = rows;
   if (rows) { // the row with the selected tab goes last (touches the content), the others keep their order above it
     const at = rows.findIndex((r) => r.includes(activeIdx));
@@ -182,7 +192,7 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
     <>
       <div ref={stickyEl} className={`mt-wrap ${sticky ? 'mt-sticky' : ''} ${stuck ? 'mt-stuck' : ''} ${incomingOpen ? 'mt-incoming' : ''}`} style={sticky ? { top: stickyTop } : undefined}>
       {!multi ? (
-        <div className="model-tabs" role="tablist" aria-label="Model filter" onScroll={hide}>{tabs}</div>
+        <div ref={scrollRef} className="model-tabs" role="tablist" aria-label="Model filter" onScroll={hide}>{tabs}</div>
       ) : (
         <div className="mt-multi" role="tablist" aria-label="Model filter" ref={wrapRef}>
           {ordered ? ordered.map((row, i) => <div key={i} className="model-tabs mt-row" role="presentation">{row.map((n) => tabs[n])}</div>) : <div className="model-tabs mt-row mt-measure" role="presentation">{tabs}</div>}
