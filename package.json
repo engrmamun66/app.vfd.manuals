@@ -27,7 +27,8 @@
     "topics:pages": "tsx server/src/cli/link-topic-pages.ts",
     "map:functions": "tsx server/src/cli/map-functions.ts",
     "manual:remove": "tsx server/src/cli/remove-manual.ts",
-    "data:tasks": "tsx server/src/cli/data-tasks.ts"
+    "data:tasks": "tsx server/src/cli/data-tasks.ts",
+    "task:status": "npm run data:tasks -- --status"
   },
   "dependencies": {
     "@napi-rs/canvas": "^1.2.0",
