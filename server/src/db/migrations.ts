@@ -1219,4 +1219,10 @@ ALTER TABLE users ADD COLUMN is_advisor INTEGER NOT NULL DEFAULT 0 CHECK (is_adv
     sql: '',
     run: mapFunctions('danfoss-vlt-micro-drive-fc-51.json'),
   },
+  {
+    version: 47,
+    name: 'function_maps_emerson_unidrive_spm',
+    sql: '',
+    run: mapFunctions('emerson-unidrive-spm.json'),
+  },
 ];

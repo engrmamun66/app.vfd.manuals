@@ -669,5 +669,26 @@
    "equivalence_note": "Second-motor parameter set; same quantity as the motor-1 parameter."
   }
  ],
- "registers": []
+ "registers": [
+  {
+   "address": "40642",
+   "common_function": "reg-control-word"
+  },
+  {
+   "address": "41040",
+   "common_function": "reg-status-word"
+  },
+  {
+   "address": "40501",
+   "common_function": "reg-output-frequency"
+  },
+  {
+   "address": "40502",
+   "common_function": "reg-output-voltage"
+  },
+  {
+   "address": "40505",
+   "common_function": "reg-dc-bus-voltage"
+  }
+ ]
 }

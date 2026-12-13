@@ -94,6 +94,14 @@ function check(entityType: 'parameter' | 'modbus_register', row: any, pageText: 
       idOk = /^\d+$/.test(id.trim()) && Number(id.trim()) === derived && new RegExp(`(?<![0-9A-Za-z-])${Number(dm[1])}-${dm[2]}(?![0-9A-Za-z])`).test(pageText);
     }
   }
+  if (!idOk && entityType === 'modbus_register' && row.address_format === 'Parameter-derived') {
+    // Control Techniques Unidrive (Advanced User Guide 7.2.3): PLC register = 40000 + menu x 100 + parameter; the register name ends with the parameter number "(1.06)" and the cited page is that parameter's row
+    const cm = /\((\d{1,2})\.(\d{2})\)\s*$/.exec(String(row.name ?? ''));
+    if (cm) {
+      const derived = 40000 + Number(cm[1]) * 100 + Number(cm[2]);
+      idOk = /^\d+$/.test(id.trim()) && Number(id.trim()) === derived && new RegExp(`(?<![0-9A-Za-z.-])${Number(cm[1])}\\.${cm[2]}(?![0-9A-Za-z])`).test(pageText);
+    }
+  }
   if (!idOk && entityType === 'parameter' && /^[Il]\d{1,3}$/.test(id)) {
     // the PDF text layer prints the letter I of a code as the digit 1 ("I82" -> "182"): accept that spelling when the parameter's name is on the page too
     const alias = new RegExp(`(?<![0-9A-Za-z])1${id.slice(1)}(?![0-9A-Za-z])`);

@@ -2,7 +2,6 @@
  *  i.e. from what the imported manual itself says. Key = text contained in the model name (lower case). */
 const GAPS: [string, string][] = [
   ['unidrive m200', 'The guide has no Modbus register map. It only states that the drive supports Modbus RTU (communication connections and Menu 11 serial parameters).'],
-  ['unidrive spm', 'The guide has no Modbus register map. It only describes the serial communications parameters, the RJ45 connector pinout and the fieldbus Solutions Modules.'],
 ];
 
 export function registerGapReason(modelName: string | undefined): string | null {
