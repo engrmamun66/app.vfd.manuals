@@ -807,5 +807,38 @@
    "equivalence_note": "Only the clearing of the fault history ('Fault history clear'), not the history display."
   }
  ],
- "registers": []
+ "registers": [
+  {
+   "address": "40009",
+   "common_function": "reg-control-word"
+  },
+  {
+   "address": "40014",
+   "common_function": "reg-frequency-command"
+  },
+  {
+   "address": "40201",
+   "common_function": "reg-output-frequency"
+  },
+  {
+   "address": "40202",
+   "common_function": "reg-output-current"
+  },
+  {
+   "address": "40203",
+   "common_function": "reg-output-voltage"
+  },
+  {
+   "address": "40208",
+   "common_function": "reg-dc-bus-voltage"
+  },
+  {
+   "address": "40501",
+   "common_function": "reg-fault-code"
+  },
+  {
+   "address": "41000 to 41999",
+   "common_function": "reg-parameter-access"
+  }
+ ]
 }
