@@ -1207,4 +1207,10 @@ ALTER TABLE users ADD COLUMN is_advisor INTEGER NOT NULL DEFAULT 0 CHECK (is_adv
       PRIMARY KEY (user_id, scope, register_id)
     );`,
   },
+  {
+    version: 45,
+    name: 'function_maps_fuji_frenic',
+    sql: '',
+    run: mapFunctions('fuji-electric-frenic-multi.json', 'fuji-electric-frenic-mini-c2.json'),
+  },
 ];
