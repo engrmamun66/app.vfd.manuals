@@ -86,6 +86,14 @@ function check(entityType: 'parameter' | 'modbus_register', row: any, pageText: 
       idOk = id.replace(/h$/i, '').toUpperCase() === derived && new RegExp(`(?<![0-9A-Za-z])${code}(?![0-9A-Za-z])`).test(pageText);
     }
   }
+  if (!idOk && entityType === 'modbus_register' && row.address_format === 'Parameter-derived') {
+    // Danfoss VLT Micro Drive FC 51 (Design Guide 8.9.1): holding register = 10 x parameter number (decimal); the register name ends with the parameter number "(3-12)" and the cited page is that parameter's description page
+    const dm = /\((\d{1,2})-(\d{2})\)\s*$/.exec(String(row.name ?? ''));
+    if (dm) {
+      const derived = Number(dm[1]) * 1000 + Number(dm[2]) * 10;
+      idOk = /^\d+$/.test(id.trim()) && Number(id.trim()) === derived && new RegExp(`(?<![0-9A-Za-z-])${Number(dm[1])}-${dm[2]}(?![0-9A-Za-z])`).test(pageText);
+    }
+  }
   if (!idOk && entityType === 'parameter' && /^[Il]\d{1,3}$/.test(id)) {
     // the PDF text layer prints the letter I of a code as the digit 1 ("I82" -> "182"): accept that spelling when the parameter's name is on the page too
     const alias = new RegExp(`(?<![0-9A-Za-z])1${id.slice(1)}(?![0-9A-Za-z])`);

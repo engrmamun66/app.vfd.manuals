@@ -1,0 +1,14 @@
+{
+  "brand": "Danfoss",
+  "model": "VLT Micro Drive FC 51",
+  "parameters": [],
+  "registers": [
+    { "address": "50000", "common_function": "reg-control-word" },
+    { "address": "02810", "common_function": "reg-control-word" },
+    { "address": "50010", "common_function": "reg-frequency-command" },
+    { "address": "02811", "common_function": "reg-frequency-command" },
+    { "address": "50200", "common_function": "reg-status-word" },
+    { "address": "02910", "common_function": "reg-status-word" },
+    { "address": "7", "common_function": "reg-fault-code" }
+  ]
+}

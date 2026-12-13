@@ -1213,4 +1213,10 @@ ALTER TABLE users ADD COLUMN is_advisor INTEGER NOT NULL DEFAULT 0 CHECK (is_adv
     sql: '',
     run: mapFunctions('fuji-electric-frenic-multi.json', 'fuji-electric-frenic-mini-c2.json'),
   },
+  {
+    version: 46,
+    name: 'function_maps_danfoss_fc51',
+    sql: '',
+    run: mapFunctions('danfoss-vlt-micro-drive-fc-51.json'),
+  },
 ];
