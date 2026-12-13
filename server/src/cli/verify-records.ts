@@ -140,6 +140,14 @@ function check(entityType: 'parameter' | 'modbus_register', row: any, pageText: 
       idOk = /^\d+$/.test(id.trim()) && Number(id.trim()) === 40000 + Number(am[1]) && new RegExp(`(?<![0-9A-Za-z.-])${am[1]}(?![0-9A-Za-z])`).test(pageText);
     }
   }
+  if (!idOk && entityType === 'modbus_register' && row.address_format === 'Parameter-derived') {
+    // Delta VFD-EL (Users Manual 3.5 Address list): parameter address GGnnH, GG = group, nn = parameter number converted to hexadecimal (Pr 04.01 is 0401H, Pr 02.18 is 0212H, page 4-42); only groups 00-09 (a group above 9 is not shown in hex or decimal). The register name ends with "(Pr.02.18)" and the cited page is that parameter's row
+    const dm = /\(Pr\.(\d{2})\.(\d{2})\)\s*$/.exec(String(row.name ?? ''));
+    if (dm && Number(dm[1]) <= 9) {
+      const derived = `${dm[1]}${Number(dm[2]).toString(16).toUpperCase().padStart(2, '0')}H`;
+      idOk = id.trim().toUpperCase() === derived && new RegExp(`(?<![0-9A-Za-z.-])${dm[1]}\\.${dm[2]}(?![0-9A-Za-z])`).test(pageText);
+    }
+  }
   if (!idOk && entityType === 'parameter' && /^[Il]\d{1,3}$/.test(id)) {
     // the PDF text layer prints the letter I of a code as the digit 1 ("I82" -> "182"): accept that spelling when the parameter's name is on the page too
     const alias = new RegExp(`(?<![0-9A-Za-z])1${id.slice(1)}(?![0-9A-Za-z])`);
