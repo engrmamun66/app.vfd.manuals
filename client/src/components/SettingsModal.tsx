@@ -148,62 +148,52 @@ function UiSettings() {
     <div style={{ maxWidth: 720 }}>
       {err && <div className="err" role="alert">{err}</div>}
       <div className="table-wrap"><table className="ui-set">
-        <thead><tr><th>Setting</th><th>Status</th><th>Switch</th></tr></thead>
+        <thead><tr><th>Setting</th><th>Switch</th></tr></thead>
         <tbody>
           <tr>
             <td><b>Importance filter style</b></td>
-            <td><span className="badge strong">{u.importance_filter_style === 'stars' ? 'Stars' : 'Dropdown'}</span></td>
             <td><div className="seg" role="radiogroup" aria-label="Importance filter style">
               {([['dropdown', 'Dropdown'], ['stars', 'Stars']] as const).map(([k, l]) => <button key={k} role="radio" aria-checked={(u.importance_filter_style ?? 'dropdown') === k} className={(u.importance_filter_style ?? 'dropdown') === k ? 'active' : ''} onClick={() => set('importance_filter_style', k)}>{l}</button>)}
             </div></td>
           </tr>
           <tr>
             <td><b>Access filter style</b></td>
-            <td><span className="badge strong">{u.access_filter_style === 'buttons' ? 'Buttons' : 'Dropdown'}</span></td>
             <td><div className="seg" role="radiogroup" aria-label="Access filter style">
               {([['dropdown', 'Dropdown'], ['buttons', 'Buttons']] as const).map(([k, l]) => <button key={k} role="radio" aria-checked={(u.access_filter_style ?? 'dropdown') === k} className={(u.access_filter_style ?? 'dropdown') === k ? 'active' : ''} onClick={() => set('access_filter_style', k)}>{l}</button>)}
             </div></td>
           </tr>
           <tr>
             <td><b>Show Verification column</b></td>
-            <td><span className={`badge ${u.show_verification_column !== false ? 'strong' : 'dashed'}`}>{u.show_verification_column !== false ? 'On' : 'Off'}</span></td>
             <td><button role="switch" aria-checked={u.show_verification_column !== false} aria-label="Show Verification column" className={`switch ${u.show_verification_column !== false ? 'on' : ''}`} onClick={() => set('show_verification_column', u.show_verification_column === false)}><span /></button></td>
           </tr>
           <tr>
             <td><b>Model tab tooltip position</b></td>
-            <td><span className="badge strong">{u.tab_tooltip_pos === 'bottom' ? 'Bottom' : 'Top'}</span></td>
             <td><div className="seg" role="radiogroup" aria-label="Model tab tooltip position">
               {([['top', 'Top'], ['bottom', 'Bottom']] as const).map(([k, l]) => <button key={k} role="radio" aria-checked={(u.tab_tooltip_pos ?? 'top') === k} className={(u.tab_tooltip_pos ?? 'top') === k ? 'active' : ''} onClick={() => set('tab_tooltip_pos', k)}>{l}</button>)}
             </div></td>
           </tr>
           <tr>
             <td><b>Use regular expression search</b></td>
-            <td><span className={`badge ${u.use_regex_search === true ? 'strong' : 'dashed'}`}>{u.use_regex_search === true ? 'On' : 'Off'}</span></td>
             <td><button role="switch" aria-checked={u.use_regex_search === true} aria-label="Use regular expression search" className={`switch ${u.use_regex_search === true ? 'on' : ''}`} onClick={() => set('use_regex_search', u.use_regex_search !== true)}><span /></button></td>
           </tr>
           <tr>
             <td><b>Show regular expression search in mobile</b></td>
-            <td><span className={`badge ${u.show_regex_mobile === true ? 'strong' : 'dashed'}`}>{u.show_regex_mobile === true ? 'On' : 'Off'}</span></td>
             <td><button role="switch" aria-checked={u.show_regex_mobile === true} aria-label="Show regular expression search in mobile" className={`switch ${u.show_regex_mobile === true ? 'on' : ''}`} onClick={() => set('show_regex_mobile', u.show_regex_mobile !== true)}><span /></button></td>
           </tr>
           <tr>
             <td><b>Sticky model tabs</b></td>
-            <td><span className={`badge ${u.sticky_model_tabs !== false ? 'strong' : 'dashed'}`}>{u.sticky_model_tabs !== false ? 'On' : 'Off'}</span></td>
             <td><button role="switch" aria-checked={u.sticky_model_tabs !== false} aria-label="Sticky model tabs" className={`switch ${u.sticky_model_tabs !== false ? 'on' : ''}`} onClick={() => set('sticky_model_tabs', u.sticky_model_tabs === false)}><span /></button></td>
           </tr>
           <tr>
             <td><b>Use multitab view — Desktop</b></td>
-            <td><span className={`badge ${u.multi_tab_view !== false ? 'strong' : 'dashed'}`}>{u.multi_tab_view !== false ? 'On' : 'Off'}</span></td>
             <td><button role="switch" aria-checked={u.multi_tab_view !== false} aria-label="Use multitab view on desktop" className={`switch ${u.multi_tab_view !== false ? 'on' : ''}`} onClick={() => set('multi_tab_view', u.multi_tab_view === false)}><span /></button></td>
           </tr>
           <tr>
             <td><b>Use multitab view — Mobile</b></td>
-            <td><span className={`badge ${u.multi_tab_view_mobile === true ? 'strong' : 'dashed'}`}>{u.multi_tab_view_mobile === true ? 'On' : 'Off'}</span></td>
             <td><button role="switch" aria-checked={u.multi_tab_view_mobile === true} aria-label="Use multitab view on mobile" className={`switch ${u.multi_tab_view_mobile === true ? 'on' : ''}`} onClick={() => set('multi_tab_view_mobile', u.multi_tab_view_mobile !== true)}><span /></button></td>
           </tr>
           <tr>
             <td><b>Use very compact UI</b></td>
-            <td><span className={`badge ${u.compact_ui === true ? 'strong' : 'dashed'}`}>{u.compact_ui === true ? 'On' : 'Off'}</span></td>
             <td><button role="switch" aria-checked={u.compact_ui === true} aria-label="Use very compact UI" className={`switch ${u.compact_ui === true ? 'on' : ''}`} onClick={() => set('compact_ui', u.compact_ui !== true)}><span /></button></td>
           </tr>
           {rows.map(([k, label]) => {
@@ -211,7 +201,6 @@ function UiSettings() {
             return (
               <tr key={k}>
                 <td><b>{label}</b></td>
-                <td><span className={`badge ${on ? 'strong' : 'dashed'}`}>{on ? 'On' : 'Off'}</span></td>
                 <td><button role="switch" aria-checked={on} aria-label={label} className={`switch ${on ? 'on' : ''}`} onClick={() => set(k as any, !on)}><span /></button></td>
               </tr>);
           })}
