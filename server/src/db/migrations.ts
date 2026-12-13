@@ -1255,4 +1255,10 @@ ALTER TABLE users ADD COLUMN is_advisor INTEGER NOT NULL DEFAULT 0 CHECK (is_adv
     sql: '',
     run: mapFunctions('panasonic-vf200.json'),
   },
+  {
+    version: 53,
+    name: 'function_maps_weg_cfw500',
+    sql: '',
+    run: mapFunctions('weg-cfw500.json'),
+  },
 ];

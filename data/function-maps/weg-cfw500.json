@@ -1,0 +1,1058 @@
+{
+ "brand": "WEG",
+ "model": "CFW500",
+ "parameters": [
+  {
+   "code": "P0000",
+   "common_function": "parameter-lock",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Password input that releases access to the parameters when a password is saved in P0200"
+  },
+  {
+   "code": "P0037",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Read-only motor overload percentage / integrator level"
+  },
+  {
+   "code": "P0040",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Read-only PID process variable"
+  },
+  {
+   "code": "P0041",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Read-only PID setpoint value"
+  },
+  {
+   "code": "P0048",
+   "common_function": "fault-codes",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Indicates the present alarm number"
+  },
+  {
+   "code": "P0049",
+   "common_function": "fault-codes",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Indicates the present fault number"
+  },
+  {
+   "code": "P0050",
+   "common_function": "fault-history",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Records the number of a past fault"
+  },
+  {
+   "code": "P0051",
+   "common_function": "fault-history",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Operating value recorded at the moment of a past fault"
+  },
+  {
+   "code": "P0052",
+   "common_function": "fault-history",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Operating value recorded at the moment of a past fault"
+  },
+  {
+   "code": "P0053",
+   "common_function": "fault-history",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Operating value recorded at the moment of a past fault"
+  },
+  {
+   "code": "P0054",
+   "common_function": "fault-history",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Operating value recorded at the moment of a past fault"
+  },
+  {
+   "code": "P0055",
+   "common_function": "fault-history",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Operating value recorded at the moment of a past fault"
+  },
+  {
+   "code": "P0060",
+   "common_function": "fault-history",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Records the number of a past fault"
+  },
+  {
+   "code": "P0061",
+   "common_function": "fault-history",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Operating value recorded at the moment of a past fault"
+  },
+  {
+   "code": "P0062",
+   "common_function": "fault-history",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Operating value recorded at the moment of a past fault"
+  },
+  {
+   "code": "P0063",
+   "common_function": "fault-history",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Operating value recorded at the moment of a past fault"
+  },
+  {
+   "code": "P0064",
+   "common_function": "fault-history",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Operating value recorded at the moment of a past fault"
+  },
+  {
+   "code": "P0065",
+   "common_function": "fault-history",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Operating value recorded at the moment of a past fault"
+  },
+  {
+   "code": "P0070",
+   "common_function": "fault-history",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Records the number of a past fault"
+  },
+  {
+   "code": "P0071",
+   "common_function": "fault-history",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Operating value recorded at the moment of a past fault"
+  },
+  {
+   "code": "P0072",
+   "common_function": "fault-history",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Operating value recorded at the moment of a past fault"
+  },
+  {
+   "code": "P0073",
+   "common_function": "fault-history",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Operating value recorded at the moment of a past fault"
+  },
+  {
+   "code": "P0074",
+   "common_function": "fault-history",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Operating value recorded at the moment of a past fault"
+  },
+  {
+   "code": "P0075",
+   "common_function": "fault-history",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Operating value recorded at the moment of a past fault"
+  },
+  {
+   "code": "P0080",
+   "common_function": "fault-history",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Last three faults that occurred while Fire Mode was active"
+  },
+  {
+   "code": "P0081",
+   "common_function": "fault-history",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Last three faults that occurred while Fire Mode was active"
+  },
+  {
+   "code": "P0082",
+   "common_function": "fault-history",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Last three faults that occurred while Fire Mode was active"
+  },
+  {
+   "code": "P0100",
+   "common_function": "acceleration-time-1",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0101",
+   "common_function": "deceleration-time-1",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0102",
+   "common_function": "acceleration-time-2",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0103",
+   "common_function": "deceleration-time-2",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0104",
+   "common_function": "s-curve",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0121",
+   "common_function": "keypad-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Stores the speed reference set via HMI (P0221/P0222 = 0)"
+  },
+  {
+   "code": "P0122",
+   "common_function": "jog-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0124",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Multispeed reference in Hz; manual gives name only"
+  },
+  {
+   "code": "P0125",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Multispeed reference in Hz; manual gives name only"
+  },
+  {
+   "code": "P0126",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Multispeed reference in Hz; manual gives name only"
+  },
+  {
+   "code": "P0127",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Multispeed reference in Hz; manual gives name only"
+  },
+  {
+   "code": "P0128",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Multispeed reference in Hz; manual gives name only"
+  },
+  {
+   "code": "P0129",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Multispeed reference in Hz; manual gives name only"
+  },
+  {
+   "code": "P0130",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Multispeed reference in Hz; manual gives name only"
+  },
+  {
+   "code": "P0131",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Multispeed reference in Hz; manual gives name only"
+  },
+  {
+   "code": "P0133",
+   "common_function": "minimum-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Minimum limit of the speed reference, in Hz"
+  },
+  {
+   "code": "P0134",
+   "common_function": "maximum-frequency",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Maximum limit of the speed reference, in Hz"
+  },
+  {
+   "code": "P0135",
+   "common_function": "maximum-output-current",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Current level that activates the current limitation (Ramp Hold / Decelerate Ramp modes)"
+  },
+  {
+   "code": "P0136",
+   "common_function": "torque-boost",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0137",
+   "common_function": "torque-boost",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Automatic torque boost compensating stator resistance voltage drop due to active current"
+  },
+  {
+   "code": "P0138",
+   "common_function": "slip-compensation",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0142",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One point of the V/f curve adjusted together with its paired parameter"
+  },
+  {
+   "code": "P0143",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One point of the V/f curve adjusted together with its paired parameter"
+  },
+  {
+   "code": "P0144",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One point of the V/f curve adjusted together with its paired parameter"
+  },
+  {
+   "code": "P0145",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One point of the V/f curve adjusted together with its paired parameter"
+  },
+  {
+   "code": "P0146",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One point of the V/f curve adjusted together with its paired parameter"
+  },
+  {
+   "code": "P0147",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One point of the V/f curve adjusted together with its paired parameter"
+  },
+  {
+   "code": "P0153",
+   "common_function": "dynamic-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Defines the DC link voltage level that activates the braking IGBT (rheostatic braking); level only"
+  },
+  {
+   "code": "P0156",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Sets the motor overload current (Ixt - F0072) per speed range; protection current level only"
+  },
+  {
+   "code": "P0157",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Sets the motor overload current (Ixt - F0072) per speed range; protection current level only"
+  },
+  {
+   "code": "P0158",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Sets the motor overload current (Ixt - F0072) per speed range; protection current level only"
+  },
+  {
+   "code": "P0190",
+   "common_function": "maximum-output-voltage",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0200",
+   "common_function": "parameter-lock",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Activates or disables a password; manual gives the password procedure for each kind of action"
+  },
+  {
+   "code": "P0202",
+   "common_function": "control-mode",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0203",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Enables the PID Controller and selects the PID feedback input"
+  },
+  {
+   "code": "P0204",
+   "common_function": "parameter-reset",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Load/Save Parameters; options include loading the default parameters (Load WEG 60 Hz) among other actions"
+  },
+  {
+   "code": "P0217",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Sleep mode frequency / time conditions only"
+  },
+  {
+   "code": "P0218",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Sleep mode frequency / time conditions only"
+  },
+  {
+   "code": "P0220",
+   "common_function": "local-remote",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0221",
+   "common_function": "frequency-source",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Selects the speed reference source for Local (P0221) or Remote (P0222) situation only"
+  },
+  {
+   "code": "P0222",
+   "common_function": "frequency-source",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Selects the speed reference source for Local (P0221) or Remote (P0222) situation only"
+  },
+  {
+   "code": "P0224",
+   "common_function": "command-source",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Selects the Run/Stop command source for Local (P0224) or Remote (P0227) situation only"
+  },
+  {
+   "code": "P0227",
+   "common_function": "command-source",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Selects the Run/Stop command source for Local (P0224) or Remote (P0227) situation only"
+  },
+  {
+   "code": "P0229",
+   "common_function": "stop-method",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0232",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Analog input gain only"
+  },
+  {
+   "code": "P0234",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Analog input offset only"
+  },
+  {
+   "code": "P0237",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Analog input gain only"
+  },
+  {
+   "code": "P0239",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Analog input offset only"
+  },
+  {
+   "code": "P0242",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Analog input gain only"
+  },
+  {
+   "code": "P0244",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Analog input offset only"
+  },
+  {
+   "code": "P0246",
+   "common_function": "pulse-input-reference",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Activates the frequency input (FI); not only as a reference"
+  },
+  {
+   "code": "P0247",
+   "common_function": "pulse-input-reference",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Gain, minimum, offset or maximum scaling of the frequency input (FI)"
+  },
+  {
+   "code": "P0248",
+   "common_function": "pulse-input-reference",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Gain, minimum, offset or maximum scaling of the frequency input (FI)"
+  },
+  {
+   "code": "P0249",
+   "common_function": "pulse-input-reference",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Gain, minimum, offset or maximum scaling of the frequency input (FI)"
+  },
+  {
+   "code": "P0250",
+   "common_function": "pulse-input-reference",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Gain, minimum, offset or maximum scaling of the frequency input (FI)"
+  },
+  {
+   "code": "P0251",
+   "common_function": "analog-output-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0254",
+   "common_function": "analog-output-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0263",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0264",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0265",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0266",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0267",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0268",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0269",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0270",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0271",
+   "common_function": "digital-input-logic",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0275",
+   "common_function": "relay-output-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0276",
+   "common_function": "relay-output-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0277",
+   "common_function": "relay-output-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0278",
+   "common_function": "relay-output-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0279",
+   "common_function": "relay-output-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0297",
+   "common_function": "carrier-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0299",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "DC braking duration at the start only"
+  },
+  {
+   "code": "P0300",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "DC braking duration at the stop only"
+  },
+  {
+   "code": "P0301",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Initial frequency point to apply DC braking at the stop (named Start Frequency)"
+  },
+  {
+   "code": "P0302",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "DC voltage (DC braking torque) applied during braking only"
+  },
+  {
+   "code": "P0303",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0304",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0306",
+   "common_function": "skip-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Skip band width around avoided frequencies P0303/P0304 only"
+  },
+  {
+   "code": "P0308",
+   "common_function": "slave-address",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0310",
+   "common_function": "baud-rate",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0311",
+   "common_function": "parity-stop-bits",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0312",
+   "common_function": "comm-protocol",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0313",
+   "common_function": "comm-loss-action",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0314",
+   "common_function": "comm-timeout",
+   "equivalence": "Insufficient Documentation",
+   "equivalence_note": "Manual gives only the name Serial Watchdog (0-999 s); P0316 reports Watchdog Error"
+  },
+  {
+   "code": "P0340",
+   "common_function": "auto-restart",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Interval after a fault to activate fault auto-reset; 0 disables it"
+  },
+  {
+   "code": "P0349",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Alarm level (A0046) of the motor overload protection only"
+  },
+  {
+   "code": "P0357",
+   "common_function": "phase-loss-protection",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Time to indicate power supply phase loss (F0006); 0 disables"
+  },
+  {
+   "code": "P0372",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Sensorless DC braking current level (braking torque) only"
+  },
+  {
+   "code": "P0398",
+   "common_function": "motor-overload-factor",
+   "equivalence": "Insufficient Documentation",
+   "equivalence_note": "Manual gives only the name Motor Service Factor (1.00-1.50)"
+  },
+  {
+   "code": "P0400",
+   "common_function": "rated-motor-voltage",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0401",
+   "common_function": "rated-motor-current",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0402",
+   "common_function": "rated-motor-speed",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0403",
+   "common_function": "rated-motor-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0404",
+   "common_function": "rated-motor-power",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0407",
+   "common_function": "motor-power-factor",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0408",
+   "common_function": "motor-auto-tuning",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P0431",
+   "common_function": "motor-poles",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Number of poles for PM / HSRM motor control modes"
+  },
+  {
+   "code": "P0455",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "DC current applied during braking in VVW HSRM control only"
+  },
+  {
+   "code": "P0520",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PID proportional gain only"
+  },
+  {
+   "code": "P0521",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PID integral gain only"
+  },
+  {
+   "code": "P0522",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PID differential gain only"
+  },
+  {
+   "code": "P0525",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PID setpoint by HMI only"
+  },
+  {
+   "code": "P0526",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PID setpoint filter time constant only"
+  },
+  {
+   "code": "P0527",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "PID action type (direct/reverse) only"
+  },
+  {
+   "code": "P0535",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Process variable error band (% of P0528) that, with P0217/P0218, allows entering and leaving Sleep mode"
+  },
+  {
+   "code": "P0582",
+   "common_function": "auto-restart",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Defines auto-reset of critical faults (F0022, F0070, F0074) only while in Fire Mode; limited per P0340 or unlimited"
+  },
+  {
+   "code": "P0588",
+   "common_function": "energy-saving",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Torque value that activates the energy saving function (0 disables it)"
+  },
+  {
+   "code": "P0589",
+   "common_function": "energy-saving",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Minimum voltage applied to the motor while the energy saving function is active"
+  },
+  {
+   "code": "P0590",
+   "common_function": "energy-saving",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Minimum speed at which the energy saving function stays active"
+  },
+  {
+   "code": "P0591",
+   "common_function": "energy-saving",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Hysteresis for activating and deactivating the energy saving function"
+  },
+  {
+   "code": "P0639",
+   "common_function": "undervoltage-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Adjusts the inverter undervoltage (F0021) level only"
+  },
+  {
+   "code": "P0680",
+   "common_function": "reg-status-word",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Inverter status word, read only, common to all sources; bit functions per Table 7.4"
+  },
+  {
+   "code": "P0682",
+   "common_function": "reg-control-word",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Control word for the Serial/USB source, readable and writable; bit functions per Table 7.6"
+  },
+  {
+   "code": "P0683",
+   "common_function": "comm-frequency-reference",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Speed reference via Serial/USB (RS-232/RS-485), 13-bit value; manual does not name Modbus here"
+  },
+  {
+   "code": "P1011",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "SoftPLC resident application PID controller (PIDInt / External PID) parameter, not the inverter built-in PID."
+  },
+  {
+   "code": "P1012",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "SoftPLC resident application PID controller (PIDInt / External PID) parameter, not the inverter built-in PID."
+  },
+  {
+   "code": "P1013",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "SoftPLC resident application PID controller (PIDInt / External PID) parameter, not the inverter built-in PID."
+  },
+  {
+   "code": "P1014",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "SoftPLC resident application PID controller (PIDInt / External PID) parameter, not the inverter built-in PID."
+  },
+  {
+   "code": "P1015",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "SoftPLC resident application PID controller (PIDInt / External PID) parameter, not the inverter built-in PID."
+  },
+  {
+   "code": "P1016",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "SoftPLC resident application PID controller (PIDInt / External PID) parameter, not the inverter built-in PID."
+  },
+  {
+   "code": "P1017",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "SoftPLC resident application PID controller (PIDInt / External PID) parameter, not the inverter built-in PID."
+  },
+  {
+   "code": "P1018",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "SoftPLC resident application PID controller (PIDInt / External PID) parameter, not the inverter built-in PID."
+  },
+  {
+   "code": "P1019",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "SoftPLC resident application PID controller (PIDInt / External PID) parameter, not the inverter built-in PID."
+  },
+  {
+   "code": "P1020",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "SoftPLC resident application PID controller (PIDInt / External PID) parameter, not the inverter built-in PID."
+  },
+  {
+   "code": "P1021",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "SoftPLC resident application PID controller (PIDInt / External PID) parameter, not the inverter built-in PID."
+  },
+  {
+   "code": "P1022",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "SoftPLC resident application PID controller (PIDInt / External PID) parameter, not the inverter built-in PID."
+  },
+  {
+   "code": "P1028",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Sleep / wake-up setting of the SoftPLC resident application (PIDInt controller)."
+  },
+  {
+   "code": "P1029",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Sleep / wake-up setting of the SoftPLC resident application (PIDInt controller)."
+  },
+  {
+   "code": "P1030",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Sleep / wake-up setting of the SoftPLC resident application (PIDInt controller)."
+  },
+  {
+   "code": "P1031",
+   "common_function": "sleep-wakeup",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Sleep / wake-up setting of the SoftPLC resident application (PIDInt controller)."
+  },
+  {
+   "code": "P1044",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "SoftPLC resident application PID controller (PIDInt / External PID) parameter, not the inverter built-in PID."
+  },
+  {
+   "code": "P1045",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "SoftPLC resident application PID controller (PIDInt / External PID) parameter, not the inverter built-in PID."
+  },
+  {
+   "code": "P1046",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "SoftPLC resident application PID controller (PIDInt / External PID) parameter, not the inverter built-in PID."
+  },
+  {
+   "code": "P1047",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "SoftPLC resident application PID controller (PIDInt / External PID) parameter, not the inverter built-in PID."
+  },
+  {
+   "code": "P1048",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "SoftPLC resident application PID controller (PIDInt / External PID) parameter, not the inverter built-in PID."
+  },
+  {
+   "code": "P1049",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "SoftPLC resident application PID controller (PIDInt / External PID) parameter, not the inverter built-in PID."
+  },
+  {
+   "code": "P1050",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "SoftPLC resident application PID controller (PIDInt / External PID) parameter, not the inverter built-in PID."
+  },
+  {
+   "code": "P1051",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "SoftPLC resident application PID controller (PIDInt / External PID) parameter, not the inverter built-in PID."
+  },
+  {
+   "code": "P1052",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "SoftPLC resident application PID controller (PIDInt / External PID) parameter, not the inverter built-in PID."
+  },
+  {
+   "code": "P1053",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "SoftPLC resident application PID controller (PIDInt / External PID) parameter, not the inverter built-in PID."
+  },
+  {
+   "code": "P1054",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "SoftPLC resident application PID controller (PIDInt / External PID) parameter, not the inverter built-in PID."
+  }
+ ],
+ "registers": [
+  {
+   "address": "5",
+   "common_function": "reg-output-frequency"
+  },
+  {
+   "address": "3",
+   "common_function": "reg-output-current"
+  },
+  {
+   "address": "4",
+   "common_function": "reg-dc-bus-voltage"
+  },
+  {
+   "address": "7",
+   "common_function": "reg-output-voltage"
+  },
+  {
+   "address": "49",
+   "common_function": "reg-fault-code"
+  },
+  {
+   "address": "680",
+   "common_function": "reg-status-word"
+  },
+  {
+   "address": "682",
+   "common_function": "reg-control-word"
+  },
+  {
+   "address": "683",
+   "common_function": "reg-frequency-command"
+  },
+  {
+   "address": "0…",
+   "common_function": "reg-parameter-access"
+  }
+ ]
+}

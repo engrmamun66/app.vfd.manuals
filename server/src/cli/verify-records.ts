@@ -141,6 +141,15 @@ function check(entityType: 'parameter' | 'modbus_register', row: any, pageText: 
     }
   }
   if (!idOk && entityType === 'modbus_register' && row.address_format === 'Parameter-derived') {
+    // WEG CFW500 (Modbus RTU User's Manual 5.2 Memory Map): data addressing with offset zero, the parameter number corresponds to the register number (P0100 = 100 = 0064h). The register name ends with "(P0100)" and the cited page is that parameter's row (or the Modbus manual line "P0680 (holding register 680)"); the rule row "0…" cites the page that prints the rule
+    const wm = /\((P\d{4})\)\s*$/.exec(String(row.name ?? ''));
+    if (wm) {
+      idOk = /^\d+$/.test(id.trim()) && Number(id.trim()) === Number(wm[1].slice(1)) && new RegExp(`(?<![0-9A-Za-z])${wm[1]}(?![0-9A-Za-z])`).test(pageText);
+    } else if (id.trim() === '0…') {
+      idOk = /the parameter number corresponds to the register number/i.test(pageText);
+    }
+  }
+  if (!idOk && entityType === 'modbus_register' && row.address_format === 'Parameter-derived') {
     // Delta VFD-EL (Users Manual 3.5 Address list): parameter address GGnnH, GG = group, nn = parameter number converted to hexadecimal (Pr 04.01 is 0401H, Pr 02.18 is 0212H, page 4-42); only groups 00-09 (a group above 9 is not shown in hex or decimal). The register name ends with "(Pr.02.18)" and the cited page is that parameter's row
     const dm = /\(Pr\.(\d{2})\.(\d{2})\)\s*$/.exec(String(row.name ?? ''));
     if (dm && Number(dm[1]) <= 9) {
