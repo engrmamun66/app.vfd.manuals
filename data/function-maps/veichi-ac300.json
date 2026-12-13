@@ -1087,6 +1087,22 @@
   {
    "address": "0x3003",
    "common_function": "reg-fault-code"
+  },
+  {
+   "address": "0x2101",
+   "common_function": "reg-output-frequency"
+  },
+  {
+   "address": "0x2102",
+   "common_function": "reg-output-current"
+  },
+  {
+   "address": "0x2104",
+   "common_function": "reg-output-voltage"
+  },
+  {
+   "address": "0x210B",
+   "common_function": "reg-dc-bus-voltage"
   }
  ]
 }

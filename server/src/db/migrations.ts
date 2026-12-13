@@ -1243,4 +1243,10 @@ ALTER TABLE users ADD COLUMN is_advisor INTEGER NOT NULL DEFAULT 0 CHECK (is_adv
     sql: '',
     run: mapFunctions('abb-acs355.json'),
   },
+  {
+    version: 51,
+    name: 'function_maps_veichi_ac300_registers',
+    sql: '',
+    run: mapFunctions('veichi-ac300.json'),
+  },
 ];
