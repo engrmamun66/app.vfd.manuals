@@ -1,0 +1,13 @@
+{
+  "brand": "Schneider Electric",
+  "model": "Altivar 312",
+  "parameters": [],
+  "registers": [
+    { "address": "8501", "common_function": "reg-control-word" },
+    { "address": "8502", "common_function": "reg-frequency-command" },
+    { "address": "3201", "common_function": "reg-status-word" },
+    { "address": "3202", "common_function": "reg-output-frequency" },
+    { "address": "3204", "common_function": "reg-output-current" },
+    { "address": "7121", "common_function": "reg-fault-code" }
+  ]
+}
