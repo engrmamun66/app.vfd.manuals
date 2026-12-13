@@ -13,7 +13,7 @@ function Wrap({ title, children, top, sub, footer }: { title: string; children: 
   return (
     <div className="auth-wrap">
       <aside className={`auth-art ${vidsOpen ? 'vids-open' : ''}`} aria-label="Product overview">
-        <div className="auth-art-brand"><img src="/favicon.svg" alt="" width="38" height="38" /><div><b>VFD Knowledge Hub</b><span>Technical Research Explorer</span></div></div>
+        <div className="auth-art-brand"><span className="brand-flip" aria-hidden="true"><img src="/favicon.svg" alt="" className="brand-logo bf-front" /><img src="/neta-logo.jpg" alt="" className="brand-logo bf-back" /><i className="bf-side bf-right" /><i className="bf-side bf-left" /></span><div><b>VFD Knowledge Hub</b><span className="brand-sub"><em className="bs-a">Technical Research Explorer</em><em className="bs-b" aria-hidden="true">{Array.from('Powered by NETA').map((c, k) => <i key={k} style={{ animationDelay: `${k * 0.05}s` }}>{c === ' ' ? '\u00a0' : c}</i>)}</em></span></div></div>
         {top ?? (title !== 'Sign in' && <Link to="/login" className="btn auth-art-login">Sign in now</Link>)}
         {videos.length > 0 && <button type="button" className="auth-watch" aria-expanded={vidsOpen} onClick={() => setVidsOpen((o) => !o)}><VideoIcon size={15} /> {vidsOpen ? 'Hide video' : 'Watch video'}</button>}
         <VfdAnimation hideCaptions={videos.length > 0} />
@@ -22,8 +22,8 @@ function Wrap({ title, children, top, sub, footer }: { title: string; children: 
       <main className="auth-pane">
         <div className="auth-card">
           <header className="auth-head">
-            <img src="/favicon.svg" alt="" width="40" height="40" />
-            <div><b>VFD Knowledge Hub</b><span>Technical Research Explorer</span></div>
+            <span className="brand-flip" aria-hidden="true"><img src="/favicon.svg" alt="" className="brand-logo bf-front" /><img src="/neta-logo.jpg" alt="" className="brand-logo bf-back" /><i className="bf-side bf-right" /><i className="bf-side bf-left" /></span>
+            <div><b>VFD Knowledge Hub</b><span className="brand-sub"><em className="bs-a">Technical Research Explorer</em><em className="bs-b" aria-hidden="true">{Array.from('Powered by NETA').map((c, k) => <i key={k} style={{ animationDelay: `${k * 0.05}s` }}>{c === ' ' ? '\u00a0' : c}</i>)}</em></span></div>
           </header>
           <h1 className="auth-title">{title}</h1>
           {sub && <p className="auth-sub">{sub}</p>}

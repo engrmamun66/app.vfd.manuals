@@ -1256,13 +1256,13 @@ body:has(.impersonation-bar) .pv-full .page-img-wrap { height: calc(100vh - 186p
 @media (prefers-reduced-motion: reduce) { .bp-text em { animation: none; } }
 
 /* Brand logo: 3D box that flips to the NETA logo while the text waves (7.3s cycle = 2.3s motion + 5s pause) */
-.brand-flip { position: relative; flex: none; width: 34px; height: 34px; transform-style: preserve-3d; animation: bf-flip 7.3s ease-in-out infinite; }
-.brand-flip .brand-logo { position: absolute; inset: 0; width: 34px; height: 34px; object-fit: cover; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.brand-flip .bf-front { transform: translateZ(17px); }
-.brand-flip .bf-back { transform: rotateY(180deg) translateZ(17px); background: #fff; }
+.brand-flip { --bf: 34px; position: relative; flex: none; width: var(--bf); height: var(--bf); transform-style: preserve-3d; animation: bf-flip 7.3s ease-in-out infinite; }
+.brand-flip .brand-logo { position: absolute; inset: 0; width: var(--bf); height: var(--bf); object-fit: cover; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.brand-flip .bf-front { transform: translateZ(calc(var(--bf) / 2)); }
+.brand-flip .bf-back { transform: rotateY(180deg) translateZ(calc(var(--bf) / 2)); background: #fff; }
 .bf-side { position: absolute; inset: 0; background: #444; backface-visibility: hidden; border-radius: 4px; }
-.bf-right { transform: rotateY(90deg) translateZ(17px); }
-.bf-left { transform: rotateY(-90deg) translateZ(17px); }
+.bf-right { transform: rotateY(90deg) translateZ(calc(var(--bf) / 2)); }
+.bf-left { transform: rotateY(-90deg) translateZ(calc(var(--bf) / 2)); }
 @keyframes bf-flip { 0% { transform: perspective(160px) rotateY(0); } 6.7%, 24% { transform: perspective(160px) rotateY(180deg); } 31%, 100% { transform: perspective(160px) rotateY(360deg); } }
 @media (prefers-reduced-motion: reduce) { .brand-flip { animation: none; } }
 
@@ -1955,3 +1955,22 @@ html.embed .research-controls-slot button, html.embed .research-controls-slot .b
   .cv-table th:nth-child(2), .cv-table td:nth-child(2) { width: 30%; }
   .cv-table th:nth-child(3), .cv-table td:nth-child(3) { width: 54%; }
 }
+
+/* Sign-in / register: the same flipping logo box as the app header */
+.auth-head .brand-flip, .auth-art-brand .brand-flip { --bf: 40px; }
+.auth-art-brand .brand-flip { --bf: 38px; }
+.auth-head .brand-flip img, .auth-art-brand .brand-flip img { border-radius: 6px; box-shadow: none; }
+
+/* The tagline follows the logo box: "Technical Research Explorer" while the VFD logo shows, "Powered by NETA" while it is flipped (same 7.3s cycle as bf-flip) */
+.brand-sub { display: grid; }
+.brand-sub em { grid-area: 1 / 1; font-style: normal; white-space: nowrap; }
+.brand-sub .bs-a { animation: bs-a 7.3s ease-in-out infinite; }
+.brand-sub .bs-b { text-transform: uppercase; letter-spacing: .14em; font-weight: 600; font-size: .72rem; align-self: center; opacity: 0; animation: bs-b 7.3s ease-in-out infinite; }
+@keyframes bs-a { 0%, 3% { opacity: 1; } 6.7%, 24% { opacity: 0; } 31%, 100% { opacity: 1; } }
+@keyframes bs-b { 0%, 3% { opacity: 0; } 6.7%, 24% { opacity: 1; } 31%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .brand-sub .bs-a { animation: none; } .brand-sub .bs-b { display: none; } }
+
+/* wave over the letters of "Powered by NETA" while the NETA logo shows */
+.brand-sub .bs-b i { font-style: normal; display: inline-block; animation: bs-wave 7.3s ease-in-out infinite; }
+@keyframes bs-wave { 0%, 7%, 12%, 100% { transform: translateY(0); } 9.5% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .brand-sub .bs-b i { animation: none; } }
