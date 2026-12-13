@@ -1,0 +1,690 @@
+{
+ "brand": "Panasonic",
+ "model": "VF200",
+ "parameters": [
+  {
+   "code": "P001",
+   "common_function": "acceleration-time-1",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P002",
+   "common_function": "deceleration-time-1",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P003",
+   "common_function": "command-source",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P004",
+   "common_function": "frequency-source",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P005",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Selects the V/F mode (50 Hz, 60 Hz, 0.5 to 400 Hz or 3-point mode); the curve shape is set by other parameters."
+  },
+  {
+   "code": "P006",
+   "common_function": "vf-pattern",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Selects constant or square torque V/F curve."
+  },
+  {
+   "code": "P007",
+   "common_function": "torque-boost",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P008",
+   "common_function": "maximum-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P009",
+   "common_function": "base-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P010",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Change point frequency/voltage of the 3-point V/F mode of P005; covers only part of the V/F pattern."
+  },
+  {
+   "code": "P011",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Change point frequency/voltage of the 3-point V/F mode of P005; covers only part of the V/F pattern."
+  },
+  {
+   "code": "P012",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Change point frequency/voltage of the 3-point V/F mode of P005; covers only part of the V/F pattern."
+  },
+  {
+   "code": "P013",
+   "common_function": "vf-pattern",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Change point frequency/voltage of the 3-point V/F mode of P005; covers only part of the V/F pattern."
+  },
+  {
+   "code": "P014",
+   "common_function": "maximum-output-voltage",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P015",
+   "common_function": "s-curve",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P016",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P017",
+   "common_function": "motor-overload-protection",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Sets only the electronic thermal operation current."
+  },
+  {
+   "code": "P018",
+   "common_function": "stall-prevention",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P019",
+   "common_function": "stall-prevention",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Overvoltage stall prevention during deceleration: temporarily retards deceleration to prevent overvoltage trip."
+  },
+  {
+   "code": "P020",
+   "common_function": "stall-prevention",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Part of the overcurrent stall prevention (OCS) operation: current limit function / OCS level."
+  },
+  {
+   "code": "P021",
+   "common_function": "stall-prevention",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Part of the overcurrent stall prevention (OCS) operation: current limit function / OCS level."
+  },
+  {
+   "code": "P022",
+   "common_function": "auto-restart",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P023",
+   "common_function": "auto-restart",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Number of retry operations only."
+  },
+  {
+   "code": "P025",
+   "common_function": "auto-restart",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Restart pattern after power failure (ride-through restart), not after a fault trip."
+  },
+  {
+   "code": "P026",
+   "common_function": "auto-restart",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Waiting time used by start mode, ride-through restart and retry function."
+  },
+  {
+   "code": "P027",
+   "common_function": "reverse-prohibit",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P028",
+   "common_function": "stop-method",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P029",
+   "common_function": "starting-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P031",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "DC brake setting (time or level) for one operating condition only."
+  },
+  {
+   "code": "P032",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "DC brake setting (time or level) for one operating condition only."
+  },
+  {
+   "code": "P033",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "DC brake setting (time or level) for one operating condition only."
+  },
+  {
+   "code": "P034",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "DC brake setting (time or level) for one operating condition only."
+  },
+  {
+   "code": "P035",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "DC brake setting (time or level) for one operating condition only."
+  },
+  {
+   "code": "P152",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "DC brake setting (time or level) for one operating condition only."
+  },
+  {
+   "code": "P153",
+   "common_function": "dc-injection-braking",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "DC brake setting (time or level) for one operating condition only."
+  },
+  {
+   "code": "P036",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P037",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P038",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P039",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P040",
+   "common_function": "digital-input-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P041",
+   "common_function": "digital-input-logic",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Selects contact A or contact B input per SW terminal, not sink/source."
+  },
+  {
+   "code": "P042",
+   "common_function": "jog-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P043",
+   "common_function": "jog-accel-decel",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P044",
+   "common_function": "jog-accel-decel",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P045",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Selects the multi-speed control function (multi-speed, timer or pulse input operation) for the speed frequencies."
+  },
+  {
+   "code": "P046",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P047",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P048",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P049",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P050",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P051",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P052",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P053",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P054",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P055",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P056",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P057",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P058",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P059",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P060",
+   "common_function": "multi-step-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P061",
+   "common_function": "acceleration-time-2",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P062",
+   "common_function": "deceleration-time-2",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P087",
+   "common_function": "pulse-input-reference",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Part of the PWM/pulse input frequency signal setting (selection, pulse frequency, bias, gain or filter)."
+  },
+  {
+   "code": "P174",
+   "common_function": "pulse-input-reference",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Part of the PWM/pulse input frequency signal setting (selection, pulse frequency, bias, gain or filter)."
+  },
+  {
+   "code": "P175",
+   "common_function": "pulse-input-reference",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Part of the PWM/pulse input frequency signal setting (selection, pulse frequency, bias, gain or filter)."
+  },
+  {
+   "code": "P176",
+   "common_function": "pulse-input-reference",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Part of the PWM/pulse input frequency signal setting (selection, pulse frequency, bias, gain or filter)."
+  },
+  {
+   "code": "P177",
+   "common_function": "pulse-input-reference",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Part of the PWM/pulse input frequency signal setting (selection, pulse frequency, bias, gain or filter)."
+  },
+  {
+   "code": "P090",
+   "common_function": "relay-output-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P091",
+   "common_function": "relay-output-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P092",
+   "common_function": "relay-output-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P097",
+   "common_function": "analog-output-function",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P098",
+   "common_function": "analog-output-function",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Compensation of the analog (0 to 10 V) and PWM output only."
+  },
+  {
+   "code": "P099",
+   "common_function": "frequency-lower-limit",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P100",
+   "common_function": "frequency-upper-limit",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P102",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Bias/gain function adjusting the relationship between output frequency and frequency setting signal."
+  },
+  {
+   "code": "P103",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Bias or gain frequency as a ratio (%) of the maximum output frequency only."
+  },
+  {
+   "code": "P104",
+   "common_function": "analog-input-scaling",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Bias or gain frequency as a ratio (%) of the maximum output frequency only."
+  },
+  {
+   "code": "P106",
+   "common_function": "pid-control",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Selects the PID operation mode and switches on automatic tuning."
+  },
+  {
+   "code": "P107",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One PID control setting (gain, time, cycle or target value)."
+  },
+  {
+   "code": "P108",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One PID control setting (gain, time, cycle or target value)."
+  },
+  {
+   "code": "P109",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One PID control setting (gain, time, cycle or target value)."
+  },
+  {
+   "code": "P110",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One PID control setting (gain, time, cycle or target value)."
+  },
+  {
+   "code": "P111",
+   "common_function": "pid-control",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "One PID control setting (gain, time, cycle or target value)."
+  },
+  {
+   "code": "P112",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P113",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P114",
+   "common_function": "skip-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P115",
+   "common_function": "skip-frequency",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Skip frequency band width only."
+  },
+  {
+   "code": "P128",
+   "common_function": "carrier-frequency",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P129",
+   "common_function": "control-mode",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Vector control select, for sharply fluctuating load or high start-up torque."
+  },
+  {
+   "code": "P130",
+   "common_function": "rated-motor-power",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Sets the motor capacity used for vector control, auto torque boost or slip compensation."
+  },
+  {
+   "code": "P131",
+   "common_function": "motor-poles",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P132",
+   "common_function": "motor-auto-tuning",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Motor constant set through automatic tuning or specified as manufacturer-recommended values."
+  },
+  {
+   "code": "P134",
+   "common_function": "slip-compensation",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Slip compensation frequency only."
+  },
+  {
+   "code": "P156",
+   "common_function": "slip-compensation",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P135",
+   "common_function": "comm-protocol",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P136",
+   "common_function": "slave-address",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P137",
+   "common_function": "baud-rate",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P138",
+   "common_function": "parity-stop-bits",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Only one of stop bit length / parity check."
+  },
+  {
+   "code": "P139",
+   "common_function": "parity-stop-bits",
+   "equivalence": "Partially Equivalent",
+   "equivalence_note": "Only one of stop bit length / parity check."
+  },
+  {
+   "code": "P140",
+   "common_function": "comm-timeout",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "P141",
+   "common_function": "comm-response-delay",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Wait-to-send time for communication."
+  },
+  {
+   "code": "P150",
+   "common_function": "parameter-lock",
+   "equivalence": "Functionally Similar",
+   "equivalence_note": "Password to prevent accidental changes to the data after parameter setting is complete."
+  },
+  {
+   "code": "P151",
+   "common_function": "parameter-reset",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "n020",
+   "common_function": "fault-history",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "n021",
+   "common_function": "fault-history",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "n022",
+   "common_function": "fault-history",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  },
+  {
+   "code": "n023",
+   "common_function": "fault-history",
+   "equivalence": "Exact Equivalent",
+   "equivalence_note": null
+  }
+ ],
+ "registers": [
+  {
+   "address": "DT301",
+   "common_function": "reg-output-frequency"
+  },
+  {
+   "address": "DT302",
+   "common_function": "reg-output-current"
+  },
+  {
+   "address": "DT303",
+   "common_function": "reg-output-voltage"
+  },
+  {
+   "address": "DT304",
+   "common_function": "reg-dc-bus-voltage"
+  },
+  {
+   "address": "DT237",
+   "common_function": "reg-frequency-command"
+  },
+  {
+   "address": "DT238",
+   "common_function": "reg-frequency-command"
+  },
+  {
+   "address": "R250□",
+   "common_function": "reg-control-word"
+  },
+  {
+   "address": "R311□",
+   "common_function": "reg-status-word"
+  },
+  {
+   "address": "DT320",
+   "common_function": "reg-fault-code"
+  },
+  {
+   "address": "DT1 ～ DT183",
+   "common_function": "reg-parameter-access"
+  }
+ ]
+}

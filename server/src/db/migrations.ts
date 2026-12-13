@@ -1249,4 +1249,10 @@ ALTER TABLE users ADD COLUMN is_advisor INTEGER NOT NULL DEFAULT 0 CHECK (is_adv
     sql: '',
     run: mapFunctions('veichi-ac300.json'),
   },
+  {
+    version: 52,
+    name: 'function_maps_panasonic_vf200',
+    sql: '',
+    run: mapFunctions('panasonic-vf200.json'),
+  },
 ];
