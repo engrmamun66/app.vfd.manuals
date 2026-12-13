@@ -411,6 +411,22 @@ export function PageViewer({ revisionId, page, onPage, quoteMatch, highlightQuot
           return;
         }
       }
+      if (!e.shiftKey && (key === 'g' || key === 'h')) {
+        // G scrolls the page image to the left, H to the right (when it overflows horizontally)
+        const doc = keyWindow.document;
+        const wide = (el: HTMLElement | null) => (el && el.scrollWidth > el.clientWidth + 4 ? el : null);
+        const box = inModal
+          ? wide(doc.querySelector<HTMLElement>('.fs-modal.pv-full .page-img-wrap'))
+          : wide(doc.querySelector<HTMLElement>('.pv-page-image-scroll.relative')) ?? wide(doc.querySelector<HTMLElement>('.page-img-wrap')) ?? wide(doc.querySelector<HTMLElement>('.main'));
+        if (box) {
+          clearDigits();
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          const behavior: ScrollBehavior = keyWindow.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+          box.scrollBy({ left: (key === 'h' ? 1 : -1) * Math.max(120, box.clientWidth * 0.6), behavior });
+          return;
+        }
+      }
       if (!current.onPage) return;
       if (/^[0-9]$/.test(e.key)) {
         e.preventDefault();
