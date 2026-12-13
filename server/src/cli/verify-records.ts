@@ -76,6 +76,16 @@ function check(entityType: 'parameter' | 'modbus_register', row: any, pageText: 
     const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     idOk = toks.length > 0 && toks.every((t) => new RegExp(`(?<![0-9A-Za-z])(?:0[xh])?0*${esc(t.replace(/^0+(?=.)/, ''))}h?(?![0-9A-Za-z])`, 'i').test(pageText)); // leading zeros do not change an address (0x0320 = 0x320)
   }
+  if (!idOk && entityType === 'modbus_register' && row.address_format === 'Parameter-derived') {
+    // Fuji FRENIC: the address is not printed, it is the function code itself (RS-485 manual Table 3.2: Hi byte = code group, Lo byte = code number); the register name ends with the code
+    const gm = /\(([A-Za-z])(\d{2})\)\s*$/.exec(String(row.name ?? ''));
+    const FUJI_GROUP: Record<string, number> = { F: 0, E: 1, C: 2, P: 3, H: 4, A: 5, o: 6, S: 7, M: 8, r: 10, J: 13, y: 14, W: 15, X: 16, Z: 17, b: 18, d: 19 };
+    if (gm && FUJI_GROUP[gm[1]] !== undefined) {
+      const derived = (FUJI_GROUP[gm[1]] * 256 + Number(gm[2])).toString(16).toUpperCase().padStart(4, '0');
+      const code = gm[1] + gm[2];
+      idOk = id.replace(/h$/i, '').toUpperCase() === derived && new RegExp(`(?<![0-9A-Za-z])${code}(?![0-9A-Za-z])`).test(pageText);
+    }
+  }
   if (!idOk && entityType === 'parameter' && /^[Il]\d{1,3}$/.test(id)) {
     // the PDF text layer prints the letter I of a code as the digit 1 ("I82" -> "182"): accept that spelling when the parameter's name is on the page too
     const alias = new RegExp(`(?<![0-9A-Za-z])1${id.slice(1)}(?![0-9A-Za-z])`);

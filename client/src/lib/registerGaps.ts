@@ -5,7 +5,6 @@ const GAPS: [string, string][] = [
   ['micro drive fc 51', 'The manual has no Modbus register table; it only describes protocol selection and the bus parameters in group 8.'],
   ['unidrive spm', 'The guide has no Modbus register map. It only describes the serial communications parameters, the RJ45 connector pinout and the fieldbus Solutions Modules.'],
   ['frenic-mini', 'The instruction manual has no Modbus register map or communication data addresses. Only the y-code RS-485 settings are documented; communication details are in the separate "RS-485 Communication User\'s Manual".'],
-  ['frenic-multi', 'The manual has no Modbus register map or communication data addresses. It refers to the separate "RS-485 Communication User\'s Manual" (MEH448b).'],
 ];
 
 export function registerGapReason(modelName: string | undefined): string | null {

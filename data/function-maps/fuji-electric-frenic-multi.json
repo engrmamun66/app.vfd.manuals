@@ -1,0 +1,51 @@
+{
+  "brand": "Fuji Electric",
+  "model": "FRENIC-Multi",
+  "parameters": [],
+  "registers": [
+    {
+      "address": "0706H",
+      "common_function": "reg-control-word"
+    },
+    {
+      "address": "0705H",
+      "common_function": "reg-frequency-command"
+    },
+    {
+      "address": "0701H",
+      "common_function": "reg-frequency-command"
+    },
+    {
+      "address": "080EH",
+      "common_function": "reg-status-word"
+    },
+    {
+      "address": "0809H",
+      "common_function": "reg-output-frequency"
+    },
+    {
+      "address": "080BH",
+      "common_function": "reg-output-current"
+    },
+    {
+      "address": "0F05H",
+      "common_function": "reg-output-current"
+    },
+    {
+      "address": "080CH",
+      "common_function": "reg-output-voltage"
+    },
+    {
+      "address": "0F06H",
+      "common_function": "reg-output-voltage"
+    },
+    {
+      "address": "0815H",
+      "common_function": "reg-dc-bus-voltage"
+    },
+    {
+      "address": "0810H",
+      "common_function": "reg-fault-code"
+    }
+  ]
+}
