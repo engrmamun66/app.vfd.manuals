@@ -312,7 +312,7 @@ function Slide({ open, children }: { open: boolean; children: ReactNode }) {
 export function KnowledgeItemPage() {
   const { id = '' } = useParams();
   const { data, error, loading } = useAsync(() => get('/knowledge', { id, limit: 1 }), [id]);
-  const [tab, setTab] = useState<'details' | 'manual'>('details');
+  const [tab, setTab] = useState<'details' | 'manual'>('manual');
   const [sel, setSel] = useState(0);
   const [viewPage, setViewPage] = useState<number | null>(null);
   useEffect(() => {

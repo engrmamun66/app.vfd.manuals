@@ -35,7 +35,7 @@ export function ModelTabs({ record }: { record?: RecordTabs } = {}) {
     await select(id);
     if (!record || id === null || id === record.modelId) return;
     const c = counterpart(id);
-    nav(c ? `/${record.kind}/${c.id}${record.level && record.level !== 'overview' ? `?level=${record.level}` : ''}` : record.kind === 'parameter' ? '/parameters' : '/rtu-data-registers');
+    nav(c ? `/${record.kind}/${c.id}${record.level && record.level !== 'original' ? `?level=${record.level}` : ''}` : record.kind === 'parameter' ? '/parameters' : '/rtu-data-registers');
   };
   const [tip, setTip] = useState<TipState | null>(null);
   const { settings, updateSettings } = useAuth();

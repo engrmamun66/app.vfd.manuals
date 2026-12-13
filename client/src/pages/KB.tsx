@@ -411,7 +411,7 @@ export function FunctionPage() {
 const LEVELS = [['original', 'Manual page'], ['overview', 'Details'], ['explanation', 'Explanation']] as const;
 /** Earlier tab addresses (/detailed, /advanced, /source, /purpose, /scaling) open the tab that now holds that content. */
 const LEVEL_ALIAS: Record<string, string> = { detailed: 'explanation', advanced: 'explanation', source: 'overview', purpose: 'overview', scaling: 'overview' };
-const levelOf = (lv?: string) => { const k = LEVEL_ALIAS[lv ?? ''] ?? lv; return (LEVELS.find(([x]) => x === k)?.[0] ?? 'overview') as string; };
+const levelOf = (lv?: string) => { const k = LEVEL_ALIAS[lv ?? ''] ?? lv; return (LEVELS.find(([x]) => x === k)?.[0] ?? 'original') as string; };
 
 function EvidenceList({ evidence, selected, onSelect }: { evidence: any[]; selected: number | null; onSelect: (i: number) => void }) {
   if (!evidence.length) return <div className="err">Page Reference Not Verified — no source reference is recorded for this record.</div>;
@@ -573,7 +573,7 @@ function ResearchFrame({ crumbs, title, subtitle, level, base, evidence, childre
   }, [level]);
   const body = (
     <>
-      <ResearchLevelTabs level={level} onSelect={(k) => nav(`${base}/${k === 'overview' ? '' : k}`.replace(/\/$/, ''))} />
+      <ResearchLevelTabs level={level} onSelect={(k) => nav(`${base}/${k === 'original' ? '' : k}`.replace(/\/$/, ''))} />
       {typeof children === 'function' ? children({ sel, setSel, ev, pageOverride, setPageOverride }) : children}
     </>
   );
@@ -719,7 +719,7 @@ export function RegisterResearch() {
   if (!d) return <div className="page"><Loading /></div>;
   const base = `/research/modbus/${brand}/${model}/registers/${id}`;
   return (
-    <AnnotationScope researchUrl={`${base}${level === 'overview' ? '' : '/' + level}`} context={{ entityType: 'modbus_register', entityId: d.id, registerId: d.id, brandId: d.brand_id, modelId: d.model_id, depth: level }}>
+    <AnnotationScope researchUrl={`${base}${level === 'original' ? '' : '/' + level}`} context={{ entityType: 'modbus_register', entityId: d.id, registerId: d.id, brandId: d.brand_id, modelId: d.model_id, depth: level }}>
       <RegisterBody d={d} base={base} level={level} nav={nav} />
     </AnnotationScope>
   );
@@ -736,7 +736,7 @@ function RegisterBody({ d, base, level, nav }: any) {
   const loc = useLocation();
   const body = (
     <>
-      <ResearchLevelTabs level={level} onSelect={(k) => nav(k === 'overview' ? base : `${base}/${k}`)} />
+      <ResearchLevelTabs level={level} onSelect={(k) => nav(k === 'original' ? base : `${base}/${k}`)} />
       {level === 'overview' && (<div className="stack">
         <div className="table-wrap"><table><tbody>
           <Field k="Original manufacturer address" help="Kept exactly as printed. Never altered by conversion.">{d.original_address}</Field>
