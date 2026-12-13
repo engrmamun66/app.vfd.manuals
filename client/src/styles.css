@@ -1947,3 +1947,11 @@ html.embed .research-controls-slot button, html.embed .research-controls-slot .b
 .embed-skeleton .sk { flex: none; }
 
 .empty-reason { max-width: 760px; margin: 0 auto; text-align: left; line-height: 1.5; }
+
+/* Simple view: long address ranges ("0003H to 0005H") must wrap inside their column, not overflow into Name. */
+.cv-table td.code { white-space: normal; overflow-wrap: anywhere; }
+@media (min-width: 701px) {
+  .cv-table th:nth-child(1), .cv-table td:nth-child(1) { width: 16%; }
+  .cv-table th:nth-child(2), .cv-table td:nth-child(2) { width: 30%; }
+  .cv-table th:nth-child(3), .cv-table td:nth-child(3) { width: 54%; }
+}

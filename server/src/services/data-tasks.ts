@@ -8,7 +8,11 @@
  *   - waits (no ledger row, retried at the next start) while the PDF is not in vfd-manuals/ yet - the PDF is the only thing uploaded by hand;
  *   - otherwise runs the same steps as the old command files, in order: backup, manual:new, import:manual, approve:all,
  *     verify:records --apply, topics:pages --apply (child processes of the same CLIs, so the result is identical).
- * After any import it applies every data/function-maps/*.json (existing links are kept).
+ * Task "replace-manual:<curated file>": a curated file that declares `replaces_document` (its PDF is a newer / more complete edition of a
+ * manual already on this database, one PDF per model) swaps the model's source PDF in place (services/replace-manual.ts), then stages
+ * the records the new edition adds (registers ...), approves, verifies and links topic pages. It waits (no ledger row) until the new
+ * PDF is uploaded; a PDF whose sha256 is not the one the curated file expects is refused and reported.
+ * After any import / replacement it applies every data/function-maps/*.json (existing links are kept).
  *
  * The result of each task is kept in the table data_tasks (migration 29). A failed task is NOT retried by itself:
  * `npm run data:tasks -- --retry` runs it again. Switch the whole runner off with DATA_TASKS=off.
@@ -20,11 +24,12 @@ import type Database from 'better-sqlite3';
 import { config } from '../config.js';
 import { createBackup } from './backup.js';
 import { applyFunctionMapFile, findModel } from '../db/data-ops.js';
+import { checkReplace, type ReplaceCurated } from './replace-manual.js';
 
 type DB = Database.Database;
 type Log = (m: string) => void;
 
-interface Curated { document_file?: string; document_title?: string | null; document_revision?: string | null; brand?: string; model?: string; parameters?: unknown[]; knowledge_items?: unknown[]; modbus_registers?: unknown[] }
+interface Curated { replaces_document?: { source_rel_path: string; sha256?: string | null } | null; document_file?: string; document_title?: string | null; document_revision?: string | null; brand?: string; model?: string; parameters?: unknown[]; knowledge_items?: unknown[]; modbus_registers?: unknown[] }
 export interface TaskResult { name: string; status: 'done' | 'failed' | 'skipped' | 'waiting_for_pdf' | 'already_present'; detail?: string }
 
 let running = false;
@@ -99,6 +104,38 @@ export async function runDataTasks(db: DB, opts: { log?: Log; retryFailed?: bool
   running = true;
   try {
     let imported = 0;
+    for (const t of listManualTasks()) {
+      if (!t.data.replaces_document) continue;
+      const name = `replace-manual:${t.curatedFile}`;
+      const row = db.prepare('SELECT status FROM data_tasks WHERE name = ?').get(name) as { status: string } | undefined;
+      if (row && (row.status === 'done' || row.status === 'already_present')) continue;
+      if (row?.status === 'failed' && !opts.retryFailed) continue;
+      const chk = checkReplace(db, t.data as unknown as ReplaceCurated);
+      if (chk.state === 'already_replaced') { if (!opts.dryRun) setTask(db, name, 'already_present', chk.detail); results.push({ name, status: 'already_present', detail: chk.detail }); continue; }
+      if (chk.state === 'not_applicable') continue; // fresh database: the normal import brings the new PDF
+      if (chk.state === 'waiting_for_pdf') { results.push({ name, status: 'waiting_for_pdf', detail: chk.detail }); continue; }
+      if (chk.state === 'pdf_mismatch') { results.push({ name, status: 'failed', detail: chk.detail }); log(`Data task ${name} refused: ${chk.detail}`); continue; }
+      if (opts.dryRun) { results.push({ name, status: 'skipped', detail: 'dry run: would replace the PDF' }); continue; }
+      log(`Data task ${name}: replacing the source PDF of ${t.data.brand} ${t.data.model} by ${relOf(t.data)}`);
+      setTask(db, name, 'running', null, true);
+      let failed: string | null = null;
+      const rel = relOf(t.data);
+      const steps: [string, string[]][] = [
+        ['replace-manual.ts', [t.curatedFile]], // takes its own backup
+        ['import-manual.ts', [rel]],
+        ['approve-all.ts', []],
+        ['verify-records.ts', ['--apply']],
+        ['link-topic-pages.ts', ['--apply']],
+      ];
+      for (const [script, args] of steps) {
+        const r = await runCli(script, args, log);
+        if (r.code !== 0) { failed = `${script} exited ${r.code}: ${r.tail.replace(/\s+/g, ' ').slice(-400)}`; break; }
+      }
+      if (failed) { setTask(db, name, 'failed', failed); results.push({ name, status: 'failed', detail: failed }); log(`Data task ${name} FAILED: ${failed}`); continue; }
+      setTask(db, name, 'done', null);
+      imported++;
+      results.push({ name, status: 'done' });
+    }
     for (const t of listManualTasks()) {
       const row = db.prepare('SELECT status FROM data_tasks WHERE name = ?').get(t.name) as { status: string } | undefined;
       if (row && (row.status === 'done' || row.status === 'already_present')) continue;

@@ -19,7 +19,7 @@ Status: OK = HTTP 200 + application/pdf. OFFICIAL = manufacturer host. MIRROR = 
 | 9 | Yes | Yes | Fuji Electric | FRENIC-Ace | User's Manual E3 24A7-E-0174a | https://www.fujielectric.fr/wp-content/uploads/2025/04/instruction-manual-product-motion-drives-user-manual-FRENIC-ACE-E3-24A7-E-0174a-en.pdf | OK, OFFICIAL |
 | 9b | Yes | Yes | Fuji Electric | FRENIC (function codes) | Instruction Manual INR-SI47-1712c | https://americas.fujielectric.com/files/INR-SI47-1712c.pdf | OK, OFFICIAL |
 | 10 | Yes | Yes | Omron | MX2 | MX2 User's Manual I570-E2 | https://files.omron.eu/downloads/latest/manual/en/i570_mx2_users_manual_en.pdf?v=1677332341 | OK, OFFICIAL |
-| 10b | Yes | Yes | Omron | V1000 (CIMR-VZA) | V1000 Compact Vector Control Drive User's Manual TOEP C71060622-01-OY (454 pages; local file `vfd-manuals/OMRON/v1000_manual_eng.pdf`) | not recorded (local file only) | OK, local copy |
+| 10b | Yes | Yes | Omron | V1000 (CIMR-VZA) | V1000 Compact Vector Control Drive User's Manual SIEC71060620-01-OY (411 pages; local file `vfd-manuals/OMRON/v1000_user-manual_741325.pdf`; has the MEMOBUS/Modbus data table) | not recorded (ManualsHive / ManualsLib mirror) | OK, local copy |
 | 11 | Yes | Yes | LS Electric | H100 | Operation / User Manual | https://www.wolfautomation.com/content/lsis-honehund-usermanual.pdf | OK, MIRROR |
 | 12 | Yes | Yes | Hitachi | WJ200 | Instruction Manual NT325DX | https://www.hitachi-iesa.com/sites/default/files/inverter-pdf/WJ200%20Manual%20NT325DX.pdf | OK, OFFICIAL |
 | 13 | Yes | Yes | Toshiba | VF-S15 | Instruction Manual E6581611 | https://www.toshiba.com/tic/datafiles/manuals/S15_Instruction_Manual.pdf | OK, OFFICIAL |

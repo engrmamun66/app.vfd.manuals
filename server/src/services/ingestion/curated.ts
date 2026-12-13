@@ -52,6 +52,8 @@ export type KnowledgeKind = 'fault' | 'alarm' | 'warning' | 'troubleshooting' | 
 export interface CuratedKnowledge {
   kind: KnowledgeKind;
   code?: string | null;
+  /** label the item had in the edition this file replaces (renumbered tables / figures); lets the PDF swap find the existing row */
+  previous_code?: string | null;
   title: string;
   description?: string | null;
   cause?: string | null;
@@ -69,6 +71,10 @@ export interface CuratedFile {
   document_file: string;
   document_title?: string | null;
   document_revision?: string | null;
+  /** sha256 of document_file - the PDF swap (services/replace-manual.ts) refuses any other file */
+  document_sha256?: string | null;
+  /** this file's PDF replaces an earlier, less complete PDF of the same model (one PDF per model) */
+  replaces_document?: { source_rel_path: string; sha256?: string | null } | null;
   brand: string;
   model: string;
   model_evidence?: { page_index?: number; evidence_quote?: string } | null;
