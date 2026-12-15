@@ -1273,4 +1273,10 @@ ALTER TABLE users ADD COLUMN is_advisor INTEGER NOT NULL DEFAULT 0 CHECK (is_adv
     sql: '',
     run: mapFunctions('lenze-i550-cabinet.json'),
   },
+  {
+    version: 56,
+    name: 'function_maps_bonfiglioli_active_cube_acu401',
+    sql: '',
+    run: mapFunctions('bonfiglioli-active-cube-acu401.json'),
+  },
 ];

@@ -1,0 +1,558 @@
+{
+  "brand": "Bonfiglioli",
+  "model": "Active Cube ACU401",
+  "parameters": [
+    {
+      "code": "27",
+      "common_function": "parameter-lock",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Manual: password protects against unauthorized access; parameters can only be changed after entering it; 0 means no password required. Password-based access protection, not a write-lock flag."
+    },
+    {
+      "code": "34",
+      "common_function": "parameter-reset",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: Program 34 enables resetting to the factory settings (value 4444 Default); the same parameter also acknowledges an error signal (123 Reset). Control Level 28 and Configuration 30 are not changed by the reset."
+    },
+    {
+      "code": "66",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: logic signal for change-over between the four fixed frequencies (0/0 selects Fixed Frequency 1 (480), 1/0 No. 2, 1/1 No. 3, 0/1 No. 4); this is the selection input, not the frequency value itself."
+    },
+    {
+      "code": "67",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: logic signal for change-over between the four fixed frequencies (0/0 selects Fixed Frequency 1 (480), 1/0 No. 2, 1/1 No. 3, 0/1 No. 4); this is the selection input, not the frequency value itself."
+    },
+    {
+      "code": "87",
+      "common_function": "two-three-wire",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Manual: in 3-wire control the drive is prepared via the logic state of this signal and started by a Start Clockwise or Start Anticlockwise pulse; stopped by turning the signal off. Covers only the 3-wire enable signal."
+    },
+    {
+      "code": "103",
+      "common_function": "fault-reset-command",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Manual: a fault switch-off can be acknowledged via parameter Program 34 or via the logic signal linked with this parameter; selects the signal source for the acknowledgment."
+    },
+    {
+      "code": "310",
+      "common_function": "fault-history",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "311",
+      "common_function": "fault-history",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "312",
+      "common_function": "fault-history",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "313",
+      "common_function": "fault-history",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "314",
+      "common_function": "fault-history",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "315",
+      "common_function": "fault-history",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "316",
+      "common_function": "fault-history",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "317",
+      "common_function": "fault-history",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "318",
+      "common_function": "fault-history",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "319",
+      "common_function": "fault-history",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "320",
+      "common_function": "fault-history",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "321",
+      "common_function": "fault-history",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "322",
+      "common_function": "fault-history",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "323",
+      "common_function": "fault-history",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "324",
+      "common_function": "fault-history",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "325",
+      "common_function": "fault-history",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "370",
+      "common_function": "rated-motor-voltage",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "371",
+      "common_function": "rated-motor-current",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "372",
+      "common_function": "rated-motor-speed",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "373",
+      "common_function": "motor-poles",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Manual gives the number of pole pairs (range 1-24), set from the motor rating plate, not the number of poles."
+    },
+    {
+      "code": "374",
+      "common_function": "motor-power-factor",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Manual names it Rated Cosinus Phi, set from the motor rating plate; the text does not use the term power factor."
+    },
+    {
+      "code": "375",
+      "common_function": "rated-motor-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "376",
+      "common_function": "rated-motor-power",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "400",
+      "common_function": "carrier-frequency",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Manual calls it Switching frequency (2-16 kHz options); it is used to reduce motor noise."
+    },
+    {
+      "code": "412",
+      "common_function": "local-remote",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Selects control via contacts, control unit (KP) and/or interface, with options for direction and 3-wire source; not a plain local/remote switch."
+    },
+    {
+      "code": "418",
+      "common_function": "minimum-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "419",
+      "common_function": "maximum-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "420",
+      "common_function": "acceleration-time-1",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Manual gives the clockwise ramp as a rate in Hz/s, not a time in seconds."
+    },
+    {
+      "code": "421",
+      "common_function": "deceleration-time-1",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Manual gives the clockwise ramp as a rate in Hz/s, not a time in seconds."
+    },
+    {
+      "code": "422",
+      "common_function": "acceleration-time-1",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Anticlockwise direction only; rate in Hz/s, -0.01 means the clockwise value is applied."
+    },
+    {
+      "code": "423",
+      "common_function": "deceleration-time-1",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Anticlockwise direction only; rate in Hz/s, -0.01 means the clockwise value is applied."
+    },
+    {
+      "code": "424",
+      "common_function": "emergency-deceleration",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Emergency stop ramp for clockwise rotation, given in Hz/s rather than a time."
+    },
+    {
+      "code": "425",
+      "common_function": "emergency-deceleration",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Emergency stop ramp for anticlockwise rotation, given in Hz/s rather than a time."
+    },
+    {
+      "code": "430",
+      "common_function": "s-curve",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "S-curve ramp rise time for the clockwise direction, in ms (0 ms deactivates)."
+    },
+    {
+      "code": "431",
+      "common_function": "s-curve",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "S-curve ramp fall time for the clockwise direction, in ms."
+    },
+    {
+      "code": "432",
+      "common_function": "s-curve",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "S-curve ramp rise time for the anticlockwise direction, in ms."
+    },
+    {
+      "code": "433",
+      "common_function": "s-curve",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "S-curve ramp fall time for the anticlockwise direction, in ms."
+    },
+    {
+      "code": "440",
+      "common_function": "pid-control",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Operation mode of the technology controller, which the manual says behaves like a PID controller (standard, liquid level, speed controller, volume flow)."
+    },
+    {
+      "code": "444",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Proportional component (amplification) of the technology controller only."
+    },
+    {
+      "code": "445",
+      "common_function": "pid-control",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Integral component (integral time) of the technology controller only."
+    },
+    {
+      "code": "447",
+      "common_function": "skip-frequency",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Manual calls it a blocking frequency defining a resonance point (reference frequency faded out)."
+    },
+    {
+      "code": "448",
+      "common_function": "skip-frequency",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Manual calls it a blocking frequency defining a resonance point (reference frequency faded out)."
+    },
+    {
+      "code": "449",
+      "common_function": "skip-frequency",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Hysteresis around the blocking frequencies only."
+    },
+    {
+      "code": "454",
+      "common_function": "analog-input-scaling",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "X coordinate of point 1 of the linear characteristic mapping the analog input signal."
+    },
+    {
+      "code": "455",
+      "common_function": "analog-input-scaling",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Y coordinate of point 1 of the linear characteristic mapping the analog input signal."
+    },
+    {
+      "code": "456",
+      "common_function": "analog-input-scaling",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "X coordinate of point 2 of the linear characteristic mapping the analog input signal."
+    },
+    {
+      "code": "457",
+      "common_function": "analog-input-scaling",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Y coordinate of point 2 of the linear characteristic mapping the analog input signal."
+    },
+    {
+      "code": "475",
+      "common_function": "frequency-source",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Determines the additive assignment of several reference value sources (analog, fixed frequency, motor potentiometer, ...) in the frequency reference channel."
+    },
+    {
+      "code": "480",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "481",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "482",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "483",
+      "common_function": "multi-step-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "489",
+      "common_function": "jog-frequency",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "506",
+      "common_function": "dynamic-braking",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Switch-on threshold of the DC link voltage for the brake chopper only."
+    },
+    {
+      "code": "530",
+      "common_function": "relay-output-function",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Assigns functions to digital output 1; the same parameter group covers the relay output (parameter 532)."
+    },
+    {
+      "code": "532",
+      "common_function": "relay-output-function",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Assigns functions to the relay output (digital output 3)."
+    },
+    {
+      "code": "550",
+      "common_function": "analog-output-function",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Operation mode of multifunction output MFO1 (digital, analog or repetition frequency output)."
+    },
+    {
+      "code": "551",
+      "common_function": "analog-output-function",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Output voltage range (100% value) of multifunction output 1 only."
+    },
+    {
+      "code": "552",
+      "common_function": "analog-output-function",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Output voltage range (0% value) of multifunction output 1 only."
+    },
+    {
+      "code": "553",
+      "common_function": "analog-output-function",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Selects the actual value (e.g. actual frequency, active current) output on multifunction output 1 in analog operation."
+    },
+    {
+      "code": "576",
+      "common_function": "phase-loss-protection",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Monitors phase failure (mains, or mains and motor) and sets the response (error switch-off or shutdown)."
+    },
+    {
+      "code": "578",
+      "common_function": "auto-restart",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Only the permitted number of automatic error acknowledgments within 10 minutes."
+    },
+    {
+      "code": "600",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Sets only the voltage at output frequency zero (start point of the V/f characteristic)."
+    },
+    {
+      "code": "601",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Sets only a voltage increase deviating from the linear V/f characteristic (percentage of the linear characteristic)."
+    },
+    {
+      "code": "602",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Sets only the rise frequency of the voltage increase deviating from the linear V/f characteristic."
+    },
+    {
+      "code": "603",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Sets only the end point (cut-off voltage) of the V/f characteristic."
+    },
+    {
+      "code": "604",
+      "common_function": "vf-pattern",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Sets only the end point (cut-off frequency) of the V/f characteristic."
+    },
+    {
+      "code": "630",
+      "common_function": "stop-method",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Defines the stopping behavior (0 to 7) selected from a matrix by the Start Clockwise and Start Anticlockwise signal states."
+    },
+    {
+      "code": "631",
+      "common_function": "dc-injection-braking",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Sets only the direct braking current impressed into the motor in stopping behaviors 3, 6, 7 and search run."
+    },
+    {
+      "code": "632",
+      "common_function": "dc-injection-braking",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Sets only the braking time of the time-controlled stopping behavior with direct current."
+    },
+    {
+      "code": "633",
+      "common_function": "dc-injection-braking",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Sets only the demagnetizing time required before direct current is impressed into the motor."
+    },
+    {
+      "code": "634",
+      "common_function": "dc-injection-braking",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Sets only the proportional part of the current controller of the direct current brake."
+    },
+    {
+      "code": "635",
+      "common_function": "dc-injection-braking",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Sets only the integrating part of the current controller of the direct current brake."
+    },
+    {
+      "code": "660",
+      "common_function": "slip-compensation",
+      "equivalence": "Exact Equivalent",
+      "equivalence_note": null
+    },
+    {
+      "code": "661",
+      "common_function": "slip-compensation",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Sets only the amplification (correction of speed proportional to load change) of the slip compensation."
+    },
+    {
+      "code": "662",
+      "common_function": "slip-compensation",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Sets only the maximum frequency change per second of the slip compensation."
+    },
+    {
+      "code": "663",
+      "common_function": "slip-compensation",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Sets only the frequency from which the slip compensation becomes active."
+    },
+    {
+      "code": "651",
+      "common_function": "auto-restart",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Auto start: drive accelerates as soon as mains voltage is applied (level based); covers only restart on mains application, no fault retry is described."
+    },
+    {
+      "code": "670",
+      "common_function": "overvoltage-protection",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Voltage controller operation mode; its overvoltage controller limits DC link voltage rise in generator operation, and it also selects mains support (power failure regulation)."
+    },
+    {
+      "code": "680",
+      "common_function": "overvoltage-protection",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "Reference value of the overvoltage controller: DC link voltage limitation setpoint."
+    },
+    {
+      "code": "730",
+      "common_function": "torque-limit",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Upper torque limit of the speed controller output as percentage of rated motor torque, source assigned via parameter 736."
+    },
+    {
+      "code": "731",
+      "common_function": "torque-limit",
+      "equivalence": "Functionally Similar",
+      "equivalence_note": "Lower torque limit of the speed controller output for generator operation as percentage of rated motor torque, source assigned via parameter 737."
+    },
+    {
+      "code": "796",
+      "common_function": "motor-auto-tuning",
+      "equivalence": "Partially Equivalent",
+      "equivalence_note": "SET-UP Select starts auto set-up functions (complete setup, plausibility check, calculation and parameter identification); parameter identification is only part of it."
+    }
+  ],
+  "registers": [
+    {
+      "address": "410",
+      "common_function": "reg-control-word"
+    },
+    {
+      "address": "411",
+      "common_function": "reg-status-word"
+    },
+    {
+      "address": "260",
+      "common_function": "reg-fault-code"
+    },
+    {
+      "address": "484",
+      "common_function": "reg-frequency-command"
+    }
+  ]
+}
